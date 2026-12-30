@@ -26,7 +26,7 @@ if os.environ.get("REUSE_PINNED_CACHE") != "1" or not cache.exists():
         )
     )
 lines = Path("scripts/concepts.tsv").read_text().splitlines()
-wanted = {line.split()[0].split(":")[0] for line in lines}
+wanted = {line.split()[0].split(":")[0].split("@")[0] for line in lines}
 by = defaultdict(list)
 freq = Path("/tmp/freq")
 source_id = "upstream/data/enrichment/frequency-web.json"
@@ -88,12 +88,19 @@ for line in lines:
         kind = line
         continue
     term, hint, prompt = line.split(" ", 2)
+    # Optional CuPL appearance descriptions: prompt | desc1 | desc2
+    parts = [x.strip() for x in prompt.split(" | ")]
+    prompt, descs = parts[0], parts[1:]
+    assert len(descs) in (0, 2), "CuPL needs exactly two descriptions: " + line
+    # Optional entry lock: term[:sense]@jmdict-id (homograph disambiguation)
+    term, _, wid = term.partition("@")
     name, _, idx = term.partition(":")
     n = int(idx or 1)
     choices = [
         w
         for w in by[name]
         if len(w["senses"]) >= n
+        and (not wid or w["id"] == wid)
         and any(hint.lower() in g.lower() for g in w["senses"][n - 1])
     ]
     if name == "人":
@@ -146,12 +153,20 @@ for line in lines:
             coverage=scoring["components"]["frequency_coverage"],
             utility=scoring["components"]["utility_proxy"],
             offset=len(rows) * 512,
-            descriptions=[
-                "a photo of " + prompt,
-                "a close-up showing " + prompt,
-                "a real world view of " + prompt,
-            ],
-            threshold=1.1 if name in ["信号機", "横断歩道"] else 0.31,
+            descriptions=(
+                ["a photo of " + prompt] + descs
+                if descs
+                else [
+                    "a photo of " + prompt,
+                    "a close-up showing " + prompt,
+                    "a real world view of " + prompt,
+                ]
+            ),
+            threshold=1.1
+            if name in ["信号機", "横断歩道"]
+            else 0.33
+            if kind == "place"
+            else 0.31,
             margin=0.025,
         )
     )
