@@ -15,7 +15,12 @@ export function search(x: Float32Array, bank: Float32Array) {
 export function match(scores: number[], kg: Concept[]) {
   const [a, b] = scores
     .map((_, i) => i)
-    .filter((i) => !kg[i].temporal && kg[i].kind !== "spatial")
+    .filter(
+      (i) =>
+        !kg[i].temporal &&
+        !["action", "spatial"].includes(kg[i].kind) &&
+        !["苔むす", "湿る"].includes(kg[i].name),
+    )
     .sort((a, b) => scores[b] - scores[a]);
   return scores[a] >= kg[a].threshold && scores[a] - scores[b] >= kg[a].margin
     ? a
@@ -40,4 +45,17 @@ export function decode(bytes: Int8Array) {
     for (let j = i; j < i + 768; j++) bank[j] /= n;
   }
   return bank;
+}
+
+// Confirm the center first. Then revisit each outer region twice, interleaved
+// with center checks. Global similarity never creates a hit.
+export function schedule(w: number, h: number, pass: number, focus: boolean) {
+  const center = {
+    x: w / 2,
+    y: h / 2,
+    size: Math.min(w, h) * (pass % 2 ? 0.76 : 0.88),
+  };
+  if (pass < 2 || focus) return [center];
+  const grid = crops(w, h, 0.76);
+  return [center, grid[Math.floor((pass - 2) / 2) % grid.length]];
 }

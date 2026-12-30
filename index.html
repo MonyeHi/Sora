@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
     <meta name="theme-color" content="#102825" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" />
@@ -13,8 +16,8 @@
     <video playsinline muted autoplay></video>
     <div id="labels"></div>
     <header>
-      <b>空　SORA</b
-      ><select aria-label="Japanese level">
+      <b>空　SORA</b><button id="settings">Settings</button
+      ><select hidden aria-label="Japanese level">
         <option>Beginner</option>
         <option>Intermediate</option>
         <option>Advanced</option>
@@ -24,8 +27,8 @@
       <div class="lens">空</div>
       <h1>Japanese in view</h1>
       <p>
-        Explore a scene. Hold still to discover words.<br />Tap a label for
-        readings and connections.
+        Explore a scene. Hold still to discover words.<br />Hold to favorite.
+        Swipe left to dismiss. Tap for readings and connections.
       </p>
       <button id="start" disabled>Start camera</button
       ><button id="choose" disabled>Explore a photo or video</button
@@ -35,11 +38,6 @@
         <p id="install">Preparing offline files…</p>
       </div>
       <p id="stats"></p>
-      <div class="row">
-        <button id="export">Export to Yomu</button
-        ><button id="import">Import Yomu</button
-        ><input id="importfile" type="file" accept="application/json" hidden />
-      </div>
     </main>
     <footer>
       <output aria-live="polite">Loading vision model…</output
@@ -65,6 +63,55 @@
       <div class="actions">
         <button id="new">New to me</button
         ><button id="known">I know this</button>
+      </div>
+    </dialog>
+    <dialog id="prefs">
+      <form method="dialog">
+        <button aria-label="Close settings">×</button>
+      </form>
+      <h2>Settings</h2>
+      <label id="difficulty">Japanese level </label>
+      <label
+        >Scan mode
+        <select id="scan">
+          <option value="auto">Center + surroundings</option>
+          <option value="focus">Center only · faster</option>
+        </select></label
+      >
+      <label
+        >Bubble readings
+        <select id="ruby">
+          <option value="always">Always</option>
+          <option value="later">After a pause</option>
+          <option value="never">On tap only</option>
+        </select></label
+      >
+      <h3>Yomu learning data</h3>
+      <p>
+        Import from a private GitHub repository on demand. Only the learning
+        records are merged. No uploads. Use a fine-grained token with Contents
+        read permission for this repository only.
+      </p>
+      <label
+        >Repository<input
+          id="repo"
+          placeholder="owner/yomu-data"
+          autocapitalize="off"
+          spellcheck="false"
+      /></label>
+      <label
+        >GitHub token<input
+          id="token"
+          type="password"
+          autocomplete="off"
+          placeholder="Used once, never saved"
+      /></label>
+      <button id="pull">Import from GitHub</button>
+      <p id="sync" role="status"></p>
+      <div class="row">
+        <button id="export">Export to Yomu</button
+        ><button id="import">Import Yomu</button
+        ><input id="importfile" type="file" accept="application/json" hidden />
       </div>
     </dialog>
     <script type="module" src="src/main.ts"></script>

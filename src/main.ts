@@ -1,6 +1,19 @@
+import { crops } from "./grounding.ts";
+import { pullArchive } from "./github.ts";
 import { knowledge, expand, type Concept } from "./knowledge.ts";
 import { rank } from "./decision.ts";
-import { day, load, openStore, save, update, exportYomu, importYomu, quizChoices, stats, type Action } from "./evidence.ts";
+import {
+  day,
+  load,
+  openStore,
+  save,
+  update,
+  exportYomu,
+  importYomu,
+  quizChoices,
+  stats,
+  type Action,
+} from "./evidence.ts";
 import { merge, flow, type Track } from "./tracking.ts";
 const el = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -43,13 +56,61 @@ if ("serviceWorker" in navigator) {
     .catch(() => (el("#install").textContent = "Offline installation failed"));
 } else el("#install").textContent = "Use HTTPS for camera and offline access";
 async function run() {
-  await installation;
   const db = await openStore(),
     state = await load(db),
     kg = await knowledge();
   const policy = {
-    profiles: await (await fetch(import.meta.env.BASE_URL + "profiles.json")).json(),
-    table: new Float32Array(await (await fetch(import.meta.env.BASE_URL + "policy.bin")).arrayBuffer()),
+    profiles: await (
+      await fetch(import.meta.env.BASE_URL + "profiles.json")
+    ).json(),
+    table: new Float32Array(
+      await (
+        await fetch(import.meta.env.BASE_URL + "policy.bin")
+      ).arrayBuffer(),
+    ),
+  };
+  const settings = el<HTMLDialogElement>("#prefs"),
+    scan = el<HTMLSelectElement>("#scan"),
+    ruby = el<HTMLSelectElement>("#ruby"),
+    repo = el<HTMLInputElement>("#repo"),
+    token = el<HTMLInputElement>("#token"),
+    pull = el<HTMLButtonElement>("#pull");
+  el("#difficulty").append(level);
+  level.hidden = false;
+  repo.value = localStorage["sora.repo"] || "";
+  scan.value = localStorage["sora.scan"] || "auto";
+  ruby.value = localStorage["sora.ruby"] || "always";
+  scan.onchange = () => {
+    localStorage["sora.scan"] = scan.value;
+    reset();
+  };
+  ruby.onchange = () => {
+    localStorage["sora.ruby"] = ruby.value;
+    paint();
+  };
+  el("#settings").onclick = () => settings.showModal();
+  settings.onclose = () => {
+    token.value = "";
+  };
+  pull.onclick = async () => {
+    const repository = repo.value.trim(),
+      secret = token.value.trim();
+    token.value = "";
+    pull.disabled = true;
+    el("#sync").textContent = "Reading learning records…";
+    try {
+      const pack = await pullArchive(repository, secret);
+      const n = importYomu(state, kg, pack);
+      await save(db, state);
+      localStorage["sora.repo"] = repository;
+      paintStats();
+      el("#sync").textContent =
+        "Matched " + n + " of " + pack.rows.length + " learning records.";
+    } catch (e) {
+      el("#sync").textContent = String(e);
+    } finally {
+      pull.disabled = false;
+    }
   };
   level.selectedIndex = Number(localStorage["sora.level"] || 0);
   level.onchange = () => {
@@ -69,7 +130,9 @@ async function run() {
   }
   paintStats();
   el("#export").onclick = () => {
-    const blob = new Blob([JSON.stringify(exportYomu(state, kg), null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(exportYomu(state, kg), null, 2)], {
+      type: "application/json",
+    });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "sora-yomu-update.json";
@@ -84,31 +147,44 @@ async function run() {
       const n = importYomu(state, kg, JSON.parse(await f.text()));
       await save(db, state);
       paintStats();
-      status.textContent = `Imported ${n} Yomu records`;
-    } catch (err) { fail(err); }
+      el("#sync").textContent = `Imported ${n} Yomu records`;
+    } catch (err) {
+      el("#sync").textContent = String(err);
+    }
   };
   function speak(text: string) {
-    const voice = window.speechSynthesis?.getVoices()
+    const voice = window.speechSynthesis
+      ?.getVoices()
       .find((v) => v.localService && v.lang.startsWith("ja"));
     if (!voice) return false;
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice; u.lang = "ja-JP";
+    u.voice = voice;
+    u.lang = "ja-JP";
     speechSynthesis.speak(u);
     return true;
   }
+  let openedAt = 0;
+  dialog.onclose = () => {
+    if (performance.now() - openedAt >= 3000) record("study").catch(fail);
+  };
   function show(r: Concept) {
+    openedAt = performance.now();
     current = r;
     el("#kind").textContent = [r.kind, r.level].filter(Boolean).join(" · ");
     el("h2").textContent = r.name;
     el("#reading").textContent = r.reading === r.name ? "" : r.reading;
     el("#meaning").textContent = r.meaning;
-    el("#example").textContent = r.phrase || `これは${r.name}です。`;
+    el("#example").textContent = r.phrase || "";
     el("#quiz").hidden = true;
-    el("#favorite").textContent = state[r.uid]?.favorite ? "★ Favorite" : "☆ Favorite";
+    el("#favorite").textContent = state[r.uid]?.favorite
+      ? "★ Favorite"
+      : "☆ Favorite";
     const more = expand(r, kg).map(
-      (l) => l.name + (l.detail ? " · " + l.detail.meaning : ""));
+      (l) => l.name + (l.detail ? " · " + l.detail.meaning : ""),
+    );
     el("#extra").textContent = more.length
-      ? "Related language · not observed\n" + more.join("\n") : "";
+      ? "Related language · not observed\n" + more.join("\n")
+      : "";
     dialog.showModal();
     record("open").catch(fail);
   }
@@ -116,13 +192,23 @@ async function run() {
     (el("#" + id).onclick = () => {
       record(event).catch(fail);
       if (event === "favorite")
-        el("#favorite").textContent = state[current.uid]?.favorite ? "★ Favorite" : "☆ Favorite";
-      if (close) { dialog.close(); paint(); }
+        el("#favorite").textContent = state[current.uid]?.favorite
+          ? "★ Favorite"
+          : "☆ Favorite";
+      if (close) {
+        dialog.close();
+        paint();
+      }
     });
-  act("known", "known", true); act("new", "new", true);
-  act("confirm", "confirm"); act("wrong", "wrong", true);
-  act("favorite", "favorite"); act("hide", "hide", true);
-  el("#listen").onclick = () => { speak(current.reading); record("listen").catch(fail); };
+  act("known", "known", true);
+  act("new", "new", true);
+  act("confirm", "confirm");
+  act("wrong", "wrong", true);
+  act("favorite", "favorite");
+  act("hide", "hide", true);
+  el("#listen").onclick = () => {
+    if (speak(current.reading)) record("listen").catch(fail);
+  };
   el("#example").onclick = () => speak(el("#example").textContent || "");
   el("#quizbtn").onclick = () => {
     const box = el("#quiz");
@@ -143,9 +229,6 @@ async function run() {
       box.append(b);
     }
   };
-  const worker = new Worker(new URL("./perception.ts", import.meta.url), {
-    type: "module",
-  });
   const view = document.createElement("canvas"),
     ctx = view.getContext("2d", { willReadFrequently: true })!;
   const tiny = document.createElement("canvas"),
@@ -160,7 +243,13 @@ async function run() {
     prev: Uint8Array | undefined,
     tracks: Track[] = [],
     delay = 400;
+  const dismissed = new Set<string>();
+  await installation;
+  const worker = new Worker(new URL("./perception.ts", import.meta.url), {
+    type: "module",
+  });
   function reset() {
+    dismissed.clear();
     epoch++;
     tracks = [];
     labels.replaceChildren();
@@ -174,10 +263,15 @@ async function run() {
       tracks.filter(
         (t) =>
           t.age >= 2 &&
+          !dismissed.has(kg[t.index].uid) &&
           (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day() &&
           (kg[t.index].kind === "object" || now - t.since >= 2500),
       ),
-      kg, level.selectedIndex, state, policy, day(),
+      kg,
+      level.selectedIndex,
+      state,
+      policy,
+      day(),
     );
     const keep = new Set<Element>();
     for (const t of visible) {
@@ -188,18 +282,79 @@ async function run() {
         tag.id = "tag" + t.key;
         tag.className = "tag";
         tag.innerHTML = `<button lang="ja"><span class="name"></span><span class="reading"></span></button><div class="arrow"></div><div class="dot"></div>`;
-        tag.querySelector("button")!.onclick = () => show(r);
+        const btn = tag.querySelector("button")!;
+        let held = false,
+          timer = 0,
+          startX = 0;
+        const cancel = () => clearTimeout(timer);
+        btn.onpointerdown = (e) => {
+          startX = e.clientX;
+          held = false;
+          btn.setPointerCapture(e.pointerId);
+          timer = window.setTimeout(() => {
+            if (tag?.isConnected) {
+              held = true;
+              record("favorite", r).catch(fail);
+              paint();
+            }
+          }, 550);
+        };
+        btn.onpointermove = (e) => {
+          if (
+            btn.hasPointerCapture(e.pointerId) &&
+            Math.abs(e.clientX - startX) > 12
+          )
+            cancel();
+        };
+        btn.onpointerup = (e) => {
+          cancel();
+          if (!held && startX - e.clientX > 45) {
+            held = true;
+            dismissed.add(r.uid);
+            record("dismiss", r).catch(fail);
+            paint();
+          }
+        };
+        btn.onpointercancel = cancel;
+        btn.oncontextmenu = (e) => e.preventDefault();
+        btn.onclick = (e) => {
+          cancel();
+          if (!held || !e.detail) show(r);
+          held = false;
+        };
         labels.append(tag);
         record("seen", r).catch(fail);
       }
       tag.querySelector(".name")!.textContent =
         (state[r.uid]?.favorite ? "★ " : "") + r.name;
       tag.querySelector(".reading")!.textContent =
-        r.reading === r.name ? "" : r.reading;
+        r.reading === r.name ||
+        ruby.value === "never" ||
+        (ruby.value === "later" && now - t.since < 3000)
+          ? ""
+          : r.reading;
+      const scale = Math.min(
+        innerWidth / view.width,
+        innerHeight / view.height,
+      );
       const pad = tag.offsetWidth / 2 + 5;
-      tag.style.left = Math.max(pad, Math.min(innerWidth - pad, (t.x / view.width) * innerWidth)) + "px";
+      tag.style.left =
+        Math.max(
+          pad,
+          Math.min(
+            innerWidth - pad,
+            innerWidth / 2 + (t.x - view.width / 2) * scale,
+          ),
+        ) + "px";
       // Anchor dot sits on the object point; bubble+arrow rise above it.
-      tag.style.top = Math.max(150, Math.min(innerHeight - 40, (t.y / view.height) * innerHeight)) + "px";
+      tag.style.top =
+        Math.max(
+          150,
+          Math.min(
+            innerHeight - 40,
+            innerHeight / 2 + (t.y - view.height / 2) * scale,
+          ),
+        ) + "px";
       keep.add(tag);
     }
     for (const b of [...Array.from(labels.children)])
@@ -208,12 +363,13 @@ async function run() {
   function frame(now: number) {
     if (!source) return;
     requestAnimationFrame(frame);
-    if (now - last < 70 || document.hidden || dialog.open) return;
+    if (now - last < 70 || document.hidden || settings.open || dialog.open)
+      return;
     last = now;
     const w = video.videoWidth || (source as HTMLImageElement).naturalWidth,
       h = video.videoHeight || (source as HTMLImageElement).naturalHeight;
     if (!w || !h) return;
-    const ratio = innerWidth / innerHeight,
+    const ratio = source === video ? innerWidth / innerHeight : w / h,
       W = Math.round(768 * Math.min(ratio, 1)),
       H = Math.round(768 * Math.min(1 / ratio, 1));
     if (view.width !== W || view.height !== H) {
@@ -251,12 +407,25 @@ async function run() {
       }
     prev = p;
     paint();
+    if (
+      source !== video &&
+      pass >= (scan.value === "focus" ? 2 : 2 + 2 * crops(W, H, 0.76).length)
+    )
+      return;
     if (!busy && now >= next && delta < 18) {
       busy = true;
       const stamp = epoch;
       createImageBitmap(view)
         .then((frame) =>
-          worker.postMessage({ frame, pass: pass++, epoch: stamp }, [frame]),
+          worker.postMessage(
+            {
+              frame,
+              focus: scan.value === "focus",
+              pass: pass++,
+              epoch: stamp,
+            },
+            [frame],
+          ),
         )
         .catch((e) => {
           busy = false;
@@ -278,8 +447,8 @@ async function run() {
       return;
     }
     if (data.epoch !== epoch) return;
-    tracks = merge(tracks, data.hits, performance.now());
-    delay = Math.min(2200, Math.max(120, data.ms * 0.35, pass > 3 ? 950 : 120));
+    tracks = merge(tracks, data.hits, performance.now(), data.boxes);
+    delay = Math.min(2200, Math.max(100, data.ms * 0.1, pass > 3 ? 500 : 80));
     next = performance.now() + delay;
     status.textContent =
       (tracks.some((t) => t.age >= 2)
@@ -322,7 +491,7 @@ async function run() {
         img.src = url;
         await img.decode();
         if (stamp !== epoch) return;
-        video.style.background = "center / cover url(" + url + ")";
+        video.style.background = "center / contain url(" + url + ")";
         source = img;
       } else {
         if (file) {

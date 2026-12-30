@@ -18,7 +18,7 @@ try {
     if (!r.ok()) console.log(r.status(), r.url());
   });
   const start = Date.now();
-  await page.goto("http://localhost:4181/");
+  await page.goto("http://localhost:4181/Sora/");
   await page.waitForFunction(
     () => !document.querySelector("#start").disabled,
     null,
@@ -29,10 +29,18 @@ try {
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForFunction(() => !document.querySelector("#start").disabled);
-  await page.locator("input").setInputFiles("/tmp/photos/chelsea.png");
+  await page.locator("#settings").click();
+  await page.locator("#scan").selectOption("focus");
+  await page.locator("#scan").selectOption("auto");
+  await page.locator("#prefs form button").click();
+  const started = Date.now();
+  await page.locator("main input").setInputFiles("/tmp/photos/chelsea.png");
   await page.locator("#labels button").first().waitFor({ timeout: 90000 });
+  console.log("First label", Date.now() - started);
   console.log(await page.locator("body").innerText());
   assert.match(await page.locator("#labels").innerText(), /猫/);
+  await page.locator("#labels button").first().click({ delay: 700 });
+  assert.match(await page.locator("#labels").innerText(), /★/);
   await page.locator("#labels button").first().click();
   await page.locator("#known").click();
   assert.equal(await page.locator("#labels").innerText(), "");

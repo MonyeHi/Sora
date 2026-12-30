@@ -1,13 +1,25 @@
-import type { Hit } from "./grounding.ts";
+import type { Hit, Box } from "./grounding.ts";
 export type Track = Hit & {
   age: number;
   miss: number;
   since: number;
   key: number;
+  checked?: number;
 };
 let next = 0;
-export function merge(prev: Track[], hits: Hit[], now: number) {
-  const tracks = prev.map((t) => ({ ...t, miss: t.miss + 1 }));
+export function merge(prev: Track[], hits: Hit[], now: number, boxes?: Box[]) {
+  const tracks: Track[] = prev
+    .filter((t) => now - (t.checked ?? t.since) < 20000)
+    .map((t) => ({
+      ...t,
+      miss:
+        t.miss +
+        Number(
+          !boxes ||
+            boxes.some((b) => Math.hypot(b.x - t.x, b.y - t.y) < b.size * 0.24),
+        ),
+    }));
+  const used = new Set<number>();
   for (const h of hits.sort((a, b) => b.score - a.score)) {
     const a = tracks.find(
       (t) =>
@@ -15,7 +27,9 @@ export function merge(prev: Track[], hits: Hit[], now: number) {
         Math.hypot(h.x - t.x, h.y - t.y) < 0.58 * Math.max(h.size, t.size),
     );
     if (!a) tracks.push({ ...h, age: 1, miss: 0, since: now, key: next++ });
-    else if (a.miss) {
+    else if (a.since !== now && !used.has(a.key)) {
+      used.add(a.key);
+      a.checked = now;
       a.miss = 0;
       a.age++;
       a.x += (h.x - a.x) * 0.32;
