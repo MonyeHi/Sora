@@ -1,5 +1,5 @@
 object
-猫 cat domestic pet cat
+猫@1467640 cat domestic pet cat
 犬 dog domestic dog
 鳥 bird feathered bird
 魚 fish fish with fins
@@ -12,12 +12,12 @@ object
 石 stone large stone
 砂利 gravel loose gravel stones
 煉瓦 brick brick wall
-山 mountain mountain peak
+山@1302680 mountain mountain peak
 海 sea ocean waves
 川 river flowing river
-空 sky blue sky
-道 road paved road
-車 car passenger car
+空@1245290 sky blue sky
+道@1454080 road paved road
+車@1323080 car passenger car
 電車 train passenger train
 バス bus city bus
 バイク motorcycle motorcycle
@@ -35,12 +35,12 @@ object
 本 book printed book
 鉛筆 pencil wooden pencil
 鞄 bag bag
-鍵 key metal key
+鍵@1260490 key metal key
 時計 clock wall clock
-眼鏡 glasses eyeglasses
+眼鏡@1577670 glasses eyeglasses
 靴 shoe pair of shoes
 帽子 hat hat
-傘 umbrella umbrella
+傘@1301940 umbrella umbrella
 スマートフォン smartphone smartphone
 パソコン computer personal computer
 キーボード keyboard computer keyboard
@@ -62,9 +62,9 @@ object
 茶 tea green tea
 牛乳 milk milk
 パン bread loaf of bread
-卵 egg chicken egg
+卵@1549140 egg chicken egg
 米 rice grains of rice
-林檎 apple red apple
+林檎@1555480 apple red apple
 バナナ banana banana
 蜜柑 mandarin mandarin orange
 トマト tomato tomato
@@ -246,7 +246,7 @@ object
 台車@1412630 hand truck a platform hand truck | a flat rectangular metal platform on four small caster wheels with a push handle | a low wheeled trolley cart with a tubular steel handle
 目薬@1535690 eye drops a small bottle of eye drops | a tiny translucent plastic bottle with a narrow pointed dropper cap | a small white eye-drop bottle beside its cap
 絵葉書@1588710 postcard a picture postcard | a rectangular card printed with a colourful landscape photograph | a postcard showing a scenic picture on its front
-張り紙@1427820 posted notice a paper notice stuck on a wall | a white rectangular sheet taped flat to a wall with printed lines | a small paper label adhered to a glass door
+張り紙:2@1427820 notice notice a paper notice stuck on a wall | a white rectangular sheet taped flat to a wall with printed lines | a small paper label adhered to a glass door
 重し@1952390 stone weight a round stone weight on a wooden lid | a heavy grey rounded stone sitting on a circular wooden tub cover | a dark oval pressing stone resting on a lid
 雨戸@1171970 storm shutter a sliding storm shutter covering a window | a solid wooden panel slid across a Japanese house window in tracks | grey metal shutter panels closed over a doorway
 冊子@1298530 booklet a thin booklet | a slim stapled booklet with a printed cover | a small pamphlet with folded pages and a colourful front
@@ -422,7 +422,7 @@ part
 上唇@1580410 lip an upper lip close-up | a close-up of an upper lip with a defined cupid's bow | the curved upper lip above the mouth opening
 外郭@1203440 fence an outer enclosure wall | a long outer stone wall enclosing a castle compound | a perimeter fence and wall surrounding a fortress grounds
 material
-陶器 pottery ceramic pottery
+陶器@1450610 pottery ceramic pottery
 ガラス glass transparent glass material
 木材 wood wooden timber
 金属 metal shiny metal surface
@@ -443,7 +443,6 @@ material
 血@1255060 blood a drop of blood | a glossy deep-red droplet on pale skin | dark red liquid pooling with a shiny surface
 油@1538590 oil cooking oil in a bottle | golden translucent viscous liquid in a clear bottle | a glossy amber oil pool with slow-moving ripples
 砂@1291500 sand a pile of sand | a mound of fine pale tan grains with a smooth sloped surface | close-up beige sand grains with small sparkling specks
-硝子@1040380 glass a sheet of glass | a transparent flat glass pane with pale green edges | clear glossy glass with bright reflections on its smooth surface
 木綿@1534870 cotton cotton fabric | matte white woven cotton cloth with fine visible threads | soft cream cotton fabric with a plain weave texture
 絹@1258710 silk silk fabric | smooth shiny silk cloth with soft flowing folds and a pale sheen | lustrous ivory silk fabric with gentle ripples
 石炭@1382700 coal lumps of coal | irregular black coal chunks with shiny fractured surfaces | a pile of matte black coal lumps with angular edges
@@ -530,7 +529,7 @@ action
 点ける:1 turn person switching on a light
 撮る:1 photograph person taking a photograph
 取る:1 take person picking up an object
-注ぐ:1 pour person pouring water into a glass
+注ぐ:1@1581730 pour person pouring water into a glass
 生える:1 grow moss growing over stone
 覆う:1 cover person covering a plate
 spatial

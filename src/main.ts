@@ -16,7 +16,7 @@ const fail = (e: unknown) => (status.textContent = String(e));
 let installation: Promise<unknown> = Promise.resolve();
 if ("serviceWorker" in navigator)
   installation = navigator.serviceWorker
-    .register("/sw.js")
+    .register(import.meta.env.BASE_URL + "sw.js")
     .then(async (registration) => {
       if (!registration.active && registration.installing)
         await new Promise<void>((ok, fail) => {
@@ -41,12 +41,12 @@ async function run() {
     state = await load(db),
     kg = await knowledge();
   const policy = {
-    profiles: await (await fetch("/profiles.json")).json(),
-    table: new Float32Array(await (await fetch("/policy.bin")).arrayBuffer()),
+    profiles: await (await fetch(import.meta.env.BASE_URL + "profiles.json")).json(),
+    table: new Float32Array(await (await fetch(import.meta.env.BASE_URL + "policy.bin")).arrayBuffer()),
   };
-  level.selectedIndex = Number(localStorage.level || 0);
+  level.selectedIndex = Number(localStorage["sora.level"] || 0);
   level.onchange = () => {
-    localStorage.level = level.selectedIndex;
+    localStorage["sora.level"] = String(level.selectedIndex);
     paint();
   };
   let current: Concept;

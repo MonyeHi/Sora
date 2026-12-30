@@ -3,11 +3,11 @@ export type Box = { x: number; y: number; size: number };
 export type Hit = Box & { index: number; score: number; context: number };
 export function search(x: Float32Array, bank: Float32Array) {
   const n = Math.hypot(...x);
-  if (!n || x.length !== 512) throw Error("Invalid image encoding");
+  if (!n || x.length !== 768) throw Error("Invalid image encoding");
   const scores = [];
-  for (let i = 0; i < bank.length; i += 512) {
+  for (let i = 0; i < bank.length; i += 768) {
     let dot = 0;
-    for (let j = 0; j < 512; j++) dot += bank[i + j] * x[j];
+    for (let j = 0; j < 768; j++) dot += bank[i + j] * x[j];
     scores.push(dot / n);
   }
   return scores;
@@ -34,10 +34,10 @@ export function crops(w: number, h: number, scale: number) {
 }
 export function decode(bytes: Int8Array) {
   const bank = Float32Array.from(bytes);
-  for (let i = 0; i < bank.length; i += 512) {
-    const n = Math.hypot(...bank.subarray(i, i + 512));
+  for (let i = 0; i < bank.length; i += 768) {
+    const n = Math.hypot(...bank.subarray(i, i + 768));
     if (!n) throw Error("Empty prototype");
-    for (let j = i; j < i + 512; j++) bank[j] /= n;
+    for (let j = i; j < i + 768; j++) bank[j] /= n;
   }
   return bank;
 }

@@ -9,11 +9,11 @@ let provider = "webgpu";
 async function init() {
   const kg = await knowledge();
   const bank = decode(
-    new Int8Array(await (await fetch("/text.bin")).arrayBuffer()),
+    new Int8Array(await (await fetch(import.meta.env.BASE_URL + "text.bin")).arrayBuffer()),
   );
-  if (bank.length !== 512 * kg.length) throw Error("Invalid vocabulary");
+  if (bank.length !== 768 * kg.length) throw Error("Invalid vocabulary");
   const model = new Uint8Array(
-    await (await fetch("/image.onnx")).arrayBuffer(),
+    await (await fetch(import.meta.env.VITE_MODEL_URL || import.meta.env.BASE_URL + "image.onnx")).arrayBuffer(),
   );
   async function create(ep: string) {
     provider = ep;
@@ -26,8 +26,8 @@ async function init() {
     const pixels = ctx.getImageData(0, 0, 256, 256).data;
     const x = new Float32Array(3 * 65536);
     for (let i = 0; i < 65536; i++)
-      for (let c = 0; c < 3; c++) x[c * 65536 + i] = pixels[i * 4 + c] / 255;
-    const input = { image: new ort.Tensor("float32", x, [1, 3, 256, 256]) };
+      for (let c = 0; c < 3; c++) x[c * 65536 + i] = pixels[i * 4 + c] / 127.5 - 1;
+    const input = { pixel_values: new ort.Tensor("float32", x, [1, 3, 256, 256]) };
     let y;
     try {
       y = await session.run(input);
@@ -36,7 +36,7 @@ async function init() {
       session = await create("wasm");
       y = await session.run(input);
     }
-    return search(y.features.data as Float32Array, bank);
+    return search(y.pooler_output.data as Float32Array, bank);
   }
   return async (frame: ImageBitmap, pass: number) => {
     const t = performance.now(),
