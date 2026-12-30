@@ -1,0 +1,183 @@
+# Expansion audit 2026-12-30 batch3
+
+Pool: 1373 unaudited candidates (A concrete/place/attribute + B weak; C action excluded).
+Audit: keep 258 / alias 401 / reject 714. Cross-batch + remote-main dedupe (near-synonyms, person-role overlaps, internal organs, weak attributes) removed 89 keeps.
+Net new: 169. Concepts 617 -> 786 (visual 785).
+
+## New keeps
+
+- 滝 (place) a waterfall
+- 銅 (material) a piece of copper
+- 杯 (object) a small sake cup
+- 鹿 (object) a deer
+- 鯨 (object) a whale
+- 弓矢 (object) a bow and arrow
+- ロボット (object) a robot
+- 熊 (object) a bear
+- 長屋 (place) a wooden row house
+- 俵 (object) a straw bale
+- 盾 (object) a shield
+- 狐 (object) a fox
+- 納豆 (object) a serving of natto
+- 鼓 (object) a Japanese hand drum
+- 桃 (object) a peach
+- 粥 (object) a bowl of rice porridge
+- コンビニ (place) a convenience store
+- 爪 (part) a fingernail
+- 貝 (object) a shellfish
+- 葱 (object) a green onion
+- 烏 (object) a crow
+- 蛸 (object) an octopus
+- 雛 (object) a chick
+- 豚 (object) a pig
+- 窯 (object) a kiln
+- 駅弁 (object) a boxed lunch
+- 筍 (object) a bamboo shoot
+- 幹 (part) a tree trunk
+- 鶏 (object) a live chicken
+- チョコレート (object) a bar of chocolate
+- ポスター (object) a poster
+- 牡丹 (object) a tree peony
+- 兜 (object) a warrior helmet
+- 爆弾 (object) a round bomb
+- 鯛 (object) a red sea bream
+- 雀 (object) a sparrow
+- タイヤ (object) a tire
+- 煎餅 (object) a rice cracker
+- 肘 (part) an elbow
+- 羊 (object) a sheep
+- 鷲 (object) an eagle
+- スピーカー (object) a loudspeaker
+- ジャー (object) a thermos flask
+- クレジットカード (object) a credit card
+- 蟹 (object) a crab
+- フォト (object) a printed photo
+- 礎 (part) a foundation stone
+- 混凝土 (material) a block of concrete
+- 釘 (object) a metal nail
+- かき氷 (object) a bowl of shaved ice
+- プラスチック (material) a piece of plastic
+- ミラー (object) a mirror
+- 鳩 (object) a pigeon
+- タンク (object) a cylindrical storage tank
+- 真珠 (object) a pearl
+- 狼 (object) a wolf
+- プラグ (object) an electrical plug
+- 花びら (part) a flower petal
+- 竹刀 (object) a bamboo sword
+- 洞窟 (place) a cave
+- 熱湯 (phenomenon) a pot of boiling water
+- 蜂 (object) a bee
+- 彫像 (object) a carved stone statue
+- 玉ねぎ (object) a yellow onion
+- 海藻 (object) a clump of seaweed
+- じゃが芋 (object) a brown potato
+- 谷川 (place) a rocky mountain stream
+- 赤飯 (object) a bowl of red rice
+- プレート (object) a rectangular license plate
+- 檸檬 (object) a yellow lemon
+- キャベツ (object) a round green cabbage
+- 船橋 (place) a floating pontoon bridge
+- 釣り針 (object) a metal fish hook
+- 苺 (object) a ripe strawberry
+- 稲穂 (part) a drooping head of rice grains
+- 四角い (attribute) a square shape
+- 能面 (object) a pale noh mask
+- 紺 (attribute) a navy blue surface
+- 年輪 (part) a tree trunk cross-section with growth rings
+- 網戸 (part) a framed window screen
+- 蓄電池 (object) a rectangular storage battery
+- 白熊 (object) a white polar bear
+- 軍港 (place) a naval port with warships
+- 霜降り (attribute) a speckled white pattern
+- 魚群 (object) a school of fish
+- 錠 (object) a brass padlock
+- 橙色 (attribute) a vivid orange surface
+- 暖簾 (object) a split shop curtain
+- 発条 (object) a coiled metal spring
+- 雑炊 (object) a bowl of rice gruel
+- 山火事 (phenomenon) a forest fire on a hillside
+- 寝室 (place) a quiet bedroom
+- ミシン (object) a sewing machine
+- 枯れ木 (object) a bare dead tree
+- 焜炉 (object) a gas cooking stove
+- 三日月 (phenomenon) a crescent moon
+- バス停 (place) a bus stop sign
+- 味噌汁 (object) a bowl of miso soup
+- 軍配 (object) a gourd-shaped war fan
+- 物干し (object) a clothes drying frame
+- 門松 (object) a New Year pine decoration
+- ブラインド (part) a venetian window blind
+- 缶詰 (object) a can of canned food
+- 満席 (state) a fully occupied row of seats
+- フライパン (object) a black frying pan
+- 帆船 (object) a tall sailing ship
+- ポット (object) a ceramic teapot
+- 軍服 (object) a camouflage military uniform
+- 鯵 (object) a silvery horse mackerel
+- メロン (object) a round muskmelon
+- 蕾 (part) a closed flower bud
+- 護岸 (place) a concrete river dike
+- 箒 (object) a straw broom
+- 梟 (object) a brown owl
+- 釣鐘 (object) a large temple bell
+- 橋脚 (part) a concrete bridge pier
+- マフラー (object) a thick knitted scarf
+- 箪笥 (object) a wooden chest of drawers
+- さつま芋 (object) a purple sweet potato
+- 炒飯 (object) a plate of fried rice
+- ひき肉 (object) a mound of minced meat
+- 矢印 (object) a printed arrow symbol
+- 鉄橋 (place) a steel railway bridge
+- ヘルメット (object) a helmet
+- ヘッドホン (object) headphones
+- 木の芽 (part) a leaf bud
+- 焼き芋 (object) a roasted sweet potato
+- 水族館 (place) an aquarium building interior
+- ペダル (part) a bicycle pedal
+- 鍵盤 (part) a piano keyboard
+- 砂丘 (place) a sand dune
+- 墨絵 (object) an ink painting
+- 眉毛 (part) an eyebrow
+- 焼け跡 (place) fire ruins
+- 花壇 (place) a flower bed
+- 街灯 (object) a streetlamp
+- 毛糸 (material) woolen yarn
+- 首飾り (object) a necklace
+- 書架 (object) a bookshelf
+- 羊毛 (material) wool
+- 背もたれ (part) a chair backrest
+- 鼻紙 (object) tissue paper
+- 賜杯 (object) a trophy cup
+- 汽笛 (object) a steam whistle
+- プラモデル (object) a plastic model
+- 縄跳び (object) a skipping rope
+- 立て札 (object) a sign on a post
+- 爪切り (object) nail clippers
+- 子供 (object) a child
+- 女性 (object) a woman
+- 警官 (object) a police officer in uniform
+- 王 (object) a king
+- 医者 (object) a doctor
+- 少年 (object) a boy
+- 男 (object) a man
+- 少女 (object) a girl
+- 女王 (object) a queen
+- 僧 (object) a monk
+- 神父 (object) a Catholic priest
+- 老人 (object) an old person
+- 兵士 (object) a soldier in camouflage uniform
+- 赤ちゃん (object) a baby
+- 神官 (object) a Shinto priest
+- 人ごみ (object) a crowd of people
+- シェフ (object) a chef in uniform
+- 満開 (state) flowers in full bloom
+- 花嫁 (object) a bride
+- 妊婦 (object) a pregnant woman
+- ラジカセ (object) a radio-cassette player
+
+## Risks
+- Thresholds 0.10/place 0.12 margin 0.01 uncalibrated for new bank; more concepts = more near neighbors, gap rejections may rise.
+- Person concepts （子供/女性/男/少年/少女/老人/赤ちゃん/警官/医者/王/女王/僧/神父/兵士/神官/シェフ/妊婦/花嫁/人ごみ） overlap visually; expect confusion among age/gender/role.
+- Place concepts rely on signage/architecture; precision lower.
+- Held-out not rerun in this batch; monitor Wrong feedback in learning data.
