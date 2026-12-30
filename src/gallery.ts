@@ -4,7 +4,8 @@ import { readLocal } from "./evidence.ts";
 import { observable } from "./recognition.ts";
 import { type Box } from "./grounding.ts";
 
-type Photo = { url: string; signature?: number[]; at: number };
+type Focus = { x: number; y: number };
+type Photo = { focus?: Focus; url: string; signature?: number[]; at: number };
 const labeled = (r: Concept) => "labeled:" + r.uid;
 const key = (r: Concept) => "picture:" + r.uid;
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -65,7 +66,10 @@ export function gallery(
     pip = el("pip");
   // Keep earlier discoveries accessible after changes to eligibility.
   const pool = kg.filter(
-    (r) => observable(r) || state[r.uid]?.firstSeen !== undefined || state[r.uid]?.seenDay !== undefined,
+    (r) =>
+      observable(r) ||
+      state[r.uid]?.firstSeen !== undefined ||
+      state[r.uid]?.seenDay !== undefined,
   );
   const recent = new Map<string, number[]>();
   const visited = new Set<string>();
@@ -99,6 +103,8 @@ export function gallery(
   function thumbnail(p: Photo, alt: string) {
     const img = new Image();
     img.alt = alt;
+    if (p.focus)
+      img.style.objectPosition = p.focus.x * 100 + "% " + p.focus.y * 100 + "%";
     img.src = p.url;
     img.loading = "lazy";
     return img;
@@ -234,12 +240,61 @@ export function gallery(
     timer = window.setTimeout(() => (pip.hidden = true), 8500);
     return true;
   }
-  function saveView(r: Concept, url: string) {
+  // Upgrade older installations one photo at a time, only outside the camera.
+  async function indexExisting(busy: () => boolean) {
+    const marker = "sora.indexed";
+    if (localStorage[marker]) return;
+    if (!memory.active()) {
+      localStorage[marker] = "done";
+      return;
+    }
+    const keys = await new Promise<Set<IDBValidKey>>((resolve, reject) => {
+      const req = db.transaction("memory").objectStore("memory").getAllKeys();
+      req.onsuccess = () => resolve(new Set(req.result));
+      req.onerror = () => reject(req.error);
+    });
+    for (const r of kg) {
+      if (!keys.has(key(r)) && !keys.has(labeled(r))) continue;
+      if (memory.skipImport(r.uid)) continue;
+      do {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        if (localStorage[marker] || !memory.active()) return;
+      } while (busy());
+      const photo = await savedPhoto(db, r);
+      if (!photo || photo.focus || memory.skipImport(r.uid)) continue;
+      const img = new Image();
+      img.src = photo.url;
+      try {
+        await img.decode();
+        if (
+          !localStorage[marker] &&
+          (await savedPhoto(db, r))?.at === photo.at &&
+          !memory.skipImport(r.uid)
+        )
+          await memory.encode(r.uid, img, () => !localStorage[marker]);
+      } catch (error) {
+        console.warn("Skipped unreadable Gallery example", error);
+      }
+    }
+    localStorage[marker] = "done";
+  }
+  function saveView(r: Concept, url: string, focus?: Focus) {
     return replacePhoto(db, r, {
       url,
+      focus,
       at: Date.now(),
       signature: recent.get(r.uid),
     });
   }
-  return { sheet, reset, observe, details, render, toggle, tags, saveView };
+  return {
+    sheet,
+    reset,
+    observe,
+    details,
+    render,
+    toggle,
+    tags,
+    indexExisting,
+    saveView,
+  };
 }

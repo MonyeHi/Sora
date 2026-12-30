@@ -112,7 +112,23 @@ try {
   await click("#start");
   await loc("#choices").waitFor();
   assert.equal(await loc("#labels button").count(), 0);
+  const held = await page.evaluate(() => {
+    window.background = "#fff";
+    window.move(46);
+    return window.count;
+  });
   await page.mouse.click(114, 280);
+  await page.waitForTimeout(850);
+  assert.equal(await page.evaluate(() => window.count), held);
+  assert.equal(await loc("#choices").isVisible(), true);
+  await page.evaluate(() => {
+    window.background = "";
+    window.move(195);
+    document.querySelector("#again").click();
+    document
+      .querySelector("#labels")
+      .dispatchEvent(new MouseEvent("click", { clientX: 114, clientY: 280 }));
+  });
   await page.waitForFunction(() => !!window.lastTap);
   assert.ok(
     await page.evaluate(
@@ -221,6 +237,11 @@ try {
   await click("#cards button");
   const photo = loc(".composition");
   await photo.waitFor();
+  assert.equal(
+    await photo.evaluate((i) => getComputedStyle(i).objectFit),
+    "cover",
+  );
+  assert.equal(await page.evaluate(() => window.saved), 0);
   const [color, background] = await photo.evaluate(async (img, pin) => {
     await img.decode();
     const c = document.createElement("canvas");

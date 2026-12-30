@@ -20,13 +20,13 @@ export async function visualMemory(
     { resolve: (v: Float32Array) => void; reject: (e: unknown) => void }
   >();
   const active = () => enabled.checked && photos.checked;
-  enabled.checked = localStorage["sora.remember"] === "on";
+  enabled.checked = localStorage["sora.remember"] !== "off";
   function sync() {
     enabled.parentElement!.hidden = !photos.checked;
     status.hidden = !active();
     status.textContent =
       rows.length +
-      " saved · Confirm a match or remember a Gallery photo. Examples stay on this device.";
+      " saved · New photos are remembered on this device. About 3 KB per word.";
     clear.hidden = !rows.length;
     worker?.postMessage({ examples: active() ? rows : [] });
   }
@@ -43,10 +43,15 @@ export async function visualMemory(
       sync();
     }
   }
-  const remove = (uid: string) =>
-    rows.some((e) => e.uid === uid)
+  const removed = new Set<string>();
+  const remove = (uid: string) => {
+    // Invalidate any older Gallery photo still being encoded.
+    removed.add(uid);
+    generation++;
+    return rows.some((e) => e.uid === uid)
       ? save(rows.filter((e) => e.uid !== uid))
       : Promise.resolve();
+  };
   enabled.onchange = () => {
     localStorage["sora.remember"] = enabled.checked ? "on" : "off";
     generation++;
@@ -61,13 +66,31 @@ export async function visualMemory(
       confirm(
         "Clear visual examples? Your Gallery and learning history will stay.",
       )
-    )
+    ) {
+      localStorage["sora.indexed"] = "done";
       save([]).catch(fail);
+    }
   };
   function remember(uid: string, vector: Float32Array) {
     if (!active() || vector.length !== 768 || !vector.every(Number.isFinite))
       return;
+    if (rows.find((e) => e.uid === uid)?.vector === vector) return;
     return save([...rows.filter((e) => e.uid !== uid), { uid, vector }]);
+  }
+  async function encode(
+    uid: string,
+    img: HTMLImageElement,
+    valid: () => boolean,
+  ) {
+    if (!worker || !active()) return;
+    const stamp = generation;
+    const frame = await createImageBitmap(img);
+    const request = ++counter;
+    const vector = await new Promise<Float32Array>((resolve, reject) => {
+      pending.set(request, { resolve, reject });
+      worker!.postMessage({ frame, request }, [frame]);
+    });
+    if (stamp === generation && valid()) await remember(uid, vector);
   }
   function controls(r: Concept, img: HTMLImageElement, panel: HTMLElement) {
     if (!active()) return;
@@ -82,7 +105,6 @@ export async function visualMemory(
     btn.onclick = async () => {
       if (!worker || !active()) return;
       btn.disabled = true;
-      const stamp = generation;
       try {
         if (known()) await remove(r.uid);
         else {
@@ -94,14 +116,7 @@ export async function visualMemory(
             )
           )
             return;
-          const frame = await createImageBitmap(img);
-          const request = ++counter;
-          const vector = await new Promise<Float32Array>((resolve, reject) => {
-            pending.set(request, { resolve, reject });
-            worker!.postMessage({ frame, request }, [frame]);
-          });
-          if (stamp === generation && btn.isConnected)
-            await remember(r.uid, vector);
+          await encode(r.uid, img, () => btn.isConnected);
         }
         label();
       } catch (e) {
@@ -129,6 +144,9 @@ export async function visualMemory(
       sync();
     },
     receive,
+    skipImport: (uid: string) =>
+      removed.has(uid) || rows.some((e) => e.uid === uid),
+    encode,
     controls,
     remove,
     remember,

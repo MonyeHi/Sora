@@ -905,7 +905,7 @@ dialog button:active {
 #photoPanel img {
   max-height: 32vh;
   aspect-ratio: auto;
-  object-fit: contain;
+  object-fit: cover;
   background: #f6f6f6;
   border-radius: 14px;
 }
@@ -928,7 +928,7 @@ dialog .remove,
   background: #f5f5f6;
 }
 #cards img {
-  object-fit: contain;
+  object-fit: cover;
   background: #f4f4f5;
   border-radius: 11px;
   margin-bottom: 5px;
@@ -1098,17 +1098,7 @@ dialog {
   justify-content: space-between;
   font-size: 14px;
   font-weight: 550;
-  padding-left: 6px;
-}
-#skip {
-  border: 0;
-  background: none;
-  color: white;
-  font-size: 22px;
-  min-height: 36px;
-  padding: 0;
-  width: 40px;
-  box-shadow: none;
+  padding: 6px 6px 12px;
 }
 #candidates {
   display: flex;

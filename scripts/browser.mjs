@@ -48,8 +48,7 @@ try {
   await page.reload();
   await page.waitForFunction(() => !document.querySelector("#start").disabled);
   await page.locator("#settings").click();
-  assert.equal(await page.locator("#remember").isChecked(), false);
-  await page.locator("#remember").check();
+  assert.equal(await page.locator("#remember").isChecked(), true);
   await page.locator("#scan").selectOption("focus");
   await page.locator("#scan").selectOption("auto");
   await page.locator("#prefs form button").click();
@@ -83,6 +82,7 @@ try {
   await page.locator("#cards button").first().click();
   await page.locator("#photoPanel img").first().waitFor();
   await page.locator("#photoPanel .composition").waitFor();
+  await page.getByText("Forget visual example", { exact: true }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByText("Remember this photo", { exact: true }).click();
   await page.getByText("Forget visual example", { exact: true }).waitFor();
@@ -117,6 +117,42 @@ try {
   );
   await page.locator("#exit").click();
   console.log("offline and camera passed");
+  // Simulate upgrading a pre-memory Gallery while offline.
+  const bytes = await page.evaluate(async () => {
+    localStorage.removeItem("sora.indexed");
+    localStorage.removeItem("sora.photos");
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("sora");
+      open.onsuccess = () => {
+        const db = open.result;
+        const tx = db.transaction("memory", "readwrite");
+        const store = tx.objectStore("memory");
+        const key = "picture:word:1467640:sense:1";
+        const picture = store.get(key);
+        picture.onsuccess = () => {
+          delete picture.result.focus;
+          store.put(picture.result, key);
+        };
+        const examples = "visual-examples:siglip2-w8a8-v1";
+        const rows = store.get(examples);
+        store.delete(examples);
+        tx.oncomplete = () => {
+          db.close();
+          resolve(rows.result[0].vector.byteLength);
+        };
+        tx.onabort = () => reject(tx.error);
+      };
+    });
+  });
+  assert.equal(bytes, 3072);
+  await page.reload();
+  await page.waitForFunction(
+    () => localStorage["sora.indexed"] === "done",
+    null,
+    { timeout: 90000 },
+  );
+  assert.match(await page.locator("#memoryStatus").textContent(), /^1 saved/);
+  console.log("Offline Gallery migration and 3072-byte embedding passed");
 } catch (e) {
   console.log(
     await browser.contexts()[0].pages()[0].locator("body").innerText(),

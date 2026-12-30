@@ -397,14 +397,13 @@ async function run() {
     candidates = el("#candidates"),
     aim = el("#aim");
   let tap: Point | undefined,
-    picked = false,
-    dismissed = false;
+    picked = false;
   function clearChoices() {
     choices.hidden = true;
     candidates.replaceChildren();
   }
   function suggest(list: Choice[], box: Box, vector?: Float32Array) {
-    if (locked || dismissed || !choices.hidden || !list.length || !box) return;
+    if (locked || !choices.hidden || !list.length || !box) return;
     for (const c of list) {
       const r = kg[c.index];
       if (!r || (state[r.uid]?.hiddenUntil ?? 0) > day()) continue;
@@ -432,18 +431,19 @@ async function run() {
     }
     if (candidates.childElementCount) {
       choices.hidden = false;
-      status.textContent = "Tap a word to confirm or tap another object";
+      status.textContent = "Choose a word or retry";
       again.hidden = false;
     }
   }
-  el("#skip").onclick = () => {
-    dismissed = true;
-    clearChoices();
-    again.hidden = true;
-    status.textContent = "Tap an object to focus";
-  };
   labels.onclick = (e) => {
-    if (!source || placement || locked || e.target !== labels || !view.width)
+    if (
+      !choices.hidden ||
+      !source ||
+      placement ||
+      locked ||
+      e.target !== labels ||
+      !view.width
+    )
       return;
     const scale = Math.min(innerWidth / view.width, innerHeight / view.height);
     const x = (e.clientX - innerWidth / 2) / scale + view.width / 2,
@@ -504,7 +504,10 @@ async function run() {
         await album.saveView(
           kg[tracks[0].index],
           composite(still, album.tags.checked ? tag : undefined),
+          placement,
         );
+        const { index, vector } = tracks[0];
+        if (vector) await memory.remember(kg[index].uid, vector)?.catch(fail);
       }
       if (!continueScanning || !source) return close();
       // Keep the live stream and history entry. Wait for a different view
@@ -541,7 +544,7 @@ async function run() {
   function reset() {
     tap = undefined;
     aim.style.left = aim.style.top = "";
-    picked = dismissed = false;
+    picked = false;
     clearChoices();
     previousItem = undefined;
     advance.hidden = true;
@@ -566,6 +569,7 @@ async function run() {
     next = 0;
   }
   function paint() {
+    if (!choices.hidden) return;
     const now = performance.now();
     const visible = picked
       ? tracks.filter((t) => (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day())
@@ -727,6 +731,7 @@ async function run() {
     if (!source) return;
     requestAnimationFrame(frame);
     if (
+      !choices.hidden ||
       placement ||
       now - last < (locked ? 28 : 65) ||
       document.hidden ||
@@ -795,15 +800,6 @@ async function run() {
       return;
     }
     if (delta > 32) reset();
-    if (!choices.hidden) {
-      if (reference) {
-        let change = 0;
-        for (let i = 0; i < p.length; i++)
-          change += Math.abs(p[i] - reference[i]) / p.length;
-        if (change > 14) reset();
-      }
-      if (!choices.hidden) return;
-    }
     if (prev && delta > 1)
       for (const t of tracks) {
         const [dx, dy] = flow(
@@ -867,6 +863,7 @@ async function run() {
       return fail(data.error);
     }
     if (data.ready) {
+      album.indexExisting(() => !!source || document.hidden).catch(fail);
       status.textContent = "";
       for (const b of Array.from(main.querySelectorAll("button")))
         b.disabled = false;
