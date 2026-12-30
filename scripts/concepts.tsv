@@ -71,20 +71,167 @@ object
 人参 carrot carrot
 人 person person
 宇宙飛行士 astronaut astronaut in a space suit
+地球@1420970 earth planet Earth from space | a blue and white sphere with swirling clouds and green-brown continents | a round blue planet with white cloud bands against black space
+金@1242590 money money banknotes and coins | a stack of paper banknotes beside round metal coins | several banknotes fanned out with shiny coins on top
+手紙@1327720 letter a handwritten letter | a sheet of white paper with handwritten lines beside an envelope | a folded letter with dark ink handwriting on cream paper
+種@1328820 seed plant seeds | a pile of small brown oval seeds with smooth shells | a single teardrop-shaped seed with a glossy striped shell
+船@1602800 ship a ship on water | a large ship with a long hull, deck and superstructure on the sea | a boat with a pointed bow, cabin and mast floating on water
+惑星@1562600 planet a planet in space | a banded orange and cream sphere against black space | a ringed planet with pale bands and a thin flat ring
+新聞@1362360 newspaper a newspaper | a folded newspaper with columns of black text and a large headline | an open broadsheet newspaper with photographs and dense text columns
+地図@1421290 map a paper map | a folded paper map with coloured regions, roads and contour lines | a wall map with blue oceans, green landmasses and printed labels
+絵@1202270 picture a framed painting | a framed painting with coloured brushstrokes hanging on a wall | a drawing on white paper with pencil lines and shaded shapes
+指輪@1310050 ring a finger ring | a gold ring with a round sparkling gemstone on top | a thin silver band ring with a smooth polished surface
+文字@1505390 character printed characters on paper | large black printed characters with bold strokes on white paper | a row of dark letter characters on a pale page
+人形@1367120 doll a doll | a doll with a painted face, hair and a fabric dress | a small wooden doll with round head and jointed limbs
+綱@1280880 rope a coiled rope | a thick twisted rope coiled in loops with fibrous strands | a length of braided beige rope with a knotted end
+刀@1446420 sword a Japanese katana sword | a curved single-edged sword with a long steel blade and wrapped handle | a katana with a shiny curved blade, round guard and dark scabbard
+松@1349860 pine a pine tree | a pine tree with clusters of long green needles and brown cones | a windswept pine with a gnarled trunk and layered needle branches
+馬@1471560 horse a brown horse | a large four-legged animal with a long neck, mane and tail | a hoofed animal with a long face, upright ears and a flowing tail
+財布@1296970 wallet a folded leather wallet | a small rectangular folded case of brown leather with stitched edges | a compact billfold with card slots and a smooth leather surface
+玉@1240530 ball a round ball | a smooth solid sphere with a curved surface | a perfectly round orb with no corners or edges
+桜@1593710 cherry a cherry tree covered in pink blossoms | a tree canopy dense with pale pink five-petalled blossoms | clusters of soft pink cherry flowers on dark branches
+制服@1374940 uniform a matching uniform outfit | a jacket and trousers or skirt in matching dark fabric with a neat collar | a coordinated outfit of identical colour and style with buttons and a collar
+矢@1537760 arrow a wooden arrow | a long thin shaft with a pointed metal tip and feather fletching | a straight slender rod with a sharp head and fins at the rear
+器@1218880 bowl a ceramic bowl | a deep round vessel with curved sides and a wide open top | a glazed earthenware container with a circular rim and foot ring
+印@1168050 stamp a Japanese seal stamp | a short cylindrical stamp with a flat carved end and red ink paste | a small round-topped seal stick beside a red ink imprint
+雑誌@1299400 magazine a glossy magazine | a thin rectangular booklet with a glossy photo cover and large title text | a stapled periodical with colourful cover images and page edges
+大仏@1414890 statue a large bronze Buddha statue | a seated figure in draped robes with curled hair and a serene face | a monumental bronze seated Buddha with folded legs and long earlobes
+寿司@1595650 sushi pieces of sushi on a plate | small ovals of white rice topped with slices of raw fish | bite-sized rice mounds with orange, pink and white toppings in a row
+竹@1422230 bamboo green bamboo stalks | tall green segmented hollow stems with narrow pointed leaves | upright jointed bamboo culms with ringed nodes
+下着@1185930 underwear a pair of white cotton underwear | soft white fabric garment with an elastic waistband and leg openings | a small stretchy undergarment with stitched elastic edges
+碑@1702990 monument an inscribed stone monument | an upright grey stone slab with carved characters on its face | a tall weathered stone stele standing on a base
+上着@1580340 coat a long coat | a thick fabric garment with long sleeves, collar and front buttons | a knee-length outer garment with lapels and pockets
+ピアノ@1106400 piano a black grand piano | a glossy black curved body with a raised lid and white and black keys | a large keyboard instrument with three legs and a long row of keys
+太鼓@1408280 drum a large taiko drum | a round wooden barrel body with a pale drumhead held by rope and tacks | a cylindrical drum with a taut cream-coloured skin face
+服@1500940 clothes clothes hanging on a rack | colourful fabric garments with sleeves and collars on hangers | a row of shirts and jackets in varied colours and fabrics
+饂飩@1574470 udon a bowl of udon noodles | thick white wheat noodles in clear broth with chopped green onions | fat pale noodle strands coiled in a ceramic bowl
+星@1376310 star bright stars in the night sky | small bright points of light scattered across a dark sky | tiny glowing white dots on a black night background
+鉄砲@1438010 gun a long-barreled gun | a long metal barrel with a wooden stock and trigger | a firearm with a cylindrical barrel and curved grip
+戦車@1390270 tank a military tank | a low wide armored hull on caterpillar tracks with a rotating turret and long barrel | olive-green steel plates, road wheels along the sides, and a cannon projecting forward
+毛布@1533950 blanket a folded blanket | a thick soft rectangular cloth with stitched edges folded in layers | a fluffy woven throw with a plaid pattern draped over a bed
+野菜@1537370 vegetable assorted fresh vegetables | green leafy vegetables, orange carrots and red tomatoes grouped together | a pile of cabbage, peppers, cucumbers and root vegetables
+電池@1443620 battery a cylindrical battery | a short metal cylinder with a raised positive terminal and printed label | two AA-sized cylinders with metallic ends and colored wrappers
+草@1401910 grass a clump of grass | many thin green blades rising from a dense base | tufts of long narrow green leaves with pointed tips
+銃@1337000 gun a handgun | a dark metal pistol with a short barrel, grip and trigger | a black firearm with a cylindrical barrel and curved handle
+飯@1482010 rice a bowl of cooked rice | a mound of glossy white short grains filling a ceramic bowl | steamed white rice grains piled above the rim of a bowl
+手袋@1328090 glove a pair of gloves | two five-fingered fabric gloves lying side by side | knitted mittens with ribbed cuffs in a solid color
+豆腐@1450070 tofu a block of tofu | a smooth white rectangular block with soft edges on a plate | pale cream cubes with a smooth matte surface in a bowl
+箱@1585650 box a cardboard box | a brown rectangular cardboard container with folded flaps | a square wooden crate with visible planks and corner joints
+絵巻@1202310 scroll a Japanese picture scroll | a long horizontal paper scroll unrolled showing painted scenes and calligraphy | a rolled paper cylinder with a painted landscape section unfurled
+獅子@1311070 lion a male lion | a large tawny cat with a thick dark mane around its head | a muscular tan feline with a shaggy mane and long tail
+井戸@1160330 well a stone water well | a circular stone rim around a dark shaft with a wooden frame above | a round masonry wellhead with a bucket hanging from a rope
+糸@1311450 thread a spool of thread | thin colored thread wound tightly around a cylindrical spool | a loose strand of fine yarn curving across a surface
+券@1256730 ticket a paper ticket | a small rectangular paper slip with printed text and a perforated edge | a narrow card ticket with a stub and printed numbers
+床@1349370 bed a bed with bedding | a rectangular mattress with white sheets and a pillow on a frame | a low futon with a folded quilt and pillow on tatami
+大砲@1415030 cannon a cannon | a long thick metal barrel mounted on two large spoked wheels | a dark iron artillery tube on a wheeled carriage
+着物@1423240 kimono a colorful kimono | a long robe with wide sleeves, floral pattern and a broad sash | a silk garment with crossed front panels and an obi belt
+ワイン@1148850 wine a glass of red wine | deep red translucent liquid in a stemmed glass | a dark green bottle beside a glass of ruby-red wine
+名刺@1531550 card a business card | a small white rectangular card with printed lines of text | a stack of thin pale cards with a name printed in the center
+幕@1524750 curtain a stage curtain | heavy draped fabric hanging in vertical folds from a rod | a thick red curtain with deep pleats and a scalloped hem
+扇@1390710 fan a folding fan | a semicircular fan of thin ribs covered with patterned paper | an open hand fan with radiating wooden slats and a painted surface
+茶碗@1597530 bowl a rice bowl | a small round ceramic bowl with a foot ring and glazed pattern | a deep porcelain bowl with blue painted designs
+テーブル@1078630 table a dining table | a flat rectangular wooden top on four legs | a round tabletop with a central pedestal base
+盆@1523700 tray a serving tray | a flat rectangular lacquered tray with raised edges | a round metal tray with a reflective surface
+place
+寺@1315240 temple a Japanese Buddhist temple | a wooden temple building with a broad dark tiled hip roof and white plaster walls | a temple hall with curved eaves, wooden pillars and a stone lantern in front
+家@1191730 house a house | a detached house with a pitched tiled roof, windows and a front door | a two-storey house with pale walls, a sloped roof and a small front garden
+駅@1175140 station a train station platform | a station platform with parallel rails, overhead wires and a roofed waiting area | a station building with a wide entrance, clock and platforms behind it
+町@1603990 town a small town street | a quiet town street lined with low houses and small shops | a cluster of low tiled-roof houses along narrow streets
+部屋@1499320 room a room interior | a room interior with walls, a window, a door and wooden flooring | an empty room with pale walls, a ceiling light and a window with curtains
+城@1355710 castle a Japanese castle | a white-walled castle keep with layered dark tiled roofs on a stone base | a castle tower with tiered curved roofs rising above grey stone walls
+神社@1364670 shrine a Shinto shrine | a shrine building with a steep thatched or shingled roof behind a vermilion torii gate | a wooden shrine hall with a gabled roof, hanging rope and stone lanterns
+学校@1206730 school a school building | a multi-storey school building with rows of classroom windows and a sports ground | a school building with a flat roof, many windows and a fenced playground
+病院@1490220 hospital a hospital building | a large pale hospital building with many windows and a covered entrance | a multi-storey hospital block with a red cross sign and ambulance bay
+村@1406820 village a village | a small village of scattered houses among green fields and hills | a rural village with a few tiled-roof houses along a narrow road
+店@1582120 store a small store front | a shopfront with a large glass window, awning and goods displayed inside | a small store with a signboard, glass door and shelves visible through the window
+教会@1237030 church a church building | a church with a tall pointed steeple, cross and arched stained-glass windows | a stone church building with a steep roof and a bell tower
+アパート@1017760 apartment an apartment building | a two-storey apartment building with a row of identical doors and balconies | a low apartment block with external stairs and repeated windows
+市場@1308300 market an outdoor market | rows of market stalls with striped awnings and crates of produce | a covered market aisle with stalls piled with vegetables and fish
+島@1446760 island an island in the sea | a green island with sandy edges surrounded by blue sea | a small rocky island with trees rising from calm water
+都市@1444990 city a city skyline | a dense city skyline of tall glass and concrete towers | a city centre with high-rise buildings and busy wide streets
+橋@1237410 bridge a bridge over a river | an arched bridge spanning a river between two banks | a suspension bridge with tall towers and steel cables over water
+空港@1245570 airport an airport terminal | an airport terminal building with a control tower and planes at gates | a runway with white markings, a control tower and parked airplanes
+工場@1578700 factory a factory building | a factory complex with tall chimneys, pipes and large warehouse halls | an industrial plant with metal tanks, smokestacks and conveyor structures
+公園@1273270 park a public park | a park with green lawns, trees, paths and benches | a public park with a pond, trimmed hedges and walking paths
+塔@1446740 tower a tower | a tall narrow tower with a pointed spire rising above rooftops | a stone tower with small windows and a conical roof
+田@1442730 field a rice field | a flooded rice field with rows of bright green seedlings in shallow water | terraced rice fields with mirror-like water surfaces
+林@1555440 forest a forest | a dense forest of tall straight tree trunks with a green canopy | a grove of trees with layered green foliage and shaded ground
+温泉@1183450 spring a hot spring pool | an outdoor stone pool of steaming milky-blue water surrounded by rocks | a hot spring bath with rising steam and wooden edges
+農場@1470720 farm a farm | a farm with a red barn, fenced fields and rows of crops | a farmyard with a barn, silo and green pasture
+ホテル@1122650 hotel a multi-storey hotel building | a tall building with many identical windows and an entrance canopy | a large building with rows of windows and a sign above its entrance
+湖@1267280 lake a calm lake | a wide flat expanse of blue water bordered by a shoreline | still water stretching to tree-covered banks under open sky
+原@1261140 plain a wide grassy plain | flat open grassland stretching to a distant horizon | a broad level expanse of grass with no trees or buildings
+谷@1581590 valley a deep green valley | steep slopes converging down to a narrow river at the bottom | a V-shaped hollow between two green mountain ridges
+事務所@1314400 office an office interior | rows of desks with chairs, monitors and partition panels | a room with work desks, office chairs and large windows
+台所@1412640 kitchen a home kitchen | counters and cabinets with a sink, stove and refrigerator | tiled walls, cupboards and a worktop with cooking pots
+教室@1237150 classroom an empty classroom | rows of small desks and chairs facing a blackboard | a room with a green chalkboard, windows and aligned student desks
+食堂@1358550 cafeteria a cafeteria dining hall | long tables and benches with trays and bowls in a large room | rows of dining tables and chairs under bright ceiling lights
+庭@1436130 garden a Japanese garden | raked pale gravel, moss, trimmed shrubs and stepping stones around a small pond | green plants, grey rocks and a stone lantern inside a fenced yard
+役所@1538020 office a government office building | a plain multi-storey concrete building with rows of windows and an entrance sign | a municipal building facade with a flagpole and wide front steps
+スーパー@1066710 supermarket a supermarket interior | long aisles of shelves stocked with colorful packaged goods under bright lights | rows of refrigerated cases and stacked produce in a large store
+浜@1490710 beach a sandy beach | pale sand meeting gentle blue waves along a curved shoreline | wet tan sand, white foam and calm sea under a clear sky
+図書館@1370420 library a library interior | tall shelves packed with book spines along long aisles | rows of wooden bookcases and reading tables under warm light
+邸宅@1436820 mansion a large mansion | a grand multi-storey house with a wide facade, columns and manicured lawn | an imposing stone residence with many windows and a gated driveway
+レストラン@1145310 restaurant a restaurant interior | tables with chairs, place settings and hanging lamps in a dining room | a storefront with large windows, menu board and outdoor tables
+泉@1390780 spring a natural spring | clear water bubbling up into a rocky pool surrounded by moss | a small fountain of water rising among stones and green plants
+牧場@1584250 farm a livestock farm | fenced green pasture with cattle and a red barn | grazing land with wooden fences, hay bales and farm buildings
 part
 取っ手 handle curved cup handle
 車輪 wheel wheel
 手 hand human hand
 目 eye human eye
+口@1275640 mouth a human mouth | a close-up mouth with pink lips and white teeth slightly parted | closed lips with a defined upper and lower lip line
+首@1592270 neck a human neck | a neck with smooth skin between the jaw and shoulders | the side of a neck with a visible throat and collarbone below
+体@1409140 body a human body | a full human body with head, torso, arms and legs | a torso and limbs with bare skin and defined shoulders
+顔@1217730 face a human face | a face with eyes, nose, mouth and hair framing the forehead | a front-facing face with eyebrows, cheeks and chin
+背中@1472800 back a human back | a bare back with shoulder blades and a spine line down the centre | the back of a torso with smooth skin and curved shoulders
+足@1404630 foot a human foot | a bare foot with toes, arch and heel | the sole of a foot with five toes and a curved arch
+屋根@1182700 roof a tiled roof | a sloped roof covered with rows of dark grey tiles and a ridge line | a steep shingled roof with overlapping brown shingles
+髪@1477950 hair long dark hair | many fine dark strands falling in a smooth sheet | a mass of straight black hair with individual strands visible
+耳@1317170 ear a human ear | a curved outer rim of skin with a folded inner ridge and soft lobe | an oval ear with a central hollow and rounded lobe
+壁@1509290 wall a plain interior wall | a flat vertical surface of pale plaster with a straight baseboard | a smooth upright partition surface filling the frame
+脳@1470380 brain a human brain | a pinkish-grey oval mass covered in folded convolutions | a wrinkled, walnut-like organ with deep grooves
+手首@1327770 wrist a human wrist | the narrow joint between a hand and forearm with visible skin creases | a slender section of arm just above the hand
+アーム@1013790 arm a bare human arm | a long limb with shoulder, elbow and hand in skin tones | an extended arm showing upper arm, forearm and fingers
+引き出し@1601650 drawer an open desk drawer | a rectangular open box sliding out of a cabinet with a front handle | a wooden drawer front with a knob, partly pulled out showing its hollow interior
+胸@1237820 chest a human chest | the front of a torso from collarbones to ribs with smooth skin | a bare chest with visible pectoral contours
+天井@1438340 ceiling a room ceiling | a flat white overhead surface with a round light fixture | pale ceiling panels with beams seen from below
+エンジン@1030950 engine a car engine | a metallic engine block with cylinders, hoses and a ribbed cover | a dark metal motor with pipes, belts and a round air filter
+フロア@1112730 floor a wooden floor | flat polished wood planks with visible grain seen at an angle | a smooth pale tiled floor surface with grout lines
+根@1290020 root plant roots | branching pale-brown roots spreading through dark soil | thick gnarled roots emerging from the base of a trunk
 material
 陶器 pottery ceramic pottery
 ガラス glass transparent glass material
 木材 wood wooden timber
 金属 metal shiny metal surface
+鉄@1437780 iron iron metal | a dark grey iron bar with a rough surface and orange rust patches | a heavy cast-iron block with a matte black-grey finish
+紙@1311530 paper a sheet of paper | a blank white sheet of paper with crisp straight edges | a stack of thin cream paper sheets with slightly curled corners
+アイス@1013970 ice ice cubes | translucent ice cubes with white frosted edges in a pile | a clear block of ice with cracks and bubbles inside
+銀@1595090 silver a bar of silver metal | a shiny pale grey metal bar with smooth reflective faces | lustrous light-grey metal with a bright metallic sheen
+土@1445270 soil a pile of dark brown soil | dark brown crumbly earth with small clumps and grains | loose brown dirt with a rough, granular texture
+醤油@1595020 soy a small dish of dark soy sauce | dark brown glossy liquid in a shallow dish | a thin, nearly black-brown liquid with a shiny surface
+黄金@1181860 gold a bar of gold metal | a shiny yellow metal bar with smooth reflective faces | lustrous deep-yellow metal with a bright metallic sheen
+味噌@1527040 miso a bowl of brown miso paste | a thick tan-brown smooth paste mounded in a bowl | dense reddish-brown fermented paste with a matte surface
+塩@1576630 salt a small pile of white salt | fine white crystals heaped in a small mound | sparkling white granular crystals in a shallow dish
+布@1496840 cloth a piece of cloth | a flat sheet of woven fabric with visible threads and soft folds | rolled bolts of colored textile with a fine woven texture
+石油@1382830 petroleum crude petroleum oil | thick black glossy liquid pouring in a slow stream | a dark brown-black viscous pool with rainbow sheen on its surface
+粉@1504770 flour a pile of flour | a soft white powder mound with a smooth dusty surface | fine pale powder heaped in a bowl with a small scoop
+砂糖@1291600 sugar a pile of sugar | fine white sparkling crystals heaped in a small mound | granulated white sugar in a glass bowl with a spoon
+皮@1483800 hide an animal hide | a tan-brown flat hide with irregular edges and mottled fur pattern | a piece of pale skin-textured material with fine pores and creases
+血@1255060 blood a drop of blood | a glossy deep-red droplet on pale skin | dark red liquid pooling with a shiny surface
+油@1538590 oil cooking oil in a bottle | golden translucent viscous liquid in a clear bottle | a glossy amber oil pool with slow-moving ripples
 attribute
 赤い red red colored surface
 青い blue blue colored surface
 丸い round round circular object
+白@1474900 white a solid white surface | a flat surface of pure white colour with no pattern | an evenly white area filling the frame
+黄色@1576760 yellow a solid yellow surface | a flat surface of bright yellow colour with no pattern | an evenly yellow area filling the frame
+黒@1287410 black a solid black surface | a flat surface of pure black colour with no pattern | an evenly black area filling the frame
+紫@1311640 purple a purple surface | a deep violet-purple colored surface filling the frame | rich purple fabric with darker folds and lighter highlights
+青@1381380 blue a blue surface | a saturated azure-blue surface filling the frame | bright blue fabric with darker folds and lighter highlights
+茶色@1422720 brown a brown surface | a warm medium-brown surface filling the frame | brown fabric with darker folds and lighter highlights
+明るい@1532350 bright a bright sunlit room | a room flooded with strong white daylight and pale glowing walls | a brightly lit interior with high exposure and soft shadows
+金髪@1243150 blond blond hair | long straight golden-yellow hair strands falling over shoulders | wavy pale gold hair with lighter highlights and darker roots
 state
 苔むす moss surface covered with established moss growth
 水滴 drop visible droplets of water on a surface
@@ -96,6 +243,13 @@ phenomenon
 雲 cloud clouds in the sky
 霧 fog dense fog
 虹 rainbow rainbow in the sky
+月@1255430 moon the moon in the night sky | a pale round disc with grey mottled patches against a dark sky | a bright crescent shape with a cratered grey-white surface
+太陽@1408370 sun the sun in the sky | a brilliant white-yellow disc with radiating glare in a blue sky | a glowing orange sphere low on the horizon at sunset
+光@1272780 light rays of light | bright rays of light streaming through a dark space with visible beams | a warm glow of light spreading across a surface with soft edges
+火@1193610 fire orange and yellow flames | bright orange and yellow tongues of flame with glowing edges | a flickering blaze of red, orange and yellow pointed shapes
+影@1590145 shadow a dark shadow on the ground | a dark silhouette shape cast across a pale surface | a sharply outlined black shape on sunlit ground
+波@1470970 wave an ocean wave | a curling blue-green wall of water with white foam at its crest | rolling surf with foam patterns on a sandy shore
+蒸気@1356930 steam rising steam | white wispy vapor curling upward against a dark background | a cloud of pale steam billowing from a hot surface
 action
 掛ける:6 pour person pouring sauce over food
 掛ける:1 hang person hanging a coat on a hook
