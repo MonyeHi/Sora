@@ -25,7 +25,7 @@ try {
     c.height = 740;
     const ctx = c.getContext("2d");
     window.move = (x) => {
-      ctx.fillStyle = "#355";
+      ctx.fillStyle = window.background || "#355";
       ctx.fillRect(0, 0, 390, 740);
       ctx.fillStyle = "white";
       ctx.fillRect(x - 21, 340, 42, 60);
@@ -73,6 +73,22 @@ try {
   const loc = (x) => page.locator(x);
   const click = (x) => loc(x).click();
 
+  await loc("#installApp").waitFor();
+  await click("#installApp");
+  await loc("#installGuide").waitFor();
+  await click("#installGuide form button");
+  await depth(0);
+  await page.evaluate(() => {
+    const event = new Event("beforeinstallprompt", { cancelable: true });
+    event.prompt = async () => {
+      window.prompted = true;
+    };
+    event.userChoice = Promise.resolve({ outcome: "accepted" });
+    window.dispatchEvent(event);
+  });
+  await click("#installApp");
+  assert.equal(await page.evaluate(() => window.prompted), true);
+  assert.equal(await loc("#installApp").isVisible(), false);
   await click("#start");
   await loc("#again").waitFor();
   const pos = async () => loc(".dot").boundingBox();
@@ -90,6 +106,7 @@ try {
   await page.evaluate(() => window.move(192));
   await loc(".dot").waitFor();
   assert.equal(await page.evaluate(() => window.count), 2);
+  assert.match(await loc("#again").innerText(), /Retry/);
   await click("#again");
   await page.waitForFunction(() => window.count === 4);
   await loc("#again").waitFor();
@@ -114,7 +131,34 @@ try {
     "reading stays on one line",
   );
   assert.ok(Math.abs(pin.y - 495) < 4);
+  const stream = await page.evaluate(
+    () => document.querySelector("video").srcObject.id,
+  );
+  await click("#next");
+  await page.waitForFunction(() => !document.querySelector(".tag"));
+  await page.waitForTimeout(550);
+  assert.equal(await page.evaluate(() => window.count), 4);
+  assert.equal(
+    await page.evaluate(() => document.querySelector("video").srcObject.id),
+    stream,
+  );
+  await page.evaluate(() => {
+    window.background = "#489";
+    window.move(195);
+  });
+  await page.waitForFunction(() => window.count === 6);
+  await loc("#next").waitFor();
+  assert.equal(
+    await page.evaluate(() => document.querySelector("video").srcObject.id),
+    stream,
+  );
+  await click("#again");
   await click("#exit");
+  await depth(0);
+  console.log(
+    "Install guide, prompt, Retry and Next on the same camera stream passed",
+  );
+
   await click("#gallery");
   await loc("#cards img").waitFor();
   await click("#cards button");

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 mkdir -p public
-cp scripts/manifest.webmanifest scripts/icon.svg scripts/NOTICE.txt public/
+cp scripts/manifest.webmanifest scripts/icon.svg scripts/icon-*.png scripts/NOTICE.txt public/
 base=https://raw.githubusercontent.com/jkindrix/japanese-language-data/04014e06019fc9d4af76e6dbb64ec709fe863c4d/data
 get(){ if [ ! -s "$2" ]; then curl -fLsS --retry 2 "$1" -o "$2.part" && mv "$2.part" "$2"; fi; echo "$3  $2" | sha256sum -c -; }
 get "$base/core/words.json" /tmp/words.json b051f32e42d2c2702378354d2defcfe52ad0cdeb00fa2c5d608df69ad942c09e

@@ -8,6 +8,7 @@
     />
     <meta name="theme-color" content="#fafaf9" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="icon" href="icon.svg" />
     <title>Sora · Japanese in view</title>
     <link rel="stylesheet" href="style.css" />
@@ -70,7 +71,14 @@
         <input type="file" accept="image/*,video/*" hidden />
         <div id="download" hidden>
           <progress id="bar" max="100" value="0"></progress>
-          <p id="install">Preparing…</p>
+          <div class="availability">
+            <p id="install">Preparing…</p>
+            <button id="installApp" hidden>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+              >Install app
+            </button>
+          </div>
         </div>
       </section>
     </main>
@@ -80,8 +88,13 @@
       ><button id="again" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" /></svg
-        >Scan again</button
+        >Retry</button
       ><button hidden id="stop">Done</button>
+      <button hidden id="next" title="Save and scan the next item">
+        Next<svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 12h16m-6-6 6 6-6 6" />
+        </svg>
+      </button>
     </footer>
     <dialog>
       <div class="sheetHead">
@@ -105,6 +118,30 @@
         <button id="new">New to me</button
         ><button id="known">I know this</button>
       </div>
+    </dialog>
+    <dialog id="installGuide" aria-labelledby="guideTitle">
+      <div class="sheetHead">
+        <form method="dialog">
+          <button aria-label="Close install guide">×</button>
+        </form>
+        <h2 id="guideTitle">Install Sora</h2>
+      </div>
+      <strong>Android</strong>
+      <p>In Chrome, open ⋮ and choose Add to Home screen, then Install.</p>
+      <strong>iPhone or iPad</strong>
+      <p>
+        In Safari, tap Share and choose Add to Home Screen. Turn on Open as Web
+        App if shown, then tap Add.
+      </p>
+      <strong>Desktop</strong>
+      <p>
+        In Chrome or Edge, choose Install Sora from the address bar or browser
+        menu.
+      </p>
+      <small
+        >Open Sora from its icon once while online. Wait for “Available offline”
+        before disconnecting.</small
+      >
     </dialog>
     <dialog id="prefs">
       <div class="sheetHead">

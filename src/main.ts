@@ -1,3 +1,4 @@
+import { installApp } from "./install.ts";
 import { navigation } from "./navigation.ts";
 import { capture, composite } from "./composition.ts";
 import { gallery } from "./gallery.ts";
@@ -32,6 +33,10 @@ const video = el<HTMLVideoElement>("video"),
   dialog = el<HTMLDialogElement>("dialog"),
   input = el<HTMLInputElement>("input");
 const fail = (e: unknown) => (status.textContent = String(e));
+const installer = installApp(
+  el<HTMLButtonElement>("#installApp"),
+  el<HTMLDialogElement>("#installGuide"),
+);
 let installation: Promise<unknown> = Promise.resolve();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", (e) => {
@@ -57,6 +62,7 @@ if ("serviceWorker" in navigator) {
       el("#download").hidden = false;
       el<HTMLProgressElement>("#bar").hidden = true;
       el("#install").textContent = "Available offline";
+      installer.ready();
     })
     .catch(() => (el("#install").textContent = "Offline installation failed"));
 } else el("#install").textContent = "Use HTTPS for camera and offline access";
@@ -171,6 +177,7 @@ async function run() {
   };
   const exit = el<HTMLButtonElement>("#exit");
   const nav = navigation(video, exit);
+  installer.connect(nav.show);
   el("#settings").onclick = () => nav.show(settings);
   settings.onclose = () => {
     passphrase.value = token.value = "";
@@ -355,6 +362,8 @@ async function run() {
     lost = false,
     reference: Uint8Array | undefined,
     follow: ReturnType<typeof anchor> = null;
+  let previousItem: Uint8Array | undefined;
+  const advance = el<HTMLButtonElement>("#next");
   const again = el<HTMLButtonElement>("#again");
   function pause(message: string) {
     locked = true;
@@ -381,32 +390,49 @@ async function run() {
     stop.hidden = true;
     status.textContent = album.toggle.checked
       ? album.tags.checked
-        ? "Drag to position · × saves and closes"
-        : "× saves without a tag"
+        ? source === video
+          ? "Drag to position · Next saves"
+          : "Drag to position · × saves"
+        : "Save without a tag"
       : "Drag to position · Photos off";
     paint();
   }
   stop.onclick = freeze;
-  exit.onclick = async () => {
+  exit.onclick = () => finish(false);
+  advance.onclick = () => finish(true);
+  async function finish(continueScanning: boolean) {
     if (exit.disabled) return;
     const tag = labels.querySelector<HTMLElement>(".tag");
-    if (!tag || lost || !album.toggle.checked) return close();
-    exit.disabled = again.disabled = true;
+    if (continueScanning && (!tag || lost || source !== video)) return;
+    exit.disabled = again.disabled = advance.disabled = true;
     try {
-      freeze();
-      await album.saveView(
-        kg[tracks[0].index],
-        composite(still, album.tags.checked ? tag : undefined),
-      );
-      close();
-    } catch (e) {
-      status.textContent = "Couldn’t save · Tap × to retry";
-      if (confirm("Save failed. Close without saving this view?")) close();
-      else nav.restore();
+      if (tag && !lost && album.toggle.checked) {
+        freeze();
+        await album.saveView(
+          kg[tracks[0].index],
+          composite(still, album.tags.checked ? tag : undefined),
+        );
+      }
+      if (!continueScanning || !source) return close();
+      // Keep the live stream and history entry. Wait for a different view
+      // before spending another inference on what may still be the same item.
+      const baseline = prev;
+      reset();
+      previousItem = baseline;
+      again.hidden = false;
+      status.textContent = "Saved · Point at the next item";
+    } catch {
+      status.textContent = "Couldn’t save · Try again";
+      if (
+        !continueScanning &&
+        confirm("Save failed. Close without saving this view?")
+      )
+        close();
     } finally {
-      exit.disabled = again.disabled = false;
+      if (source) nav.restore();
+      exit.disabled = again.disabled = advance.disabled = false;
     }
-  };
+  }
   window.addEventListener("resize", () => {
     if (placement) paint();
   });
@@ -419,6 +445,8 @@ async function run() {
     type: "module",
   });
   function reset() {
+    previousItem = undefined;
+    advance.hidden = true;
     misses = 0;
     placement = undefined;
     still.hidden = true;
@@ -573,6 +601,7 @@ async function run() {
       keep.add(tag);
     }
     stop.hidden = !!placement || !visible.length;
+    advance.hidden = source !== video || !visible.length || lost;
     for (const b of [...Array.from(labels.children)])
       if (!keep.has(b)) b.remove();
   }
@@ -585,7 +614,7 @@ async function run() {
     if (lost !== !point) {
       lost = !point;
       status.textContent = lost
-        ? "Out of view · Scan again or move back"
+        ? "Out of view · Retry or move back"
         : "Tap for details · Drag to place";
     }
     if (point) {
@@ -639,6 +668,7 @@ async function run() {
         const mono = new Uint8Array(a * b);
         for (let i = 0; i < mono.length; i++)
           mono[i] = (rgba[4 * i] + 2 * rgba[4 * i + 1] + rgba[4 * i + 2]) / 4;
+        prev = mono;
         moveAnchor(mono);
       }
       paint();
@@ -651,6 +681,17 @@ async function run() {
     for (let i = 0; i < p.length; i++) {
       p[i] = (raw[4 * i] + raw[4 * i + 1] * 2 + raw[4 * i + 2]) / 4;
       if (prev) delta += Math.abs(prev[i] - p[i]) / p.length;
+    }
+    if (previousItem) {
+      let changed = 0;
+      for (let i = 0; i < p.length; i++)
+        if (Math.abs(p[i] - previousItem[i]) > 22) changed++;
+      if (changed < p.length * 0.04) return;
+      previousItem = undefined;
+      again.hidden = true;
+      prev = p;
+      status.textContent = "Hold steady to scan";
+      return;
     }
     if (delta > 32) reset();
     if (prev && delta > 1)

@@ -1037,3 +1037,48 @@ html,
 dialog {
   overscroll-behavior-x: none;
 }
+.availability {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#download {
+  width: 100%;
+}
+#installApp {
+  min-height: 36px;
+  padding: 7px 11px;
+  gap: 6px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+#installApp svg {
+  width: 16px;
+  height: 16px;
+}
+.scanning footer:has(#next:not([hidden])) {
+  padding-inline: 10px;
+  gap: 8px;
+}
+.scanning footer:has(#next:not([hidden])) button {
+  flex: 1;
+  max-width: 128px;
+  min-width: 0;
+  padding-inline: 6px;
+  gap: 5px;
+}
+#next {
+  border-radius: 999px;
+  height: 50px;
+  background: white;
+  color: #18181b;
+  border: none;
+}
+.scanning footer:has(#next:not([hidden])) #stop {
+  background: #191919a8;
+  color: white;
+  backdrop-filter: blur(12px);
+  border: 1px solid #fff4;
+}
