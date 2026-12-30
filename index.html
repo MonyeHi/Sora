@@ -16,7 +16,8 @@
     <video playsinline muted autoplay></video>
     <div id="labels"></div>
     <header>
-      <b>空　SORA</b><button id="settings">Settings</button
+      <b>空　SORA</b><button id="gallery">Gallery</button
+      ><button id="settings">Settings</button
       ><select hidden aria-label="Japanese level">
         <option>Beginner</option>
         <option>Intermediate</option>
@@ -38,6 +39,7 @@
         <p id="install">Preparing offline files…</p>
       </div>
       <p id="stats"></p>
+      <small id="privacy"></small>
     </main>
     <footer>
       <output aria-live="polite">Loading vision model…</output
@@ -49,6 +51,7 @@
       <h2 lang="ja"></h2>
       <p id="reading" lang="ja"></p>
       <p id="meaning"></p>
+      <div id="photoPanel"></div>
       <p id="example" lang="ja"></p>
       <div id="quiz" hidden></div>
       <div id="extra"></div>
@@ -70,6 +73,14 @@
         <button aria-label="Close settings">×</button>
       </form>
       <h2>Settings</h2>
+      <label
+        ><input id="photos" type="checkbox" checked /> Save first photos
+        locally</label
+      >
+      <p>
+        Off shows text only and stops new captures. Existing photos stay hidden
+        until you turn this back on. Photos never leave this device.
+      </p>
       <label id="difficulty">Japanese level </label>
       <label
         >Scan mode
@@ -104,15 +115,51 @@
           id="token"
           type="password"
           autocomplete="off"
-          placeholder="Used once, never saved"
+          placeholder="Leave blank to use encrypted token"
       /></label>
+      <label
+        >Local passphrase<input
+          id="pass"
+          type="password"
+          autocomplete="off"
+          placeholder="At least 12 characters"
+      /></label>
+      <p id="vault"></p>
+      <p>
+        After a successful import, the token is encrypted on this device. Enter
+        your passphrase each time to unlock it. Keep it separate from the token.
+      </p>
+      <button id="forget">Forget saved token</button>
       <button id="pull">Import from GitHub</button>
       <p id="sync" role="status"></p>
       <div class="row">
         <button id="export">Export to Yomu</button
-        ><button id="import">Import Yomu</button
+        ><button id="import">Import JSON</button
         ><input id="importfile" type="file" accept="application/json" hidden />
       </div>
+      <h3>Learning backups</h3>
+      <p id="backup" role="status"></p>
+      <p>
+        Site data can be cleared. Save a copy outside this browser. Backups
+        contain learning records, never your token.
+      </p>
+      <div class="row">
+        <button id="json">Download JSON</button
+        ><button id="words">Download word list</button>
+      </div>
+      <button id="folder">Choose automatic backup folder</button>
+      <button id="disconnect" hidden>Stop folder copies</button>
+      <p>
+        Import JSON to restore missing records without replacing current ones.
+      </p>
+    </dialog>
+    <button id="pip" hidden></button>
+    <dialog id="album">
+      <form method="dialog"><button aria-label="Close gallery">×</button></form>
+      <h2>Gallery</h2>
+      <p id="progress"></p>
+      <progress id="meter"></progress>
+      <div id="cards"></div>
     </dialog>
     <script type="module" src="src/main.ts"></script>
   </body>

@@ -22,6 +22,9 @@ export type Memory = {
   opened?: number;
   dismissed?: number;
   studied?: number;
+  firstSeen?: number;
+  lastSeen?: number;
+  sightings?: number;
   seenDay?: number;
   confirmed?: number;
   wrong?: number;

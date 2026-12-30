@@ -1,3 +1,7 @@
+import { gallery } from "./gallery.ts";
+import { readLocal, storeLocal } from "./evidence.ts";
+import { seal, unlock, type Vault } from "./vault.ts";
+import { restoreMissing, type Folder } from "./backups.ts";
 import { crops } from "./grounding.ts";
 import { pullArchive } from "./github.ts";
 import { knowledge, expand, type Concept } from "./knowledge.ts";
@@ -75,6 +79,82 @@ async function run() {
     repo = el<HTMLInputElement>("#repo"),
     token = el<HTMLInputElement>("#token"),
     pull = el<HTMLButtonElement>("#pull");
+  const passphrase = el<HTMLInputElement>("#pass");
+  const report = (text: string) => {
+    el("#backup").textContent = text;
+  };
+  const persist = () =>
+    save(db, state, kg, report).catch((e) => {
+      report("Save failed. " + String(e));
+      throw e;
+    });
+  const vaultStatus = async () => {
+    const saved = await readLocal<Vault>(db, "vault");
+    el("#vault").textContent = saved
+      ? "Encrypted token saved for " + saved.repo
+      : "No token saved.";
+    el("#forget").hidden = !saved;
+  };
+  await vaultStatus();
+  el("#forget").onclick = async () => {
+    if (
+      !confirm(
+        "Remove the encrypted GitHub token from this device? Learning records will stay.",
+      )
+    )
+      return;
+    await storeLocal(db, "vault");
+    passphrase.value = token.value = "";
+    await vaultStatus();
+  };
+  const choose = (
+    window as Window & {
+      showDirectoryPicker?: (o: {
+        mode: "readwrite";
+      }) => Promise<FileSystemDirectoryHandle>;
+    }
+  ).showDirectoryPicker;
+  el("#folder").hidden = !choose;
+  el("#disconnect").hidden = !(await readLocal(db, "folder"));
+  el("#folder").onclick = async () => {
+    if (!choose) return;
+    try {
+      const root = await choose.call(window, { mode: "readwrite" });
+      const folder = await root.getDirectoryHandle("Sora-" + Date.now(), {
+        create: true,
+      });
+      await storeLocal(db, "folder", folder);
+      el("#disconnect").hidden = false;
+      await persist();
+    } catch (e) {
+      report(String(e));
+    }
+  };
+  el("#disconnect").onclick = async () => {
+    await storeLocal(db, "folder");
+    el("#disconnect").hidden = true;
+    report("Folder copies stopped. Existing files preserved.");
+  };
+  for (const [id, name] of [
+    ["json", "sora-learning.json"],
+    ["words", "sora-words.txt"],
+  ]) {
+    el("#" + id).onclick = async () => {
+      const body = await readLocal<string>(db, name);
+      if (!body) return report("No backup available.");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([body], {
+          type: id === "json" ? "application/json" : "text/plain;charset=utf-8",
+        }),
+      );
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    };
+  }
+  navigator.storage?.persist?.().catch(() => false);
+  await persist().catch(fail);
   el("#difficulty").append(level);
   level.hidden = false;
   repo.value = localStorage["sora.repo"] || "";
@@ -90,18 +170,34 @@ async function run() {
   };
   el("#settings").onclick = () => settings.showModal();
   settings.onclose = () => {
-    token.value = "";
+    passphrase.value = token.value = "";
   };
   pull.onclick = async () => {
     const repository = repo.value.trim(),
-      secret = token.value.trim();
+      entered = token.value.trim(),
+      password = passphrase.value;
+    passphrase.value = "";
     token.value = "";
     pull.disabled = true;
     el("#sync").textContent = "Reading learning records…";
     try {
+      const encrypted = entered
+        ? await seal(repository, entered, password)
+        : undefined;
+      const secret =
+        entered ||
+        (await unlock(
+          repository,
+          await readLocal<Vault>(db, "vault"),
+          password,
+        ));
       const pack = await pullArchive(repository, secret);
+      if (encrypted) {
+        await storeLocal(db, "vault", encrypted);
+        await vaultStatus();
+      }
       const n = importYomu(state, kg, pack);
-      await save(db, state);
+      await persist();
       localStorage["sora.repo"] = repository;
       paintStats();
       el("#sync").textContent =
@@ -125,7 +221,7 @@ async function run() {
   };
   async function record(event: Action, r = current) {
     state[r.uid] = update(state[r.uid], event);
-    await save(db, state);
+    await persist();
     paintStats();
   }
   paintStats();
@@ -144,10 +240,14 @@ async function run() {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
     try {
-      const n = importYomu(state, kg, JSON.parse(await f.text()));
-      await save(db, state);
+      const data = JSON.parse(await f.text());
+      const n =
+        data.format === "sora-learning"
+          ? restoreMissing(state, data)
+          : importYomu(state, kg, data);
+      await persist();
       paintStats();
-      el("#sync").textContent = `Imported ${n} Yomu records`;
+      el("#sync").textContent = `Imported ${n} records`;
     } catch (err) {
       el("#sync").textContent = String(err);
     }
@@ -163,13 +263,17 @@ async function run() {
     speechSynthesis.speak(u);
     return true;
   }
+  const album = gallery(db, kg, state, show, fail);
+  const snapshot = document.createElement("canvas");
   let openedAt = 0;
   dialog.onclose = () => {
+    if (album.sheet.open) album.render();
     if (performance.now() - openedAt >= 3000) record("study").catch(fail);
   };
   function show(r: Concept) {
     openedAt = performance.now();
     current = r;
+    album.details(r).catch(fail);
     el("#kind").textContent = [r.kind, r.level].filter(Boolean).join(" · ");
     el("h2").textContent = r.name;
     el("#reading").textContent = r.reading === r.name ? "" : r.reading;
@@ -249,6 +353,8 @@ async function run() {
     type: "module",
   });
   function reset() {
+    album.reset();
+    snapshot.width = 0;
     dismissed.clear();
     epoch++;
     tracks = [];
@@ -323,6 +429,9 @@ async function run() {
           held = false;
         };
         labels.append(tag);
+        if (!state[r.uid]) state[r.uid] = update(undefined, "seen");
+        if (snapshot.width && !state[r.uid].firstSeen)
+          album.observe(r, t, snapshot).catch(fail);
         record("seen", r).catch(fail);
       }
       tag.querySelector(".name")!.textContent =
@@ -363,7 +472,13 @@ async function run() {
   function frame(now: number) {
     if (!source) return;
     requestAnimationFrame(frame);
-    if (now - last < 70 || document.hidden || settings.open || dialog.open)
+    if (
+      now - last < 70 ||
+      document.hidden ||
+      settings.open ||
+      album.sheet.open ||
+      dialog.open
+    )
       return;
     last = now;
     const w = video.videoWidth || (source as HTMLImageElement).naturalWidth,
@@ -415,6 +530,9 @@ async function run() {
     if (!busy && now >= next && delta < 18) {
       busy = true;
       const stamp = epoch;
+      snapshot.width = W;
+      snapshot.height = H;
+      snapshot.getContext("2d")!.drawImage(view, 0, 0);
       createImageBitmap(view)
         .then((frame) =>
           worker.postMessage(
@@ -448,6 +566,35 @@ async function run() {
     }
     if (data.epoch !== epoch) return;
     tracks = merge(tracks, data.hits, performance.now(), data.boxes);
+    // Revisit previously collected senses even if the ranker hides known words.
+    if (snapshot.width && !settings.open && !album.sheet.open && !dialog.open) {
+      for (const hit of data.hits) {
+        const r = kg[hit.index],
+          m = state[r.uid];
+        if (
+          !m?.firstSeen ||
+          dismissed.has(r.uid) ||
+          (m.hiddenUntil ?? 0) > day()
+        )
+          continue;
+        if (
+          !tracks.some(
+            (t) =>
+              t.index === hit.index &&
+              t.age >= 2 &&
+              !t.miss &&
+              Math.hypot(t.x - hit.x, t.y - hit.y) < hit.size * 0.58,
+          )
+        )
+          continue;
+        album
+          .observe(r, hit, snapshot)
+          .then((changed) => {
+            if (changed) return record("seen", r);
+          })
+          .catch(fail);
+      }
+    }
     delay = Math.min(2200, Math.max(100, data.ms * 0.1, pass > 3 ? 500 : 80));
     next = performance.now() + delay;
     status.textContent =

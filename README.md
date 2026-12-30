@@ -11,7 +11,7 @@ Live web app: https://monyehi.github.io/Sora/ (GitHub Pages, built by
 
 ## Concepts
 
-`scripts/concepts.tsv` holds 527 audited visual concepts (528 rows minus one
+`scripts/concepts.tsv` holds 616 visual concepts (617 rows minus one
 nonvisual negative control), each joined to a JMdict sense UID with three
 English descriptions (CuPL appearance prompts for expanded rows).
 
@@ -44,7 +44,7 @@ Tap for details, hold a bubble to toggle a favorite, or swipe it left to dismiss
 
 ## Optional GitHub import
 
-In Settings enter owner/repository and a fine-grained GitHub token restricted to that archive with Contents read access. Import runs only on request and contacts api.github.com. The app clears the token field before fetching and does not store the token. Use a trusted build and browser profile. GitHub Pages projects on one origin share storage. Private learning records belong on your device.
+In Settings enter owner/repository and a fine-grained GitHub token restricted to that archive with Contents read access. Import runs only on request and contacts api.github.com. Choose a passphrase of at least 12 characters. After a successful import Sora saves only AES-256-GCM ciphertext, a random salt and IV, and repository metadata in IndexedDB. The key uses PBKDF2-SHA256 with 600,000 iterations. To reuse it, leave the token blank and enter the passphrase. Forgetting a saved token does not revoke it on GitHub. Use a trusted build and browser profile. GitHub Pages projects on one origin share storage. Private learning records belong on your device.
 
 The reader pins HEAD, checks archive/v1/index.json and reads only the learning JSONL shards named in the index. It ignores tombstones and matches exact graph sense UIDs or a unique lemma, reading and sense when no UID exists. This is an additive import. It does not propagate deletions, automatically synchronize, or write to GitHub. Use Export to Yomu for a v1 update file. Local photo and camera exploration need no token.
 
@@ -55,7 +55,7 @@ The public build requires no private checkout. For local research, after prepari
     curl -fLsS https://github.com/bond-lab/wnja/releases/download/v1.1/wnjpn.db.gz -o /tmp/wn.gz
     python scripts/physical.py
 
-The script checks the WordNet hash, traverses physical noun subtrees, excludes person categories and verb entries, and requires a unique Japanese entry plus a single matching English synset gloss. Six color adjective senses are separately selected. Keep fixtures/physical.jsonl and fixtures/unresolved.jsonl local. Review these candidates before adding any to concepts.tsv. A lexical match can still be abstract, invisible or misleading. Do not ship generated records without checking source licenses. This optional pipeline does not change the 527 deployed embeddings.
+The script checks the WordNet hash, traverses physical noun subtrees, excludes person categories and verb entries, and requires a unique Japanese entry plus a single matching English synset gloss. Six color adjective senses are separately selected. Keep fixtures/physical.jsonl and fixtures/unresolved.jsonl local. Review these candidates before adding any to concepts.tsv. A lexical match can still be abstract, invisible or misleading. Do not ship generated records without checking source licenses. This optional pipeline does not change the 616 deployed embeddings.
 
 ## Browser regression test
 
@@ -64,3 +64,11 @@ After building, place the scikit-image Chelsea photo at /tmp/photos/chelsea.png 
     mkdir -p fixtures/site
     ln -sfn ../../dist fixtures/site/Sora
     python3 -m http.server 4181 --bind 127.0.0.1 --directory fixtures/site
+
+## Gallery and backups
+
+Gallery counts only discovered senses. The current bank has 600 direct targets, with 16 disabled or reserved for expansion. 89 new object senses have been added. Recognition quality varies by scene and has not been individually validated for every addition.
+
+First sightings save a 224 × 224 JPEG on this device by default. Disable photo saving in Settings before scanning for text-only use. This hides existing photos without deleting them. Sora compares the layout of an 8 × 8 color sample against the saved crop on later sightings. Large changes can show an earlier-picture inset. Different angles can trigger it and similar-looking objects may go undetected. Tap a label or the inset to replace the saved picture with the latest crop. Delete photo removes only the image. The gallery retains the original date and sightings. No photo, frame, location, or token is included in learning exports.
+
+Each learning save updates IndexedDB state, a restorable JSON snapshot and a UTF-8 word list in one transaction. Settings offers downloads and, on browsers with directory access, automatic copies in a new subfolder. Check permissions after restarts. Import JSON adds missing records while keeping current ones. Persistent storage is requested but browsers can evict data. Keep copies outside the browser. These text backups do not preserve photos.

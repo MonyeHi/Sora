@@ -12,15 +12,18 @@ export function search(x: Float32Array, bank: Float32Array) {
   }
   return scores;
 }
+export function eligible(r: Concept) {
+  return (
+    r.threshold <= 1 &&
+    !r.temporal &&
+    !["action", "spatial"].includes(r.kind) &&
+    !["苔むす", "湿る"].includes(r.name)
+  );
+}
 export function match(scores: number[], kg: Concept[]) {
   const [a, b] = scores
     .map((_, i) => i)
-    .filter(
-      (i) =>
-        !kg[i].temporal &&
-        !["action", "spatial"].includes(kg[i].kind) &&
-        !["苔むす", "湿る"].includes(kg[i].name),
-    )
+    .filter((i) => eligible(kg[i]))
     .sort((a, b) => scores[b] - scores[a]);
   return scores[a] >= kg[a].threshold && scores[a] - scores[b] >= kg[a].margin
     ? a

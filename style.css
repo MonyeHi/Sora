@@ -314,3 +314,87 @@ main {
     margin: 6px 0;
   }
 }
+#album {
+  width: min(680px, 95vw);
+  margin: auto;
+  max-height: 88dvh;
+}
+#progress {
+  margin: 8px 0;
+}
+#meter {
+  width: 100%;
+  accent-color: #367967;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+#cards button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 6px;
+  border-radius: 14px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+#cards strong {
+  font-size: 20px;
+}
+#cards span {
+  font-size: 13px;
+}
+#cards img,
+#pip img,
+#photoPanel img {
+  display: block;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#pip {
+  position: fixed;
+  right: 4vw;
+  bottom: 100px;
+  width: 128px;
+  padding: 8px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+#pip img {
+  margin-bottom: 6px;
+}
+#photoPanel {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+#photoPanel button {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+#prefs #photos {
+  display: inline;
+  width: 18px;
+  vertical-align: middle;
+  accent-color: #367967;
+}
+header button {
+  padding: 10px 12px;
+}
+#privacy {
+  max-width: 300px;
+}
+@media (max-height: 760px) {
+  .lens {
+    display: none;
+  }
+  #stats {
+    margin: 6px;
+  }
+}
