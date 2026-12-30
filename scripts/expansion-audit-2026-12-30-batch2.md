@@ -1,0 +1,706 @@
+# Expansion audit 2026-12-30 batch2 (OpenJLPT N5-N3 + subtitles/web daily pool)
+
+Audited 700: keep 273 / alias 217 / reject 210. Concepts 256 -> 529.
+
+Pool: A-tier sense:1, not in top300 audit, (OpenJLPT N5/N4/N3 by jmdict_id) or subtitles<=10000 or web<=5000; sorted JLPT then subtitles rank. OpenJLPT CC BY-SA 4.0 attribution: evanclan/OpenJLPT (tanos-derived levels).
+
+- 果物 [N5] reject: hypernym: apples, oranges and other fruits share no single shape; specific fruits kept separately
+- 夏休み [N5] reject: event/period (summer vacation), no bounded visual form
+- 石鹸 [N5] keep: distinct rounded bar form
+- 切手 [N5] keep: small perforated rectangle, instantly identifiable
+- 辞書 [N5] keep: thick reference book distinct from an ordinary book by bulk and dense pages
+- 背広 [N5] alias -> スーツ: business suit, same visual concept as スーツ
+- 万年筆 [N5] keep: distinct nib and barrel form
+- 頭 [N5] keep: bounded body part with distinct silhouette
+- 交番 [N5] keep: small neighbourhood police station building with distinctive sign box
+- 地下鉄 [N5] keep: underground train in a tiled tunnel station, distinct from surface trains
+- 字引 [N5] alias -> 辞書: dictionary, same visual concept as 辞書
+- ノート [N5] keep: spiral/stitched exercise book with ruled pages
+- トイレ [N5] keep: distinct porcelain fixture form
+- ご飯 [N5] alias -> 飯: cooked rice, same visual concept as existing 飯
+- 緑 [N5] keep: basic colour attribute, solid green surface
+- タクシー [N5] keep: taxi markings and roof sign distinguish it from an ordinary car
+- お茶 [N5] keep: cup of green tea with distinctive pale green liquid
+- ベッド [N5] keep: distinct furniture form with mattress and headboard
+- ギター [N5] keep: distinct waisted body and long neck silhouette
+- 咖哩 [N5] keep: thick brown curry sauce with rice, distinctive colour and texture
+- 黒い [N5] alias -> 黒: black, same colour attribute as existing 黒
+- 鼻 [N5] keep: bounded facial part with distinct profile
+- テープ [N5] keep: roll of adhesive tape has a distinct ring form
+- プール [N5] keep: rectangular blue water basin with lane markings
+- シャツ [N5] keep: plain shirt form distinct from jacket and suit
+- ナイフ [N5] keep: distinct blade and handle silhouette
+- 牛肉 [N5] keep: red marbled meat slices are visually specific
+- シャワー [N5] keep: shower head with falling water streams is identifiable
+- デパート [N5] keep: large multi-storey retail building, distinct scale from a small shop
+- 紅茶 [N5] alias -> お茶: cup of tea, visually near-identical to お茶 apart from liquid colour
+- 洋服 [N5] alias -> 服: Western-style clothes, same visual concept as existing 服
+- 喫茶店 [N5] keep: cafe interior/exterior with small tables and counter is identifiable
+- 黄色い [N5] alias -> 黄色: yellow, same colour attribute as existing 黄色
+- スカート [N5] keep: distinct flared garment silhouette
+- 切符 [N5] alias -> 券: ticket, same visual concept as existing 券
+- 洋袴 [N5] keep: two-legged garment silhouette
+- バター [N5] keep: pale yellow block with smooth cut surface
+- ネクタイ [N5] keep: long tapered strip with knot, distinct silhouette
+- 封筒 [N5] keep: flat rectangle with triangular flap fold
+- 夕飯 [N5] reject: meal defined by time of day; a dinner plate is indistinguishable from lunch or breakfast
+- 豚肉 [N5] keep: pale pink meat with white fat layers is visually specific
+- ストーブ [N5] keep: boxed heater with grille and glowing element
+- セーター [N5] keep: knitted long-sleeved garment with ribbed texture
+- 鶏肉 [N5] keep: pale pink poultry meat pieces are visually specific
+- 飴 [N5] keep: small glossy wrapped sweets
+- ボールペン [N5] keep: slim pen with conical tip, distinct from fountain pen nib
+- 歯 [N5] keep: small white enamel shapes in a row
+- 暗い [N5] keep: darkness attribute, low-light scene distinct from black colour
+- お手洗い [N5] alias -> トイレ: toilet/restroom, same visual concept as トイレ
+- 釦 [N5] keep: small disc with holes, distinct part form
+- 花瓶 [N5] keep: narrow-necked vessel silhouette
+- 晩御飯 [N5] reject: meal defined by time of day; visually indistinguishable from other meals, duplicate of 夕飯
+- 朝ごはん [N5] reject: meal defined by time of day; no single form distinct from other meals
+- Ｙシャツ [N5] alias -> シャツ: dress shirt, near-synonym of シャツ as a shirt garment
+- 昼ご飯 [N5] reject: meal defined by time of day; no single form distinct from other meals
+- 小鳥 [N4] alias -> 鳥: small bird, same visual concept as existing 鳥
+- 水道 [N4] reject: water supply system/service, unbounded infrastructure with no single form
+- 電灯 [N4] keep: electric lamp fixture with glowing bulb
+- 乗り物 [N4] reject: hypernym: cars, trains and boats share no single shape
+- 汽車 [N4] alias -> 電車: train, same visual concept as existing 電車
+- 玩具 [N4] reject: hypernym: toys share no single shape
+- 昼休み [N4] reject: event/period (lunch break), no bounded visual form
+- 砂 [N4] keep: fine granular material with distinctive texture
+- 台風 [N4] keep: spiral storm system / violent wind and rain, distinct phenomenon
+- 消しゴム [N4] keep: small rectangular rubber block
+- 硝子 [N4] keep: transparent brittle material, sheet/pane form
+- 木綿 [N4] keep: matte woven cotton fabric texture
+- 熱 [N4] reject: heat is invisible; no stable shape, colour or surface of its own
+- 腕 [N4] keep: bounded limb part with distinct elongated form
+- 指 [N4] keep: slender digit with nail, distinct part form
+- 高校生 [N4] reject: person-role defined by school enrolment, no distinct visual form
+- 美術館 [N4] keep: museum building/gallery interior with framed works on walls
+- ケーキ [N4] keep: layered frosted form is instantly identifiable
+- 辞典 [N4] alias -> 辞書: dictionary, same visual concept as 辞書
+- 中学校 [N4] alias -> 学校: school building, level indistinguishable visually from existing 学校
+- 虫 [N4] reject: hypernym: beetles, moths and crickets share no single shape; specific insects kept separately
+- 毛 [N4] alias -> 髪: hair, same visual concept as existing 髪
+- スーツ [N4] keep: matching jacket and trousers set, distinct silhouette
+- 枝 [N4] keep: thin woody branching part form
+- サラダ [N4] keep: mixed chopped vegetables in a bowl, distinctive colours
+- カーテン [N4] keep: hanging folded fabric panels
+- お宅 [N4] alias -> 家: house/home (deictic 'your house'), same visual concept as existing 家
+- サンドイッチ [N4] keep: layered bread slices with visible filling
+- サンダル [N4] keep: open footwear with straps, distinct from closed shoes
+- オートバイ [N4] keep: two-wheeled motor vehicle silhouette
+- 絹 [N4] keep: smooth lustrous fabric with sheen
+- 葡萄 [N4] keep: cluster of round berries on a stem
+- 体温 [N3] reject: abstract measurement (body temperature), no visual form
+- 中学 [N3] alias -> 学校: junior high school, same visual concept as existing 学校
+- 食糧 [N3] reject: hypernym: provisions/rations share no single shape
+- 都会 [N3] alias -> 都市: city, same visual concept as existing 都市
+- 学期 [N3] reject: period (school term), no bounded visual form
+- 居間 [N3] keep: living room interior with sofa arrangement
+- 石炭 [N3] keep: black lumpy mineral chunks
+- 小麦 [N3] keep: golden grain ears on tall stalks
+- 金銭 [N3] alias -> 金: money/cash, same visual concept as existing 金
+- 食卓 [N3] alias -> テーブル: dining table, same visual concept as existing テーブル
+- アイロン [N3] keep: distinct pointed-base appliance form
+- 明かり [N3] alias -> 光: light/glow, same visual concept as existing 光
+- 嵐 [N3] alias -> 台風: storm, near-synonym of 台風 as a violent storm phenomenon
+- 笑顔 [N3] keep: distinct facial expression in one frame
+- カー [N3] alias -> 車: car, same visual concept as existing 車
+- 肩 [N3] keep: distinct body part
+- 博物館 [N3] keep: museum building with exhibition halls, distinct from art museum and library
+- オフィス [N3] alias -> 事務所: office, same visual concept as kept 事務所
+- 肌 [N3] keep: skin surface texture is a distinct close-up appearance
+- 袋 [N3] keep: bounded container form
+- マーケット [N3] alias -> 市場: market, same visual concept as kept 市場
+- 骨 [N3] keep: distinct hard skeletal form
+- 濃い [N3] reject: relative colour depth, no bounded appearance separate from dark colours
+- 畑 [N3] keep: cultivated dry field rows, distinct from flooded rice field 田
+- 筋肉 [N3] keep: distinct anatomy-model appearance
+- 柄 [N3] keep: bounded grip part of a tool
+- 沖 [N3] alias -> 海: open sea, same visual concept as existing 海
+- 心臓 [N3] keep: distinct organ form
+- お昼 [N3] reject: lunch is a meal occasion/time, not a distinct object; consistent with 朝食/夕食
+- スープ [N3] keep: distinct bowl of liquid food
+- 炎 [N3] alias -> 火: flame, same visual concept as kept 火
+- 氷 [N3] keep: distinct frozen material form
+- チーズ [N3] keep: distinct food form
+- 宅 [N3] alias -> 家: house/home, same visual concept as kept 家
+- 煙 [N3] keep: distinct visible phenomenon
+- バッグ [N3] alias -> 袋: bag, duplicate of 袋 kept earlier in this batch
+- 膝 [N3] keep: distinct body joint
+- 梅雨 [N3] reject: rainy season, a season/time period with no single-frame form
+- 針 [N3] keep: distinct thin pointed tool
+- 舌 [N3] keep: distinct body part
+- 旗 [N3] keep: distinct cloth on a pole
+- ブレーキ [N3] keep: distinct mechanical part
+- ベルト [N3] keep: distinct clothing accessory
+- ボート [N3] keep: small open boat, distinct scale from ship 船
+- ドレス [N3] keep: distinct garment form
+- 砂漠 [N3] keep: distinct landscape
+- 灯 [N3] alias -> 電灯: light/lamp, same visual concept as 電灯 in earlier batch
+- ミルク [N3] keep: distinct white drink in a container
+- タオル [N3] keep: distinct cloth form
+- 雷 [N3] keep: distinct visible phenomenon
+- 頬 [N3] keep: distinct part of the face
+- ジーンズ [N3] keep: distinct garment form
+- 真っ赤 [N3] alias -> 赤い: bright/deep red, same colour concept as existing 赤い
+- バイオリン [N3] keep: distinct instrument form
+- 革 [N3] alias -> 皮: leather/hide, near-synonym of kept 皮
+- 泥 [N3] keep: distinct wet earth material
+- 兎 [N3] keep: distinct animal form
+- 籠 [N3] keep: distinct woven container
+- 鼠 [N3] keep: distinct small animal form
+- ヨット [N3] keep: sailing boat with mast, distinct from motor boat and ship
+- 灰 [N3] keep: distinct powdery material
+- アイスクリーム [N3] alias -> アイス: ice cream, duplicate of kept アイス
+- 衣服 [N3] alias -> 服: clothes, same visual concept as kept 服
+- ソファ [N3] keep: distinct furniture form
+- 塀 [N3] alias -> 壁: wall/fence wall, same visual concept as kept 壁
+- 暮れ [N3] keep: sunset sky is a distinct visible phenomenon
+- 稲 [N3] keep: rice plant stalks, distinct from the field 田
+- 虫歯 [N3] keep: decayed tooth has a distinct dark cavity appearance
+- 縄 [N3] alias -> 綱: rope, same visual concept as kept 綱
+- 答案 [N3] reject: examination answer sheet is a document role; appearance is generic written paper
+- 虎 [N3] keep: distinct animal form
+- 猿 [N3] keep: distinct animal form
+- 綿 [N3] keep: distinct fluffy fibre material, distinct from woven 布
+- 硬貨 [N3] keep: single coin close-up, distinct from banknote money 金
+- 霜 [N3] keep: distinct icy coating phenomenon
+- 鋏 [N3] keep: distinct tool form
+- 胃 [N3] keep: distinct organ form
+- 銅貨 [N3] alias -> 硬貨: copper coin, same visual concept as 硬貨 kept earlier in this batch
+- 緑色 [-] alias -> 緑: green, duplicate of 緑 in earlier batch
+- 左手 [-] alias -> 手: left hand, same visual concept as existing 手; laterality is not distinct
+- 頭部 [-] alias -> 頭: head, duplicate of 頭 in earlier batch
+- 居心地 [-] reject: abstract feeling of a room, no visual form
+- 薬局 [N2] keep: pharmacy shopfront, distinct shop type
+- 聖堂 [-] alias -> 教会: church/temple, same visual concept as kept 教会
+- 浜辺 [-] alias -> 浜: beach/shore, same visual concept as kept 浜
+- 支部 [-] reject: branch organisation/office, abstract unit with generic office appearance
+- 仮面 [-] keep: distinct face-covering object
+- 足首 [-] keep: distinct body joint
+- 実家 [-] alias -> 家: parents' home, same visual concept as kept 家; ownership is invisible
+- 下院 [-] reject: legislative chamber/institution, abstract body with no distinct form
+- 金塊 [-] keep: gold bar form, distinct from gold material 黄金
+- 洪水 [-] keep: floodwater covering land is a distinct visible phenomenon
+- 手帳 [N2] alias -> ノート: notebook, duplicate of ノート in earlier batch
+- 灰色 [N2] keep: distinct colour attribute
+- 一面 [-] reject: generic one surface/face, unbounded hypernym with no single form
+- 手足 [-] alias -> 体: hands and feet/limbs collectively, same visual concept as kept 体
+- 所長 [-] reject: person role (director/chief), no distinct visual form
+- 縄張り [-] reject: territory/demarcation, abstract area or roping-off event
+- 満月 [-] alias -> 月: full moon, same visual concept as kept 月; phase is not distinct
+- 金貨 [-] alias -> 硬貨: gold coin, same visual concept as 硬貨 kept earlier in this batch
+- エアコン [-] keep: distinct wall appliance
+- 肉屋 [-] keep: butcher shop, distinct shop type
+- 根本 [-] alias -> 根: root/source, same visual concept as kept 根; abstract senses are metaphorical
+- 家鴨 [-] keep: distinct domestic duck form
+- 朝飯 [-] reject: breakfast is a meal occasion/time, not a distinct object; consistent with 朝食
+- ヘア [-] alias -> 髪: hair, same visual concept as kept 髪
+- 人前 [-] reject: portion of food is a measure/quantity, no distinct form
+- 標識 [N2] keep: distinct signpost object
+- 自家 [-] alias -> 家: one's own house, same visual concept as kept 家; ownership is invisible
+- 片手 [-] alias -> 手: one hand, same visual concept as existing 手
+- 亭主 [-] reject: person role (household head/innkeeper), no distinct visual form
+- 水着 [-] keep: distinct garment form
+- 葉っぱ [-] keep: distinct plant part
+- 渓谷 [-] alias -> 谷: gorge/valley with a river is the same visual concept as 谷
+- 鋼鉄 [-] alias -> 鉄: steel is visually indistinguishable from iron 鉄 in a single frame
+- 山脈 [-] keep: chain of peaks is distinct from a single 山
+- 市内 [-] reject: relative location inside a city, no single visual referent
+- 大通り [N2] alias -> 道: main street is the same visual concept as 道; importance is invisible
+- 日の出 [N2] keep: visible natural phenomenon, sun crossing the horizon
+- 水槽 [-] keep: distinct container object
+- 顔面 [-] alias -> 顔: face is the same visual concept as 顔
+- 日没 [-] keep: visible natural phenomenon, sun sinking below the horizon
+- 火山 [N2] keep: distinct conical mountain form, unlike generic 山
+- 水分 [N2] reject: moisture/water content is an invisible property, not an object
+- 視野 [-] reject: abstract field of vision, like 視界
+- 便所 [N2] keep: distinct room type with fixtures
+- 真っ先 [N2] reject: abstract foremost position, no visual referent
+- 片目 [-] alias -> 目: one eye is the same visual concept as 目; count is not a new form
+- 白紙 [-] alias -> 紙: white paper is the same visual concept as 紙; colour variant only
+- 草原 [-] alias -> 原: grassland is the same open plain as 原
+- 冷戦 [-] reject: historical/political event, abstract; proper period name
+- 新米 [-] keep: rice grains are a distinct food form, unlike cooked 飯
+- 大口 [-] alias -> 口: big/open mouth is the same visual concept as 口; size variant
+- 満員 [N2] reject: crowded/full is a state, not a stable object
+- 車内 [-] reject: relative interior location, defined by the vehicle around it
+- 店長 [-] reject: person role, no distinct visual form
+- 海上 [-] alias -> 海: surface of the sea is the same visual concept as 海
+- 小学 [-] alias -> 学校: elementary school level is invisible; visually 学校
+- 競馬 [N2] reject: event/activity, horse racing
+- ダイヤモンド [N2] keep: distinct faceted gemstone
+- 外壁 [-] alias -> 壁: outer wall is the same visual concept as 壁
+- 小遣い [N2] alias -> 金: pocket money is visually money 金; purpose/amount invisible
+- 一団 [-] reject: group of people, hypernym with no single shape
+- 水面 [-] alias -> 水: water's surface is the same visual concept as 水
+- 木戸 [-] alias -> ドア: wooden door is the same visual concept as ドア
+- 脳波 [-] reject: invisible signal, abstract
+- 半身 [-] alias -> 体: half-length body framing is the same visual concept as 体
+- 客室 [-] alias -> 部屋: guest room is the same visual concept as 部屋
+- ファイア [-] alias -> 火: loanword for fire, same visual concept as 火
+- 農園 [-] alias -> 農場: farm/plantation is the same visual concept as 農場
+- 地表 [-] alias -> 地: ground surface is the same visual concept as 地
+- 金色 [-] alias -> 黄金: gold colour is the same visual concept as 黄金
+- 目覚まし [N2] keep: distinct twin-bell alarm clock form, unlike generic 時計
+- 砂浜 [-] alias -> 浜: sandy beach is the same visual concept as 浜
+- ビア [-] keep: distinct drink, no existing beer concept
+- 刃物 [-] reject: hypernym: edged tools share no single shape
+- 記号 [N2] reject: abstract sign/symbol, hypernym with no single shape
+- 果実 [N2] reject: hypernym: fruit/nut/berry share no single shape
+- 胸部 [-] alias -> 胸: chest is the same visual concept as 胸
+- 電球 [N2] keep: distinct glass bulb object
+- 立体 [-] reject: abstract three-dimensional object, hypernym
+- 白髪 [N2] keep: distinct visible hair colour, like 金髪
+- 絵本 [-] alias -> 本: picture book is a subtype of 本; illustrations do not change the object form
+- 新車 [-] alias -> 車: newness is invisible; visually 車
+- 水晶 [-] keep: distinct translucent crystal form
+- 青色 [-] alias -> 青: blue colour is the same attribute as 青
+- 店舗 [-] alias -> 店: shop/store is the same visual concept as 店
+- 左足 [-] alias -> 足: left foot is the same visual concept as 足; laterality is not a new form
+- 青空 [-] alias -> 空: blue sky is the same visual concept as 空
+- 右足 [-] alias -> 足: right foot is the same visual concept as 足; laterality is not a new form
+- 真っ白 [N2] alias -> 白: pure white is the same colour concept as 白
+- 月面 [-] alias -> 月: moon's surface is the same visual concept as 月
+- 入れ歯 [-] keep: distinct denture object
+- 夜空 [-] alias -> 空: night sky is the same visual concept as 空; time of day variant
+- 野原 [-] alias -> 原: field/plain is the same visual concept as 原
+- 口先 [-] reject: abstract lip service, not a visible mouth part in this sense
+- 同窓 [-] reject: person relation/alumnus status, abstract
+- 入金 [-] reject: abstract receipt of money, a transaction not an object
+- 胴体 [-] alias -> 体: trunk/torso is the same visual concept as 体
+- 天地 [-] reject: abstract heaven and earth/universe, no single referent
+- 梯子 [N2] keep: distinct runged climbing object
+- 酒屋 [-] alias -> 店: liquor store is a subtype of 店; stock does not change storefront form
+- 土壌 [-] alias -> 土: soil is the same visual concept as 土
+- 水源 [-] alias -> 泉: river source/spring is the same visual concept as 泉
+- 華やか [-] reject: abstract gorgeous/showy attribute, not colour/shape/texture
+- 辞表 [-] alias -> 手紙: resignation letter is visually a letter 手紙; its purpose is invisible
+- 名札 [-] keep: distinct small labelled tag object
+- 面目 [-] reject: abstract honour/reputation sense, not a visible face
+- 岩山 [-] alias -> 山: rocky mountain is the same visual concept as 山
+- 町長 [-] reject: person role, town mayor
+- 物置 [N2] alias -> 部屋: storage room is a subtype of 部屋
+- 正門 [N2] keep: distinct gate structure, unlike ドア
+- 口癖 [-] reject: abstract catchphrase, spoken habit not visible
+- アニマル [-] reject: hypernym: animal has no single shape, like 動物
+- 飲料 [-] reject: hypernym: beverage has no single shape, like 飲み物
+- 一文 [-] reject: abstract tiny amount of money, not a coin object in this sense
+- 噴水 [N2] keep: distinct fountain structure with jets of water
+- 星空 [-] alias -> 空: starry sky is the same visual concept as 空 with 星; not a separate form
+- 木の実 [-] reject: hypernym: tree fruit/nut/berry share no single shape
+- 両足 [-] alias -> 足: both feet are the same visual concept as 足; count is not a new form
+- 騎馬 [-] reject: event/activity horse riding; rider is a person
+- 国旗 [-] keep: distinct flag object
+- 商店 [N2] alias -> 店: shop/store is the same visual concept as 店
+- 営利 [-] reject: abstract money-making/commercial purpose
+- 寝台 [N2] keep: distinct bed/couch furniture
+- 衣類 [-] alias -> 服: clothes/clothing is the same visual concept as 服
+- 芽生え [-] keep: distinct sprout/bud form, unlike 葉 or 草
+- 神殿 [-] alias -> 神社: temple/shrine sanctuary is the same visual concept as 神社
+- 白衣 [-] keep: distinct white robe garment, like 制服/着物 as a specific form
+- 身なり [-] alias -> 服: attire/outfit is visually clothes 服; appearance aspect is abstract
+- 谷間 [-] alias -> 谷: valley/ravine is the same visual concept as 谷
+- 空き家 [-] alias -> 家: vacant house is visually 家; vacancy is invisible
+- 早乙女 [-] reject: person: young female rice planter
+- 深海 [-] keep: distinct dark underwater depths
+- 孤島 [-] alias -> 島: isolated modifier adds no distinct form to island
+- 海流 [-] keep: visible surface current pattern distinct from still sea
+- 路面 [-] keep: bounded road top surface, distinct from road as route
+- 春休み [-] reject: seasonal vacation period, event/time not a visual referent
+- 根源 [-] reject: abstract source/origin/cause, not literal root
+- 天体 [-] reject: hypernym covering moon, stars and planets, no single form
+- 空母 [-] keep: distinct flat-deck warship
+- 真空 [N2] reject: invisible absence of air, no visual evidence in a frame
+- 白骨 [-] keep: bleached bones/skeleton have a distinct pale form
+- 市会 [-] reject: city council is an organization/meeting, not a place form
+- 車種 [-] reject: abstract car model classification, no single appearance
+- 機首 [-] keep: distinct pointed front section of an aircraft
+- 任期 [-] reject: abstract term of office, a time period
+- 本国 [-] reject: relative home-country relation, no distinct appearance
+- 荷台 [-] keep: distinct flat load bed of a truck
+- 鈍器 [-] alias -> 武器: blunt-weapon category is the same visual concept as weapon
+- 夕日 [N2] keep: low orange sun at horizon distinct from daytime sun
+- シアター [-] keep: distinct auditorium with stage/screen and seat rows
+- 髪型 [-] keep: arrangement of hair is a visible attribute distinct from hair itself
+- 強風 [-] keep: strong wind shown by bent trees and blown debris
+- 原爆 [-] keep: distinct bomb casing form
+- 楽屋 [-] keep: distinct backstage dressing room with lit mirrors
+- 医局 [-] alias -> 事務所: doctor's office is the same visual concept as an office
+- 窓際 [-] reject: spatial relation by a window, no bounded referent
+- 肉親 [-] reject: blood relative is a person/kinship relation
+- 海中 [-] reject: spatial relation inside the sea, unbounded location
+- 銀色 [-] alias -> 銀: silver colour appearance is the same as silver metal
+- 耳元 [-] reject: spatial relation close to the ear
+- 海域 [-] alias -> 海: area of sea is the same visual concept as the sea
+- 紫色 [-] alias -> 紫: purple colour already covered by purple
+- 美貌 [-] reject: subjective beauty of a face, not reliably identifiable
+- 塩水 [-] alias -> 水: salt water is visually indistinguishable from water
+- 村長 [-] reject: village mayor is a person role
+- 愛称 [-] reject: nickname is an abstract name, no visual form
+- 愛犬 [-] alias -> 犬: beloved/pet modifier adds no distinct form to dog
+- 赤色 [-] alias -> 赤い: red colour already covered by red
+- 白黒 [-] keep: monochrome black-and-white pattern is a distinct attribute
+- 針金 [N2] keep: thin metal wire has a distinct linear form
+- 指針 [-] keep: distinct thin pointer on a dial
+- 山岳 [-] alias -> 山: mountain chain is the same visual concept as mountains
+- 大雨 [-] keep: torrential rain intensity distinct from ordinary rain
+- 山登り [-] reject: mountain climbing is an activity/event
+- アット [-] keep: distinct @ glyph shape
+- 真っ青 [N2] alias -> 青: deep blue is the same colour concept as blue
+- 風呂場 [-] keep: distinct bathing room with tub and shower area
+- 停学 [-] reject: suspension from school is an abstract penalty/event
+- 車体 [-] keep: distinct outer body shell of a car
+- 軽食 [-] alias -> 食べ物: light meal/snack is the same visual concept as food
+- 家屋 [N2] alias -> 家: house/building is the same visual concept as a house
+- 都心 [N2] alias -> 都市: city centre/downtown is the same visual concept as a city
+- 相場 [-] reject: market price is an abstract quantity
+- 鉄鋼 [-] alias -> 鉄: iron and steel material appearance is covered by iron
+- 磁場 [-] reject: magnetic field itself is invisible; filings depict the indicator, not the field
+- 台帳 [-] keep: distinct thick ruled ledger book
+- 食肉 [-] keep: raw meat cuts have a distinct red marbled appearance
+- 下町 [N2] keep: distinct old low-rise shopping-street townscape
+- バラ色 [-] keep: rose-pink hue is a distinct colour attribute
+- 渋谷 [-] reject: proper place name, Shibuya
+- 風速 [-] reject: wind speed is an invisible measured quantity
+- 床下 [-] reject: spatial relation under the floor
+- 銀貨 [-] keep: distinct pale metallic coin
+- 当店 [-] alias -> 店: deictic this-store is the same visual concept as a store
+- 素顔 [-] alias -> 顔: bare face is the same visual concept as a face; no-makeup is not reliably visible
+- 和室 [-] keep: distinct tatami-mat Japanese room
+- 校内 [-] reject: spatial relation within a school
+- 植木 [N2] keep: planted garden tree/shrub has a distinct trimmed form
+- 卓球 [-] reject: table tennis is a sport/event, not the equipment in this sense
+- 望月 [-] alias -> 月: full moon is the same visual concept as the moon
+- 種子 [-] alias -> 種: seed already covered by seed
+- 下敷き [-] keep: distinct flat desk pad sheet
+- 幕開け [-] reject: curtain rise/opening is an event
+- 校舎 [N2] alias -> 学校: school building is the same visual concept as a school
+- 熱気 [-] reject: hot air/heat is largely invisible without a distinct form
+- 同室 [-] reject: same-room relation, abstract/spatial
+- 木陰 [-] keep: distinct dappled shade patch under a tree
+- 石器 [-] keep: distinct flaked stone tool form
+- 水深 [-] reject: depth of water is a measured quantity
+- 別室 [-] alias -> 部屋: another room is the same visual concept as a room
+- 通夜 [-] reject: all-night wake is an event
+- 小指 [N2] keep: distinct smallest finger
+- 発煙 [-] keep: emitted smoke plume is a visible phenomenon
+- 大まか [-] reject: rough/broad/general is an abstract attribute
+- 医院 [-] alias -> 病院: small clinic/doctor's office is the same visual concept as a hospital
+- 市外 [-] reject: outside-the-city spatial relation, vague suburbs
+- 原油 [-] alias -> 石油: crude oil is the same visual concept as petroleum
+- 海面 [-] keep: sea top surface distinct from the sea as a whole
+- 鉄板 [-] keep: distinct flat iron/steel plate
+- 車中 [-] reject: spatial relation inside a vehicle
+- 褐色 [-] alias -> 茶色: dark brown colour already covered by brown
+- 材木 [N2] keep: stacked lumber/timber has a distinct form
+- 院内 [-] reject: inside-the-Diet institutional/spatial relation
+- 蝶々 [-] keep: distinct winged insect
+- 高瀬 [-] keep: distinct shallow river rapids over stones
+- 建前 [-] reject: official stance/public position is abstract
+- 母乳 [-] reject: mother's milk is indistinguishable from ordinary milk; source is invisible
+- 主席 [-] reject: head/chief is a person role
+- 号外 [-] alias -> 新聞: newspaper extra is the same visual concept as a newspaper
+- 風向き [-] reject: wind direction is an invisible measured attribute
+- 戦火 [-] alias -> 火: wartime fire is the same visual concept as fire; war context is not in the flames
+- 衣料 [-] alias -> 服: clothing in general, same visual concept as existing 服
+- チェア [-] keep: single bounded seat with backrest, instantly identifiable
+- ワイヤ [-] keep: thin metal strand distinct from thread and rope
+- 空砲 [-] reject: blank-loaded state and firing a blank are an invisible state/event; the gun itself is already 銃
+- 軽量 [-] reject: abstract relative attribute (light weight), no visual form
+- 金槌 [-] keep: distinct hammer head and handle silhouette
+- 油井 [-] keep: single oil well with derrick or pumpjack is a distinct industrial form
+- 戸口 [-] alias -> ドア: doorway opening is the same visual concept as existing ドア
+- 心身 [N2] reject: abstract mind-and-body pairing, no single visual referent
+- 主砲 [-] alias -> 大砲: warship main guns are the same visual concept as existing 大砲
+- 全校 [-] reject: collective whole-school body of people, abstract/event-like, not the school building
+- 果樹 [-] keep: tree visibly bearing fruit is a distinct orchard form
+- 裏表 [-] reject: abstract back/front and inside/outside relation, no object
+- 定規 [N2] keep: flat graduated measuring strip, distinct silhouette
+- 塩分 [-] reject: salt content is an abstract quantity; salt itself is already 塩
+- 満場 [-] reject: whole audience/house is a collective/event state, not a bounded place
+- 母体 [-] reject: person category (mother's body); pregnancy state is not a distinct object
+- 裏通り [-] keep: narrow back street/alley distinct in scale from a main road
+- 大洋 [-] alias -> 海: ocean is the same visual concept as existing 海
+- 中指 [N2] keep: specific finger identifiable by central position and length
+- 流れ星 [-] keep: bright streak crossing the night sky, distinct phenomenon
+- 市議会 [-] reject: institution/body of people (city council), no distinct visual form
+- 水位 [-] reject: water level is an abstract measurement, not an object
+- 大海 [-] alias -> 海: ocean/large sea is the same visual concept as existing 海
+- 大空 [-] alias -> 空: wide open sky is the same visual concept as existing 空
+- 内線 [N2] reject: phone extension system and hidden indoor wiring, abstract/invisible
+- 食塩 [N2] alias -> 塩: table salt is the same visual concept as existing 塩
+- 店内 [-] alias -> 店: store interior is the same visual concept as existing 店
+- 短波 [-] reject: short-wave radio band is invisible/abstract
+- 手話 [-] reject: sign language is an abstract language system realised as transient gestures/event
+- 気体 [N2] reject: gas as a generic hypernym state of matter, generally invisible
+- 靴屋 [-] keep: shoe shop identifiable by shelves and displays of shoes
+- 築地 [-] keep: roofed mud wall is a distinct traditional wall form
+- 同郷 [-] reject: abstract same-hometown relation, no visual referent
+- 客間 [N2] alias -> 部屋: guest/drawing room is the same visual concept as existing 部屋
+- 大野 [-] alias -> 野: large field is the same visual concept as existing 野
+- 歯止め [-] reject: brake/drag/pawl share no single shape and the sense is often metaphorical; generic mechanism hypernym
+- 岩石 [-] keep: solid rock mass with rough mineral surface
+- 半月 [-] alias -> 月: half-moon is a phase of the existing 月, whose descriptions already cover crescent/partial discs
+- 馬主 [-] reject: person category (horse owner), no distinct visual form
+- 小島 [-] alias -> 島: small island is the same visual concept as existing 島; smallness is relative
+- 脳死 [-] reject: brain death is an abstract medical state/event, invisible
+- 一派 [-] reject: abstract school/sect grouping of people, no visual form
+- 柏木 [-] keep: oak identifiable by lobed leaves and acorns
+- 定食 [-] keep: set meal on a tray with multiple small dishes is a distinct arrangement
+- 外洋 [-] alias -> 海: open sea/ocean is the same visual concept as existing 海
+- 下界 [-] reject: the world below is an abstract/spatial viewpoint, no bounded form
+- 金具 [-] reject: metal fittings is a generic hypernym; brackets, hinges and fixtures share no single shape
+- 水牛 [-] keep: water buffalo has distinct curved horns and bulky body
+- 教頭 [-] reject: person category (vice principal), no distinct visual form
+- 面影 [-] alias -> 顔: face/looks is the same visual concept as existing 顔
+- 街路 [-] alias -> 道: road/street is the same visual concept as existing 道
+- ミュージアム [-] keep: museum gallery building/interior with exhibits distinct from library and shop
+- 雨水 [-] alias -> 水: rain water is visually the same as existing 水; its source is invisible
+- 古着 [-] alias -> 服: secondhand clothes are visually the same as existing 服; prior ownership is invisible
+- 庁舎 [-] alias -> 役所: government office building is the same visual concept as existing 役所
+- 駅員 [-] reject: person category (station attendant), role not a distinct object
+- 首領 [-] reject: person category (chief/leader), no distinct visual form
+- 漁村 [-] keep: fishing village identifiable by harbour, boats and nets
+- 野犬 [-] alias -> 犬: stray dog is visually the same as existing 犬; ownerlessness is invisible
+- 純金 [-] alias -> 黄金: pure gold is visually the same as existing 黄金; purity is invisible
+- 裏門 [-] keep: gate set in a wall/fence is a distinct bounded form
+- 鉢植え [-] keep: plant in a pot is a distinct bounded arrangement
+- 水温 [-] reject: water temperature is an abstract measurement
+- 山道 [-] keep: mountain trail distinct from a paved road by terrain and surface
+- 恒星 [-] alias -> 星: a fixed star is visually the same as existing 星
+- 食費 [-] reject: food expenses are abstract money/cost, no visual form
+- 白色 [-] alias -> 白: the colour white is the same visual concept as existing 白
+- 白馬 [-] alias -> 馬: white horse is the existing 馬 with the existing 白 attribute; near duplicate
+- ファン [-] reject: sense is a fan/enthusiast, a person category with no distinct visual form
+- 純情 [N2] reject: abstract pure heart/innocence, no visual referent
+- 湖水 [-] alias -> 湖: lake/lake water is the same visual concept as existing 湖
+- 風力 [-] reject: wind power is abstract energy, invisible without a turbine
+- 客船 [-] keep: large passenger ship distinct from a generic boat by decks and portholes
+- 本場 [-] reject: abstract home/centre of something, a relation not a place form
+- 薬指 [N2] keep: specific finger identifiable by position next to the little finger
+- 風鈴 [-] keep: hanging wind chime/bell distinct silhouette
+- 油田 [-] keep: oil field landscape with multiple pumpjacks distinct from a single well
+- 樹木 [-] reject: generic hypernym for trees and shrubs; specific trees are kept separately
+- 陸橋 [-] keep: overpass crossing over a road/railway distinct from a river bridge
+- 河口 [-] keep: river mouth/estuary where river meets sea is a distinct landscape form
+- 自室 [-] alias -> 部屋: one's own room is the same visual concept as existing 部屋; ownership is invisible
+- 額面 [-] reject: face value/par is abstract finance, no visual form
+- 水辺 [-] alias -> 浜: waterside/shore is the same visual concept as existing 浜
+- 水色 [-] keep: pale aqua colour distinct from saturated blue
+- 薬学 [-] reject: pharmacy as an academic discipline, abstract
+- 残金 [-] reject: remaining money is an abstract quantity; remainingness is invisible
+- 五体 [-] alias -> 体: the whole body is the same visual concept as existing 体
+- 原発 [-] keep: nuclear power plant identifiable by containment/cooling structures
+- 潮流 [-] alias -> 波: tidal current surface movement is visually the same as existing 波
+- 校則 [-] reject: school rules are abstract regulations
+- 鉄棒 [-] keep: long solid iron bar is a distinct bounded object
+- 日当たり [N2] reject: sun exposure/sunny spot is an abstract/relative condition, not a bounded object
+- 谷底 [-] alias -> 谷: valley floor is the same visual concept as existing 谷
+- 飲み水 [-] alias -> 水: drinking water is visually the same as existing 水; potability is invisible
+- 目白 [-] keep: white-eye bird identifiable by white eye-ring and olive plumage
+- 直球 [-] reject: straight pitch is a transient event/trajectory, not a bounded object
+- 電光 [-] keep: lightning bolt is a distinct bright phenomenon
+- 若葉 [-] keep: fresh young leaves identifiable by pale bright-green new growth
+- 面子 [-] reject: face in the sense of honour is abstract/metaphorical
+- 内海 [-] alias -> 海: inland sea/bay is visually sea water; enclosure by land is not a distinct single-frame form
+- 暴風 [-] keep: violent wind has stable visible effects distinct from ordinary weather
+- 冬休み [-] reject: seasonal vacation period/event, no single visual referent
+- 巨体 [-] reject: relative huge build of a person/body; size is comparative, no distinct object
+- 名画 [-] alias -> 絵: fame/masterpiece status is invisible; visually a painting
+- 門戸 [-] alias -> ドア: door, same visual concept as existing door
+- 淡水 [N2] alias -> 水: non-saltiness is invisible; visually water
+- 地検 [-] reject: specific prosecutorial institution; building/office function is not visually distinct
+- 本隊 [-] reject: main body of troops is a person group defined by organisational role
+- 汚水 [-] keep: murky contaminated water has a distinct dirty appearance
+- 門前 [-] reject: spatial relation in front of a gate, not an object or place type
+- 係長 [-] reject: person defined by workplace rank
+- 風邪薬 [-] keep: packaged cold medicine is a distinct small medicine packet/blister form
+- 青山 [-] alias -> 山: green/lush mountain is visually a mountain; greenness is not a separate concept
+- 空き缶 [-] keep: opened empty drinks can is a distinct recognisable object
+- 菜園 [-] keep: vegetable garden has distinct crop rows and edible plants
+- 借家 [-] alias -> 家: rented status/tenure is invisible; visually a house
+- 肌着 [N2] alias -> 下着: underwear/underclothes, same visual concept as kept underwear
+- 花園 [-] keep: flower garden is distinct by dense ornamental blooms
+- 高卒 [-] reject: person/credential defined by completed education level
+- 防火 [-] reject: abstract fire-prevention activity/system, no visual referent
+- 口コミ [-] reject: abstract word-of-mouth communication
+- 支社 [-] alias -> 事務所: branch status is invisible; visually an office
+- 松林 [-] alias -> 林: pine forest is visually a dense grove/forest of trees, same concept as woods
+- 隣家 [-] alias -> 家: neighbouring relation is invisible; visually a house
+- 本館 [-] reject: main-versus-annex status is invisible and building is a hypernym
+- 冷水 [-] alias -> 水: cold temperature is invisible; visually water
+- 店名 [-] reject: abstract name/text of a shop, not the shop itself
+- 短調 [-] reject: abstract musical key, auditory rather than visual
+- 前庭 [-] alias -> 庭: front position is relational; visually a garden/yard
+- 鼻先 [-] keep: tip of the nose is a distinct visible body part in close-up
+- 金網 [-] keep: wire mesh/netting has a distinct woven metal grid appearance
+- 台車 [-] keep: platform hand truck/dolly is a distinct wheeled carrier
+- 官庁 [N2] reject: government agency/authority is an institution hypernym, not a distinct building form
+- 目薬 [-] keep: eye-drop bottle is a distinct small dropper bottle
+- 絵葉書 [-] keep: picture postcard is a distinct printed card form
+- 机上 [-] reject: spatial relation on a desk, not an object
+- 黒色 [-] alias -> 黒: black colour, same attribute as kept black
+- 書簡 [-] alias -> 手紙: letter/epistle, same visual concept as kept letter
+- 張り紙 [-] keep: posted paper notice/sticker is a distinct flat paper attached to a surface
+- 貸家 [N2] alias -> 家: for-rent status is invisible; visually a house, near-duplicate of rented house
+- 水際 [-] alias -> 浜: water's edge/shore, same visual concept as kept shore
+- 神風 [-] reject: historical/proper divine wind event; sacred/historical identity is not visual
+- 体つき [-] reject: body build/figure is a relative person attribute, no distinct object
+- 学友 [-] reject: person defined by school friendship
+- 土足 [-] reject: state of wearing shoes, defined by context rather than a distinct object
+- 岐路 [-] keep: forked road has a distinct Y-shaped road layout
+- 使途 [-] reject: abstract purpose/use of money or goods
+- 重し [-] keep: stone weight on a pickle-tub lid is a distinct heavy stone object
+- 金縛り [-] reject: binding/sleep-paralysis state or event, no stable object
+- 石碑 [-] alias -> 碑: stone monument, same visual concept as kept stone monument
+- 紅白 [-] keep: red-and-white pairing is a distinct two-colour festive pattern
+- 座敷 [N2] keep: tatami formal room has a distinct Japanese room appearance
+- 水玉 [-] keep: a water droplet is a distinct small bead of water
+- 船旅 [-] reject: voyage/trip by boat is an event, not the boat itself
+- 上体 [-] alias -> 体: upper body is visually the torso/body, near-duplicate of body
+- 雨戸 [N2] keep: sliding storm shutter is a distinct solid sliding panel
+- 本店 [-] alias -> 店: head/main-store status is invisible; visually a shop
+- 田んぼ [N2] alias -> 田: rice paddy/field, same visual concept as kept rice field
+- 工員 [N2] reject: person defined by factory-worker role
+- 大火 [-] alias -> 火: large fire is visually fire; scale is relative
+- 冊子 [-] keep: booklet/pamphlet is a distinct thin bound publication
+- 大雑把 [N2] reject: abstract rough/general quality, no visual referent
+- 和食 [-] reject: Japanese cuisine is a food hypernym/category, not one dish form
+- 小舟 [-] alias -> 船: small boat is visually a boat; smallness is relative
+- 原っぱ [-] alias -> 原: open field/empty lot, same visual concept as kept plain/field
+- 終電 [-] alias -> 電車: last-train schedule status is invisible; visually a train
+- 民家 [-] alias -> 家: private-house status is invisible; visually a house
+- 風潮 [-] alias -> 波: tide/current is visually moving seawater/waves; trend sense is abstract
+- 持ち家 [-] alias -> 家: ownership is invisible; visually a house
+- 銅山 [-] keep: copper mine is a distinct mine site with excavated rock/ore
+- 付け根 [-] reject: generic root/joint/base is an ambiguous part hypernym across objects
+- 表裏 [-] reject: front-and-back/both-sides relation is abstract and generic
+- 金品 [-] reject: money-and-goods is a category hypernym, no single form
+- 裏面 [-] reject: back/reverse side is a generic spatial relation
+- 辛口 [-] reject: dry taste of sake/wine is a flavour attribute, not visual
+- 役場 [-] alias -> 役所: town hall, same visual concept as kept municipal office
+- 落ち葉 [-] keep: fallen leaves form a distinct layer of dry leaves on the ground
+- 双葉 [-] keep: two seed leaves/sprout have a distinct paired-leaf form
+- 生家 [-] alias -> 家: house of birth is a biographical relation; visually a house
+- 水車 [-] keep: water wheel is a distinct large rotating wheel by water
+- 洋上 [-] reject: on-the-sea/offshore is a spatial relation, not an object
+- 風当たり [-] reject: exposure to wind is an abstract relation/condition
+- 車検 [-] reject: vehicle inspection is a process/event, not a vehicle form
+- 教務 [-] reject: abstract school/religious affairs administration
+- 一堂 [-] reject: one building/hall is a quantifier plus building hypernym
+- 問屋 [-] alias -> 店: wholesale function is invisible; visually a shop/store
+- 符号 [N2] reject: sign/mark/symbol/code is an abstract symbol hypernym
+- 浄水 [-] alias -> 水: purified/clean quality is invisible; visually water
+- 白バイ [-] keep: white police motorcycle is a distinct vehicle form
+- 炎天 [-] alias -> 太陽: scorching sun/heat is visually the blazing sun; heat itself is invisible
+- 本校 [-] alias -> 学校: main-school status is invisible; visually a school
+- 公職 [-] reject: public office as a position/role is abstract/person-defined
+- 掌中 [-] reject: in-the-hand is a spatial relation, not an object
+- 枯葉 [-] alias -> 落ち葉: dead/dry leaf, near-duplicate of fallen leaves in this batch
+- 果汁 [-] keep: fruit juice is a distinct coloured drink, typically in a glass/carton
+- 覇者 [-] reject: person defined as supreme ruler/conqueror
+- 聖火 [-] alias -> 火: sacred status is invisible; visually a flame/fire
+- 殺気 [-] reject: abstract bloodlust/killing intent
+- 用具 [-] reject: tool/equipment hypernym, no single visual form
+- 紙上 [-] reject: abstract locative 'on paper/in print', no bounded visual referent
+- 館内 [-] reject: relative interior of an unspecified building, no distinct bounded form
+- 白身 [-] keep: translucent white portion of a cracked egg, distinct from yolk
+- 糖分 [-] reject: abstract sugar content/quantity, not a visible substance itself
+- 球根 [-] keep: rounded underground plant bulb with pointed tip and papery skin
+- 鉄骨 [-] keep: exposed steel beams/girders form a distinct construction frame
+- 酒店 [-] keep: shop interior lined with bottles distinguishes a liquor store
+- 島国 [-] reject: political-geographic category; country status is not visible, island alone is 島
+- 表通り [-] alias -> 道: main street is visually the same street concept as 道
+- 中腹 [-] reject: relative position halfway up a mountain, generic slope with no bounded form
+- 学内 [-] reject: relative 'within the school' location, no distinct visual referent
+- 金脈 [-] keep: bright gold streak threading through rock is a distinct material appearance
+- 山村 [-] keep: cluster of houses in a mountain valley, setting distinguishes it from a plain village
+- 土俵 [-] keep: circular clay sumo ring edged with straw bales is unmistakable
+- 月見 [-] reject: moon-viewing is an event/activity, not a visible object
+- 夜学 [-] alias -> 学校: evening timing is invisible; the building/classroom is visually 学校
+- 余波 [-] alias -> 波: remaining waves look the same as 波
+- 後列 [-] reject: relative back-row position in an arrangement, no bounded referent
+- 小刀 [-] keep: small short-bladed knife distinct in scale/form from a sword
+- 大雪 [-] keep: dense falling snow and deep accumulation are a visible weather phenomenon
+- 古本 [-] alias -> 本: secondhand status is barely visible; the object is 本
+- 大道 [-] alias -> 道: main street/avenue is visually the same as 道
+- 城郭 [-] alias -> 城: castle/fortress is the same visual concept as 城
+- 校門 [-] keep: gate structure at a school entrance is a distinct bounded structure
+- 市中 [-] reject: relative 'in the city' location, no bounded visual referent
+- 魚屋 [-] keep: fish laid out on ice in a shop distinguishes a fish market
+- 盛り付け [-] reject: abstract arrangement/presentation of food; the image is just a plated dish
+- 主食 [-] reject: hypernym for staple foods, no single visual form
+- 熱量 [-] reject: abstract quantity of heat/calorific value, not visible
+- 貨車 [-] keep: boxy rail freight wagon distinct from passenger carriages
+- 分かれ目 [-] keep: Y-shaped road fork is a distinct visible junction form
+- 着衣 [-] alias -> 服: clothes being worn are visually 服
+- 物差し [N2] keep: flat graduated ruler is a distinct tool form
+- 初雪 [-] reject: first snow of the season is a seasonal event; firstness is invisible
+- 城内 [-] reject: relative interior of a castle, no distinct bounded form
+- 客車 [-] keep: rail carriage with rows of passenger windows, distinct from freight wagons
+- 桃色 [-] keep: pink is a directly visible colour attribute
+- 露店 [-] keep: open-air street stall with canopy and goods is distinct from a shop building
+- 一室 [-] alias -> 部屋: one room is visually the same as 部屋; the count adds nothing
+- 仙人 [-] reject: person (immortal mountain wizard/hermit), role with no stable visual form
+- 古城 [-] alias -> 城: old castle is visually 城; age is a matter of degree
+- 冬物 [-] alias -> 服: winter clothing is visually 服; season adds no separate form
+- 暑中 [-] reject: height of summer is a season/period, not a visible referent
+- 水気 [-] reject: abstract moisture/water content property, no bounded form
+- 水田 [-] keep: flooded mirror-like paddy field distinct from a dry field
+- 閣議 [-] reject: cabinet meeting is an event, not a visible object
+- 原画 [-] alias -> 絵: originality is invisible; the image itself is 絵
+- 時節 [-] reject: season is a time period, not a visible referent
+- 上田 [-] alias -> 田: fertile/high rice field is visually 田; quality is not a separate form
+- 恋文 [-] alias -> 手紙: love-letter content is invisible; the object is 手紙
+- 鉄鉱 [-] keep: rusty-red iron ore rock is a distinct material appearance
+- 等身 [-] reject: abstract body proportions/ratio, no bounded visual referent
+- 大木 [N2] keep: single large mature tree with thick trunk is a distinct plant form
+- 黄身 [-] keep: round orange-yellow yolk is distinct from egg white
+- 水割り [-] keep: pale diluted whisky over ice in a tumbler is a recognisable drink
+- 明星 [-] alias -> 星: morning star/Venus appears as a bright 星; identity is invisible
+- 野鳥 [-] alias -> 鳥: wild bird is visually 鳥; wildness adds no separate form
+- 陸海 [-] reject: conjunction of land and sea, a hypernym pairing with no single bounded form
+- 湯気 [N2] alias -> 蒸気: steam is the same visible phenomenon as 蒸気
+- 書名 [-] reject: book title is abstract text content, not a visual object
+- 中原 [-] reject: relative middle of a field/country or abstract field of contest, no bounded form
+- 民宿 [-] keep: small house-like guest lodging distinct in scale from a hotel
+- 外苑 [-] alias -> 庭: outer garden is visually 庭; outer position is relative
+- 参道 [-] keep: approach path lined with lanterns leading to a shrine is distinct from a generic road
+- 魚類 [-] alias -> 魚: fish as a class is visually 魚; taxonomic hypernym adds no form
+- 古書 [-] alias -> 本: old/rare book is visually 本; rarity is invisible
+- 夏期 [-] reject: summer period/term is a season, not a visible referent
+- 下唇 [-] keep: lower lip is a distinct bounded body part
+- 雪解け [-] reject: thawing is a seasonal process/event, not a stable object
+- 川上 [-] reject: relative upstream position, no bounded visual referent
+- 水爆 [-] keep: mushroom cloud of a hydrogen bomb blast is a distinct visible phenomenon
+- 中島 [-] keep: small island set in a pond, context distinguishes it from a sea island
+- 群島 [-] keep: group of many islands seen together is distinct from a single island
+- 会堂 [-] alias -> 教会: church/chapel building is visually 教会
+- 私学 [-] alias -> 学校: private ownership is invisible; the building is 学校
+- 水質 [-] reject: abstract water quality property, not visible
+- 上唇 [-] keep: upper lip is a distinct bounded body part
+- 影絵 [-] keep: black silhouette shadow picture is a distinct image form
+- 木彫 [-] keep: carved wooden sculpture shows distinct wood grain and tool marks
+- 水系 [-] reject: abstract river/drainage system network, only visible as a map diagram
+- 雨季 [-] reject: rainy season is a season, not a visible referent
+- 古都 [-] alias -> 都市: former-capital status is invisible; the cityscape is 都市
+- 流氷 [-] keep: broken sheets of drift ice on the sea are a distinct phenomenon
+- 宅地 [-] reject: residential-land zoning category is abstract; an empty lot has no distinct form
+- 巨星 [-] alias -> 星: giant star appears as a bright 星; size class is invisible
+- 胸中 [-] reject: abstract heart/mind/intentions, not a visible body part
+- 主 [-] reject: person-role (proprietor/master/landlord), no distinct visual form
+- 朝霧 [-] alias -> 霧: morning fog is visually 霧; time of day adds no form
+- 外郭 [-] keep: outer enclosure wall/fence around a compound is a distinct structure
+- 扇形 [-] keep: fan/sector shape is a directly visible shape attribute
+- 目次 [N2] keep: table-of-contents page has a distinct list layout
+- 分校 [-] alias -> 学校: branch school building is visually 学校; branch status is invisible
+- 深山 [-] alias -> 山: deep mountains are visually 山; remoteness adds no separate form
+- 馬券 [-] alias -> 券: betting ticket is visually a 券; its purpose is text-dependent
+- 畜産 [-] reject: animal husbandry is an abstract industry/activity
+- 市議 [-] reject: person (city councillor), role with no distinct visual form
+- 西風 [-] reject: wind direction is invisible in a single frame; generic wind has no bounded form
+- 米粒 [-] keep: single rice grain close-up is distinct from a bowl of cooked rice
+- 白菜 [-] keep: napa cabbage with pale crinkled leaves is a distinct vegetable
+- 書評 [-] reject: book review is abstract text content, not a visual object
