@@ -13,7 +13,7 @@ def norm(x):
 
 mean = norm(text.mean(1))
 packed = norm(
-    np.fromfile("public/text.bin", dtype=np.int8).reshape(-1, 512).astype(float)
+    np.fromfile("public/text.bin", dtype=np.int8).reshape(-1, 768).astype(float)
 )
 options = ort.SessionOptions()
 options.intra_op_num_threads = 2
@@ -27,9 +27,9 @@ def encode(im):
         np.asarray(ImageOps.fit(im.convert("RGB"), (256, 256)), dtype="f").transpose(
             2, 0, 1
         )[None]
-        / 255
+        / 127.5 - 1
     )
-    return norm(session.run(None, {"image": x})[0])[0]
+    return norm(session.run(None, {"pixel_values": x})[0])[0]
 
 
 truth = {

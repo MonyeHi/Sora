@@ -16,7 +16,7 @@ export type Concept = {
   phrase?: string;
 };
 export const knowledge = async (): Promise<Concept[]> =>
-  (await fetch("/kg.json")).json();
+  (await fetch(import.meta.env.BASE_URL + "kg.json")).json();
 export function expand(row: Concept, kg: Concept[]) {
   return row.links
     .slice(0, 5)

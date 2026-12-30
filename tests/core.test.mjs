@@ -13,10 +13,10 @@ const kg = JSON.parse(read("public/kg.json")),
   };
 test("sense projection and compact embeddings", () => {
   const bank = decode(new Int8Array(read("public/text.bin")));
-  assert.equal(bank.length, kg.length * 512);
+  assert.equal(bank.length, kg.length * 768);
   assert.equal(new Set(kg.map((r) => r.uid)).size, kg.length);
-  assert.ok(kg.every((r, i) => r.offset === 512 * i && r.reading && r.meaning));
-  assert.ok(Math.abs(search(bank.slice(0, 512), bank)[0] - 1) < 1e-5);
+  assert.ok(kg.every((r, i) => r.offset === 768 * i && r.reading && r.meaning));
+  assert.ok(Math.abs(search(bank.slice(0, 768), bank)[0] - 1) < 1e-5);
   assert.equal(kg.filter((r) => r.name === "掛ける").length, 2);
   assert.ok(
     expand(
@@ -28,14 +28,14 @@ test("sense projection and compact embeddings", () => {
 test("insufficient evidence, action, tied neighbors abstain", () => {
   const s = kg.map((r) => (r.temporal ? 0.99 : 0.1));
   assert.equal(match(s, kg), -1);
-  s[0] = 0.4;
+  s[0] = 0.2;
   assert.equal(match(s, kg), 0);
-  s[1] = 0.395;
+  s[1] = 0.195;
   assert.equal(match(s, kg), -1);
 });
 const hits = kg.map((r, index) => ({
   index,
-  score: 0.4,
+  score: 0.2,
   context: 0.2,
   x: index * 80,
   y: 50,
