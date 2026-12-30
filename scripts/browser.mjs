@@ -17,6 +17,14 @@ try {
   page.on("response", (r) => {
     if (!r.ok()) console.log(r.status(), r.url());
   });
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage;
+    window.encodes = 0;
+    Worker.prototype.postMessage = function (...args) {
+      if (args[0]?.frame) window.encodes++;
+      return send.apply(this, args);
+    };
+  });
   const start = Date.now();
   await page.goto(process.env.SORA_URL || "http://localhost:4181/Sora/");
   await page.waitForFunction(
@@ -39,6 +47,18 @@ try {
   console.log("First label", Date.now() - started);
   console.log(await page.locator("body").innerText());
   assert.match(await page.locator("#labels").innerText(), /猫/);
+  const again = page.locator("#again");
+  await again.waitFor();
+  const count = () => page.evaluate(() => window.encodes);
+  const before = await count();
+  assert.ok(before >= 2);
+  await page.waitForTimeout(1200);
+  assert.equal(await count(), before);
+  await again.click();
+  await again.waitFor({ timeout: 90000 });
+  assert.ok((await count()) >= before + 2);
+  assert.match(await page.locator("#labels").innerText(), /猫/);
+  console.log("Scan lock and manual rescan passed");
   await page.locator("#labels button").first().click({ delay: 700 });
   assert.match(await page.locator("#labels").innerText(), /★/);
   await page.locator("#labels button").first().click();
@@ -54,6 +74,7 @@ try {
   await page.locator("#album form button").click();
   await page.locator("#settings").click();
   await page.locator("#photos").uncheck();
+  await page.getByText("Learning backups", { exact: true }).click();
   for (const id of ["json", "words"]) {
     const download = page.waitForEvent("download");
     await page.locator("#" + id).click();

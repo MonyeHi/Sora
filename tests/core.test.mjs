@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync as read } from "node:fs";
 import { match, search, decode, crops } from "../src/grounding.ts";
-import { merge, flow } from "../src/tracking.ts";
+import { anchor, merge, flow } from "../src/tracking.ts";
 import { update } from "../src/evidence.ts";
 import { rank, value } from "../src/decision.ts";
 import { expand } from "../src/knowledge.ts";
@@ -81,4 +81,19 @@ test("three simulated learners and explicit memory update", () => {
     );
     assert.equal(update(known, "open", 10).last_day, 5);
   }
+});
+test("the pointer follows the original patch, detaches and reacquires", () => {
+  function patch(x, y) {
+    const data = new Uint8Array(90 * 80);
+    for (let j = -9; j <= 9; j++)
+      for (let i = -9; i <= 9; i++)
+        data[(j + y) * 90 + x + i] = i > 1 && j < 4 ? 60 : 200;
+    return data;
+  }
+  const blank = new Uint8Array(90 * 80);
+  assert.equal(anchor(blank, 90, 80, 30, 40), null);
+  const move = anchor(patch(30, 40), 90, 80, 30, 40);
+  assert.deepEqual(move(patch(38, 36)), { x: 38, y: 36 });
+  assert.equal(move(blank), null);
+  assert.deepEqual(move(patch(70, 60)), { x: 70, y: 60 });
 });

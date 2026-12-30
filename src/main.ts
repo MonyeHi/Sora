@@ -18,7 +18,7 @@ import {
   stats,
   type Action,
 } from "./evidence.ts";
-import { merge, flow, type Track } from "./tracking.ts";
+import { merge, flow, anchor, type Track } from "./tracking.ts";
 const el = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
 const video = el<HTMLVideoElement>("video"),
@@ -54,8 +54,8 @@ if ("serviceWorker" in navigator) {
     })
     .then(() => {
       el("#download").hidden = false;
-      el<HTMLProgressElement>("#bar").value = 100;
-      el("#install").textContent = "Available offline · Camera stays on device";
+      el<HTMLProgressElement>("#bar").hidden = true;
+      el("#install").textContent = "Available offline";
     })
     .catch(() => (el("#install").textContent = "Offline installation failed"));
 } else el("#install").textContent = "Use HTTPS for camera and offline access";
@@ -162,7 +162,7 @@ async function run() {
   ruby.value = localStorage["sora.ruby"] || "always";
   scan.onchange = () => {
     localStorage["sora.scan"] = scan.value;
-    reset();
+    if (!locked) reset();
   };
   ruby.onchange = () => {
     localStorage["sora.ruby"] = ruby.value;
@@ -300,6 +300,7 @@ async function run() {
           ? "★ Favorite"
           : "☆ Favorite";
       if (close) {
+        if (locked) status.textContent = "Ready for the next scan";
         dialog.close();
         paint();
       }
@@ -347,12 +348,32 @@ async function run() {
     prev: Uint8Array | undefined,
     tracks: Track[] = [],
     delay = 400;
+  let locked = false,
+    lost = false,
+    reference: Uint8Array | undefined,
+    follow: ReturnType<typeof anchor> = null;
+  const again = el<HTMLButtonElement>("#again");
+  function pause(message: string) {
+    locked = true;
+    again.hidden = false;
+    document.body.classList.add("paused");
+    status.textContent = message;
+  }
+  again.onclick = () => {
+    reset();
+    status.textContent = "Hold steady to scan";
+  };
   const dismissed = new Set<string>();
   await installation;
   const worker = new Worker(new URL("./perception.ts", import.meta.url), {
     type: "module",
   });
   function reset() {
+    locked = lost = false;
+    follow = null;
+    reference = undefined;
+    again.hidden = true;
+    document.body.classList.remove("paused");
     album.reset();
     snapshot.width = 0;
     dismissed.clear();
@@ -371,7 +392,7 @@ async function run() {
           t.age >= 2 &&
           !dismissed.has(kg[t.index].uid) &&
           (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day() &&
-          (kg[t.index].kind === "object" || now - t.since >= 2500),
+          !t.miss,
       ),
       kg,
       level.selectedIndex,
@@ -379,6 +400,22 @@ async function run() {
       policy,
       day(),
     );
+    visible.splice(1);
+    if (!locked && visible.length) {
+      const t = visible[0];
+      tracks = [t];
+      pause("Tap the word for details");
+      if (reference && source === video) {
+        follow = anchor(
+          reference,
+          tiny.width,
+          tiny.height,
+          (t.x * tiny.width) / view.width,
+          (t.y * tiny.height) / view.height,
+        );
+        if (prev) moveAnchor(prev);
+      }
+    }
     const keep = new Set<Element>();
     for (const t of visible) {
       const r = kg[t.index];
@@ -417,6 +454,7 @@ async function run() {
           if (!held && startX - e.clientX > 45) {
             held = true;
             dismissed.add(r.uid);
+            status.textContent = "Word dismissed";
             record("dismiss", r).catch(fail);
             paint();
           }
@@ -434,46 +472,53 @@ async function run() {
           album.observe(r, t, snapshot).catch(fail);
         record("seen", r).catch(fail);
       }
-      tag.querySelector(".name")!.textContent =
-        (state[r.uid]?.favorite ? "★ " : "") + r.name;
-      tag.querySelector(".reading")!.textContent =
+      const name = tag.querySelector(".name")!,
+        reading = tag.querySelector(".reading")!;
+      const title = (state[r.uid]?.favorite ? "★ " : "") + r.name;
+      if (name.textContent !== title) name.textContent = title;
+      const kana =
         r.reading === r.name ||
         ruby.value === "never" ||
         (ruby.value === "later" && now - t.since < 3000)
           ? ""
           : r.reading;
+      if (reading.textContent !== kana) reading.textContent = kana;
       const scale = Math.min(
         innerWidth / view.width,
         innerHeight / view.height,
       );
-      const pad = tag.offsetWidth / 2 + 5;
-      tag.style.left =
-        Math.max(
-          pad,
-          Math.min(
-            innerWidth - pad,
-            innerWidth / 2 + (t.x - view.width / 2) * scale,
-          ),
-        ) + "px";
-      // Anchor dot sits on the object point; bubble+arrow rise above it.
-      tag.style.top =
-        Math.max(
-          150,
-          Math.min(
-            innerHeight - 40,
-            innerHeight / 2 + (t.y - view.height / 2) * scale,
-          ),
-        ) + "px";
+      const x = innerWidth / 2 + (t.x - view.width / 2) * scale;
+      const y = innerHeight / 2 + (t.y - view.height / 2) * scale;
+      const pad = tag.querySelector("button")!.offsetWidth / 2 + 12;
+      const left = Math.max(pad, Math.min(innerWidth - pad, x));
+      tag.classList.toggle("below", y < 160);
+      tag.classList.toggle("lost", lost);
+      tag.style.setProperty("--offset", x - left + "px");
+      tag.style.transform = "translate3d(" + left + "px," + y + "px,0)";
       keep.add(tag);
     }
     for (const b of [...Array.from(labels.children)])
       if (!keep.has(b)) b.remove();
   }
+  function moveAnchor(p: Uint8Array) {
+    if (!tracks.length) return;
+    const point = follow?.(p);
+    if (lost !== !point) {
+      lost = !point;
+      status.textContent = lost
+        ? "Out of view · Scan again or move back"
+        : "Tap the word for details";
+    }
+    if (point) {
+      tracks[0].x = (point.x * view.width) / tiny.width;
+      tracks[0].y = (point.y * view.height) / tiny.height;
+    }
+  }
   function frame(now: number) {
     if (!source) return;
     requestAnimationFrame(frame);
     if (
-      now - last < 70 ||
+      now - last < (locked ? 28 : 65) ||
       document.hidden ||
       settings.open ||
       album.sheet.open ||
@@ -488,16 +533,37 @@ async function run() {
       W = Math.round(768 * Math.min(ratio, 1)),
       H = Math.round(768 * Math.min(1 / ratio, 1));
     if (view.width !== W || view.height !== H) {
-      reset();
+      if (!locked) reset();
+      else if (source === video) follow = null;
       view.width = W;
       view.height = H;
-      tiny.width = Math.round(W / 10);
-      tiny.height = Math.round(H / 10);
+      tiny.width = Math.round(W / 5);
+      tiny.height = Math.round(H / 5);
     }
     const z = Math.max(W / w, H / h);
-    ctx.drawImage(source, (W - w * z) / 2, (H - h * z) / 2, w * z, h * z);
+    if (!locked)
+      ctx.drawImage(source, (W - w * z) / 2, (H - h * z) / 2, w * z, h * z);
     const a = tiny.width,
       b = tiny.height;
+    if (locked) {
+      if (!labels.firstChild) return;
+      if (source === video) {
+        tc.drawImage(
+          source,
+          ((W - w * z) * a) / (2 * W),
+          ((H - h * z) * b) / (2 * H),
+          (w * z * a) / W,
+          (h * z * b) / H,
+        );
+        const rgba = tc.getImageData(0, 0, a, b).data;
+        const mono = new Uint8Array(a * b);
+        for (let i = 0; i < mono.length; i++)
+          mono[i] = (rgba[4 * i] + 2 * rgba[4 * i + 1] + rgba[4 * i + 2]) / 4;
+        moveAnchor(mono);
+      }
+      paint();
+      return;
+    }
     tc.drawImage(view, 0, 0, a, b);
     const raw = tc.getImageData(0, 0, a, b).data,
       p = new Uint8Array(a * b);
@@ -522,14 +588,19 @@ async function run() {
       }
     prev = p;
     paint();
+    if (locked) return;
     if (
       source !== video &&
+      !busy &&
       pass >= (scan.value === "focus" ? 2 : 2 + 2 * crops(W, H, 0.76).length)
-    )
+    ) {
+      pause("No clear match");
       return;
+    }
     if (!busy && now >= next && delta < 18) {
       busy = true;
       const stamp = epoch;
+      reference = p;
       snapshot.width = W;
       snapshot.height = H;
       snapshot.getContext("2d")!.drawImage(view, 0, 0);
@@ -559,12 +630,12 @@ async function run() {
       return fail(data.error);
     }
     if (data.ready) {
-      status.textContent = "On-device vision ready";
+      status.textContent = "";
       for (const b of Array.from(main.querySelectorAll("button")))
         b.disabled = false;
       return;
     }
-    if (data.epoch !== epoch) return;
+    if (locked || data.epoch !== epoch) return;
     tracks = merge(tracks, data.hits, performance.now(), data.boxes);
     // Revisit previously collected senses even if the ranker hides known words.
     if (snapshot.width && !settings.open && !album.sheet.open && !dialog.open) {
@@ -597,18 +668,11 @@ async function run() {
     }
     delay = Math.min(2200, Math.max(100, data.ms * 0.1, pass > 3 ? 500 : 80));
     next = performance.now() + delay;
-    status.textContent =
-      (tracks.some((t) => t.age >= 2)
-        ? "Exploring"
-        : "Looking for a clear match") +
-      " · " +
-      data.provider.toUpperCase() +
-      " · " +
-      Math.round(data.ms) +
-      " ms";
+    status.textContent = "Hold steady to scan";
     paint();
   };
   function close() {
+    document.body.classList.remove("scanning");
     source = null;
     reset();
     (video.srcObject as MediaStream | null)
@@ -622,12 +686,13 @@ async function run() {
     main.hidden = false;
     stop.hidden = true;
     video.style.background = "";
-    status.textContent = "On-device vision ready";
+    status.textContent = "";
   }
   stop.onclick = close;
   window.addEventListener("pagehide", close);
   async function start(file?: File) {
     try {
+      document.body.classList.add("scanning");
       main.hidden = true;
       stop.hidden = false;
       status.textContent = "Starting…";

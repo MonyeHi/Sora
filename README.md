@@ -38,9 +38,9 @@ ONNX Runtime Web MIT.
 
 ## Recognition and settings
 
-The first two observations use one centered region each. Automatic mode then revisits the center and one outer region, refreshing global context once every twelve passes. Center only keeps one region per pass. The native video preview remains independent. A still photo uses its own aspect ratio and stops inference after the scan. Select the photo again to rescan. The current bank retains action vocabulary for language expansion. Temporal actions, spatial relations and the two verb-like state prompts are excluded from direct matches.
+The first two observations use one centered region each. Automatic mode then revisits the center and one outer region, refreshing global context once every twelve passes. Center only keeps one region per pass. The native video preview remains independent. A still photo uses its own aspect ratio and stops inference after the scan. Once a word is confirmed, Sora pauses inference and displays one bubble. Tap **Scan again** for another pass on the current photo or live view, or **Done** to exit. During camera movement a lightweight tracker compares the original patch with the latest preview. If the patch disappears, the word stays accessible without a pointer. Fast pans, scale changes, repeated patterns and low contrast can cause tracking errors. The current bank retains action vocabulary for language expansion. Temporal actions, spatial relations and the two verb-like state prompts are excluded from direct matches.
 
-Tap for details, hold a bubble to toggle a favorite, or swipe it left to dismiss it until the scene resets. Opening details for three seconds increments a voluntary study counter. Dismissals, time spent viewing and confirmation of an image match do not increase mastery. The quiz and explicit familiarity controls update learner memory. Settings controls level, scan mode and readings.
+Tap for details, hold a bubble to toggle a favorite, or swipe it left to dismiss it until the next scan. Opening details for three seconds increments a voluntary study counter. Dismissals, time spent viewing and confirmation of an image match do not increase mastery. The quiz and explicit familiarity controls update learner memory. Settings controls level, scan mode and readings.
 
 ## Optional GitHub import
 
@@ -59,7 +59,7 @@ The script checks the WordNet hash, traverses physical noun subtrees, excludes p
 
 ## Browser regression test
 
-After building, place the scikit-image Chelsea photo at /tmp/photos/chelsea.png and run the following from the project directory. In a second terminal run node scripts/browser.mjs with Chromium installed.
+After building, place the scikit-image Chelsea photo at /tmp/photos/chelsea.png and run the following from the project directory. In a second terminal run node scripts/browser.mjs with Chromium installed. Run `node scripts/tracking.mjs` against the same server for a simulated camera test covering movement, loss, reacquisition and manual rescanning.
 
     mkdir -p fixtures/site
     ln -sfn ../../dist fixtures/site/Sora
