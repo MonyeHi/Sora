@@ -7,7 +7,12 @@ leave the device.
 
 Live web app: https://monyehi.github.io/Sora/ (GitHub Pages, built by
 `.github/workflows/pages.yml` on push to main). First load downloads the
-92 MB vision model; afterwards it works offline as an installed PWA.
+92 MB vision model. The installed PWA then works offline. The service worker
+keeps the model and WASM runtime in separate caches keyed by each file's SHA-256.
+It checks and reuses files in the previous offline installation. A changed file
+or cleared browser storage requires a fresh download. Persistent storage is
+requested where available. After building, run `node scripts/cache-update.mjs`
+to simulate two upgrades with model and runtime downloads blocked in Chromium.
 
 ## Concepts
 
@@ -69,6 +74,8 @@ After building, place the scikit-image Chelsea photo at /tmp/photos/chelsea.png 
 
 Gallery counts only discovered senses. The total comes from the eligible senses in the installed knowledge graph. Recognition quality varies by scene and has not been individually validated for every addition.
 
-Closing with a visible label stores the latest annotated view per word (1080 px long edge, JPEG) separately from its first photo. Scan again discards the current arrangement. Closing while the target is lost skips the annotated view. First sightings save a 224 × 224 JPEG on this device by default. Disable photo saving in Settings before scanning for text-only use. This hides existing photos without deleting them. Sora compares the layout of an 8 × 8 color sample against the saved crop on later sightings. Large changes can show an earlier-picture inset. Different angles can trigger it and similar-looking objects may go undetected. Tap a label or the inset to replace the saved picture with the latest crop. Delete photo removes only the image. The gallery retains the original date and sightings. No photo, frame, location, or token is included in learning exports.
+Swipe left or use Back to leave one dialog or the camera. Dragging a bubble moves it. Closing the camera with a visible label saves one photo per word, replacing the previous photo. **Scan again** discards the current arrangement. Closing while the target is lost skips saving.
+
+**Settings → Save photos locally** controls photo saving and visibility. **Include word tag** defaults to on and affects future photos. Photos use WebP with a 640 px long edge and JPEG fallback. The recognition step uses an 8 × 8 color sample for the earlier-photo preview. It does not store a separate crop. For older entries with both images, Gallery shows the tagged view and consolidates the two records when you next save or delete the photo. Deleting the photo keeps learning history. Learning exports exclude photos, frames, location and tokens.
 
 Each learning save updates IndexedDB state, a restorable JSON snapshot and a UTF-8 word list in one transaction. Settings offers downloads and, on browsers with directory access, automatic copies in a new subfolder. Check permissions after restarts. Import JSON adds missing records while keeping current ones. Persistent storage is requested but browsers can evict data. Keep copies outside the browser. These text backups do not preserve photos.

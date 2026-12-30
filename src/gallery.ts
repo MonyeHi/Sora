@@ -1,9 +1,9 @@
 import type { Concept } from "./knowledge.ts";
 import type { State } from "./learning.ts";
-import { readLocal, storeLocal } from "./evidence.ts";
+import { readLocal } from "./evidence.ts";
 import { eligible, type Box } from "./grounding.ts";
 
-type Photo = { url: string; signature: number[]; at: number };
+type Photo = { url: string; signature?: number[]; at: number };
 const labeled = (r: Concept) => "labeled:" + r.uid;
 const key = (r: Concept) => "picture:" + r.uid;
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -18,26 +18,36 @@ export function different(a: number[], b: number[]) {
     difference.reduce((s, d) => s + Math.abs(d - shift), 0) / a.length > 32
   );
 }
-function crop(frame: HTMLCanvasElement, box: Box): Photo {
+function signature(frame: HTMLCanvasElement, box: Box) {
   const c = document.createElement("canvas");
-  c.width = c.height = 224;
-  const cx = c.getContext("2d")!;
+  c.width = c.height = 8;
+  const ctx = c.getContext("2d")!;
   const size = Math.min(frame.width, frame.height, box.size);
-  const left = Math.max(0, Math.min(box.x - size / 2, frame.width - size));
-  const top = Math.max(0, Math.min(box.y - size / 2, frame.height - size));
-  cx.drawImage(frame, left, top, size, size, 0, 0, 224, 224);
-  const url = c.toDataURL("image/jpeg", 0.66);
-  const small = document.createElement("canvas");
-  small.width = small.height = 8;
-  const sc = small.getContext("2d")!;
-  sc.drawImage(c, 0, 0, 8, 8);
-  return {
-    url,
-    signature: Array.from(sc.getImageData(0, 0, 8, 8).data).filter(
-      (_, i) => i % 4 !== 3,
-    ),
-    at: Date.now(),
-  };
+  const x = Math.max(0, Math.min(box.x - size / 2, frame.width - size));
+  const y = Math.max(0, Math.min(box.y - size / 2, frame.height - size));
+  ctx.drawImage(frame, x, y, size, size, 0, 0, 8, 8);
+  return Array.from(ctx.getImageData(0, 0, 8, 8).data).filter(
+    (_, i) => i % 4 !== 3,
+  );
+}
+// Old installs may have both a labeled view and a crop. Expose only one,
+// and consolidate both keys atomically on the next save or explicit deletion.
+async function savedPhoto(db: IDBDatabase, r: Concept) {
+  return (
+    (await readLocal<Photo>(db, labeled(r))) ??
+    (await readLocal<Photo>(db, key(r)))
+  );
+}
+function replacePhoto(db: IDBDatabase, r: Concept, photo?: Photo) {
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction("memory", "readwrite", { durability: "strict" });
+    const store = tx.objectStore("memory");
+    store.delete(labeled(r));
+    if (photo) store.put(photo, key(r));
+    else store.delete(key(r));
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+  });
 }
 export function gallery(
   db: IDBDatabase,
@@ -45,19 +55,26 @@ export function gallery(
   state: State,
   show: (r: Concept) => void,
   fail: (e: unknown) => void,
+  present: (dialog: HTMLDialogElement) => void,
 ) {
   const sheet = el<HTMLDialogElement>("album"),
     grid = el("cards"),
     toggle = el<HTMLInputElement>("photos"),
     pip = el("pip");
   const pool = kg.filter(eligible);
-  const recent = new Map<string, Photo>();
+  const recent = new Map<string, number[]>();
   const visited = new Set<string>();
   const checked = new Map<string, number>();
   let generation = 0,
     timer = 0,
     detailID = "";
   toggle.checked = localStorage["sora.photos"] !== "off";
+  const tags = el<HTMLInputElement>("tags");
+  tags.checked = localStorage["sora.tags"] !== "off";
+  tags.onchange = () => {
+    localStorage["sora.tags"] = tags.checked ? "on" : "off";
+  };
+  tags.parentElement!.hidden = !toggle.checked;
   function reset() {
     generation++;
     checked.clear();
@@ -67,6 +84,7 @@ export function gallery(
     pip.replaceChildren();
   }
   toggle.onchange = () => {
+    tags.parentElement!.hidden = !toggle.checked;
     localStorage["sora.photos"] = toggle.checked ? "on" : "off";
     reset();
 
@@ -107,8 +125,7 @@ export function gallery(
       tile.onclick = () => show(r);
       grid.append(tile);
       if (toggle.checked)
-        readLocal<Photo>(db, labeled(r))
-          .then((p) => p ?? readLocal<Photo>(db, key(r)))
+        savedPhoto(db, r)
           .then((p) => {
             if (p && toggle.checked && tile.isConnected)
               tile.prepend(thumbnail(p, r.name));
@@ -118,7 +135,7 @@ export function gallery(
   }
   el("gallery").onclick = () => {
     render();
-    sheet.showModal();
+    present(sheet);
   };
   sheet.onclose = () => grid.replaceChildren();
   async function details(r: Concept) {
@@ -139,35 +156,12 @@ export function gallery(
         : "");
     panel.append(info);
     if (!toggle.checked) return;
-    const [photo, composition] = await Promise.all([
-      readLocal<Photo>(db, key(r)),
-      readLocal<Photo>(db, labeled(r)),
-    ]);
+    const photo = await savedPhoto(db, r);
     if (detailID !== r.uid || !toggle.checked || !info.isConnected) return;
-    if (composition) {
-      const image = thumbnail(composition, r.name);
-      image.className = "composition";
-      const caption = document.createElement("small");
-      caption.textContent =
-        "Latest view · " + new Date(composition.at).toLocaleString();
-      const remove = document.createElement("button");
-      remove.textContent = "Delete labeled view";
-      remove.className = "remove";
-      remove.onclick = async () => {
-        if (!confirm("Delete this labeled view?")) return;
-        try {
-          await storeLocal(db, labeled(r));
-          await details(r);
-          if (sheet.open) render();
-        } catch (e) {
-          fail(e);
-        }
-      };
-      panel.append(image, caption, remove);
-    }
-    const latest = recent.get(r.uid);
     if (photo) {
-      panel.append(thumbnail(photo, r.name));
+      const image = thumbnail(photo, r.name);
+      image.className = "composition";
+      panel.append(image);
       const caption = document.createElement("small");
       caption.textContent =
         "Saved photo · " + new Date(photo.at).toLocaleString();
@@ -179,7 +173,12 @@ export function gallery(
         if (
           confirm("Delete this photo? The word and learning history will stay.")
         ) {
-          await storeLocal(db, key(r));
+          try {
+            await replacePhoto(db, r);
+          } catch (e) {
+            fail(e);
+            return;
+          }
           recent.delete(r.uid);
           pip.hidden = true;
           await details(r);
@@ -187,27 +186,6 @@ export function gallery(
         }
       };
       panel.append(remove);
-    }
-    if (latest && latest.at !== photo?.at) {
-      panel.append(thumbnail(latest, "Latest sighting"));
-      const swap = document.createElement("button");
-      swap.textContent = photo ? "Use latest photo" : "Save this photo";
-      swap.onclick = async () => {
-        if (
-          !toggle.checked ||
-          (photo && !confirm("Replace the saved picture with the latest one?"))
-        )
-          return;
-        try {
-          await storeLocal(db, key(r), latest);
-          pip.hidden = true;
-          await details(r);
-          if (sheet.open) render();
-        } catch (e) {
-          fail(e);
-        }
-      };
-      panel.append(swap);
     }
   }
   async function observe(r: Concept, box: Box, frame: HTMLCanvasElement) {
@@ -221,13 +199,8 @@ export function gallery(
     )
       return false;
     checked.set(r.uid, Date.now());
-    const latest = toggle.checked ? crop(frame, box) : undefined;
-    if (
-      already &&
-      previous &&
-      latest &&
-      !different(previous.signature, latest.signature)
-    )
+    const latest = toggle.checked ? signature(frame, box) : undefined;
+    if (already && previous && latest && !different(previous, latest))
       return false;
     visited.add(r.uid);
     const m = state[r.uid],
@@ -238,13 +211,9 @@ export function gallery(
     if (!latest) return true;
     const stamp = generation;
     recent.set(r.uid, latest);
-    const saved = await readLocal<Photo>(db, key(r));
+    const saved = await savedPhoto(db, r);
     if (stamp !== generation || !toggle.checked) return;
-    if (!saved) {
-      await storeLocal(db, key(r), latest);
-      return true;
-    }
-    if (!different(saved.signature, latest.signature)) return true;
+    if (!saved?.signature || !different(saved.signature, latest)) return true;
     pip.replaceChildren(
       thumbnail(saved, r.name),
       document.createTextNode("Earlier · " + r.name),
@@ -259,7 +228,11 @@ export function gallery(
     return true;
   }
   function saveView(r: Concept, url: string) {
-    return storeLocal(db, labeled(r), { url, at: Date.now() });
+    return replacePhoto(db, r, {
+      url,
+      at: Date.now(),
+      signature: recent.get(r.uid),
+    });
   }
-  return { sheet, reset, observe, details, render, toggle, saveView };
+  return { sheet, reset, observe, details, render, toggle, tags, saveView };
 }

@@ -5,7 +5,10 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 740 } });
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 390, height: 740 },
+  });
   page.setDefaultTimeout(12000);
   page.on("pageerror", (e) => console.log(e.message));
   await page.addInitScript(() => {
@@ -131,8 +134,91 @@ try {
   }, pin);
   assert.ok(color[0] - color[1] > 70, "pin saved at drag location");
   assert.ok(background[0] > 210, "frozen camera target preserved");
-  await loc("#known").scrollIntoViewIfNeeded();
-  await loc("dialog[open] [aria-label=Close]").click({ timeout: 3000 });
+  assert.equal(await loc("#photoPanel img").count(), 1);
+  assert.equal(
+    await photo.evaluate((i) => Math.max(i.naturalWidth, i.naturalHeight)),
+    640,
+  );
+  const session = await page.context().newCDPSession(page);
+  async function swipe(x = 310, y = 300) {
+    for (const [type, touchPoints] of [
+      ["touchStart", [{ x, y }]],
+      ["touchMove", [{ x: x - 50, y }]],
+      ["touchMove", [{ x: x - 130, y }]],
+      ["touchEnd", []],
+    ]) {
+      await session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    }
+  }
+  async function depth(n) {
+    await page.waitForFunction((n) => history.state.soraDepth === n, n);
+  }
+  await swipe();
+  await depth(1);
+  assert.equal(await loc("dialog[open]").count(), 1);
+  await page.goBack();
+  await depth(0);
+  assert.equal(await loc("dialog[open]").count(), 0);
+  await click("#settings");
+  assert.equal(await loc("#tags").isChecked(), true);
+  await loc("#photos").uncheck();
+  assert.equal(await loc("#tags").isVisible(), false);
+  await loc("#photos").check();
+  await loc("#tags").uncheck();
+  await swipe();
+  await depth(0);
+  await click("#start");
+  await loc("#again").waitFor();
+  await page.waitForTimeout(500);
+  const bubble = await loc(".tag button").boundingBox();
+  await swipe(bubble.x + bubble.width / 2, bubble.y + bubble.height / 2);
+  await loc("#still").waitFor();
+  await depth(1);
+  await swipe(300, 140);
+  await depth(0);
+  await click("#gallery");
+  await loc("#cards img").waitFor();
+  await click("#cards button");
+  await photo.waitFor();
+  const orange = await photo.evaluate(async (img) => {
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 0; i < pixels.length; i += 4)
+      if (pixels[i] - pixels[i + 1] > 80) return true;
+    return false;
+  });
+  assert.equal(orange, false);
+  const savedKeys = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const request = indexedDB.open("sora");
+        request.onsuccess = () => {
+          const keys = request.result
+            .transaction("memory")
+            .objectStore("memory")
+            .getAllKeys();
+          keys.onsuccess = () =>
+            resolve(keys.result.filter((k) => /^(picture|labeled):/.test(k)));
+        };
+      }),
+  );
+  assert.equal(savedKeys.length, 1);
+  await page.goBack();
+  await depth(1);
+  await click("#album form button");
+  await depth(0);
+  await click("#start");
+  await loc("#again").waitFor();
+  await page.goBack();
+  await loc("#start").waitFor();
+  console.log(
+    "Back, swipe, bubble drag, single 640px photo and optional tags passed",
+  );
   console.log("tracking, lock, drag and annotated photo passed");
 } finally {
   await browser.close();

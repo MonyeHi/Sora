@@ -545,10 +545,10 @@ dialog > button,
   font-weight: 550;
   font-size: 14px;
 }
-#prefs label:has(#photos) {
+#prefs label:has(:is(#photos, #tags)) {
   flex-direction: row-reverse;
 }
-#photos {
+:is(#photos, #tags) {
   accent-color: #222;
   width: 19px;
   height: 19px;
@@ -974,7 +974,7 @@ details[open] summary:after {
   transform: rotate(225deg);
   margin-top: 9px;
 }
-#photos {
+:is(#photos, #tags) {
   appearance: none;
   background: #ccc;
   border-radius: 20px;
@@ -983,10 +983,10 @@ details[open] summary:after {
   padding: 3px;
   cursor: pointer;
 }
-#photos:checked {
+:is(#photos, #tags):checked {
   background: #202023;
 }
-#photos:before {
+:is(#photos, #tags):before {
   content: "";
   display: block;
   width: 20px;
@@ -995,7 +995,7 @@ details[open] summary:after {
   background: white;
   box-shadow: 0 1px 3px #0002;
 }
-#photos:checked:before {
+:is(#photos, #tags):checked:before {
   transform: translateX(18px);
 }
 #json:before,
@@ -1007,7 +1007,7 @@ details[open] summary:after {
   dialog {
     --pad: 14px;
   }
-  #prefs label:not(:has(#photos)) {
+  #prefs label:not(:has(:is(#photos, #tags))) {
     flex-direction: column;
     align-items: stretch;
   }
@@ -1031,4 +1031,9 @@ details[open] summary:after {
   h1 {
     font-size: 30px;
   }
+}
+
+html,
+dialog {
+  overscroll-behavior-x: none;
 }

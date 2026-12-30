@@ -1,4 +1,4 @@
-// The preview and exported JPEG use the same viewport, including contain bars
+// The preview and saved photo use the same viewport, including contain bars
 // on imported stills. Never capture controls or other page content.
 export function capture(
   canvas: HTMLCanvasElement,
@@ -27,12 +27,21 @@ export function capture(
   canvas.hidden = false;
 }
 
-export function composite(frame: HTMLCanvasElement, tag: HTMLElement) {
+export function composite(frame: HTMLCanvasElement, tag?: HTMLElement) {
   const out = document.createElement("canvas");
-  out.width = frame.width;
-  out.height = frame.height;
+  const ratio = 640 / Math.max(frame.width, frame.height);
+  out.width = Math.max(1, Math.round(frame.width * ratio));
+  out.height = Math.max(1, Math.round(frame.height * ratio));
   const ctx = out.getContext("2d")!;
-  ctx.drawImage(frame, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(frame, 0, 0, out.width, out.height);
+  const encode = () => {
+    const webp = out.toDataURL("image/webp", 0.72);
+    return webp.startsWith("data:image/webp")
+      ? webp
+      : out.toDataURL("image/jpeg", 0.68);
+  };
+  if (!tag) return encode();
   ctx.scale(out.width / innerWidth, out.height / innerHeight);
   const rect = tag.querySelector("button")!.getBoundingClientRect();
   const pin = tag.querySelector(".dot")!.getBoundingClientRect();
@@ -71,5 +80,5 @@ export function composite(frame: HTMLCanvasElement, tag: HTMLElement) {
       box.width,
     );
   }
-  return out.toDataURL("image/jpeg", 0.78);
+  return encode();
 }

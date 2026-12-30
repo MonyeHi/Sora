@@ -1,3 +1,4 @@
+import { navigation } from "./navigation.ts";
 import { capture, composite } from "./composition.ts";
 import { gallery } from "./gallery.ts";
 import { readLocal, storeLocal } from "./evidence.ts";
@@ -168,7 +169,9 @@ async function run() {
     localStorage["sora.ruby"] = ruby.value;
     paint();
   };
-  el("#settings").onclick = () => settings.showModal();
+  const exit = el<HTMLButtonElement>("#exit");
+  const nav = navigation(video, exit);
+  el("#settings").onclick = () => nav.show(settings);
   settings.onclose = () => {
     passphrase.value = token.value = "";
   };
@@ -263,7 +266,7 @@ async function run() {
     speechSynthesis.speak(u);
     return true;
   }
-  const album = gallery(db, kg, state, show, fail);
+  const album = gallery(db, kg, state, show, fail, nav.show);
   const snapshot = document.createElement("canvas");
   let openedAt = 0;
   dialog.onclose = () => {
@@ -289,7 +292,7 @@ async function run() {
     el("#extra").textContent = more.length
       ? "Related language · not observed\n" + more.join("\n")
       : "";
-    dialog.showModal();
+    nav.show(dialog);
     record("open").catch(fail);
   }
   const act = (id: string, event: Action, close = false) =>
@@ -359,8 +362,7 @@ async function run() {
     document.body.classList.add("paused");
     status.textContent = message;
   }
-  const still = el<HTMLCanvasElement>("#still"),
-    exit = el<HTMLButtonElement>("#exit");
+  const still = el<HTMLCanvasElement>("#still");
   let misses = 0;
   let placement: { x: number; y: number } | undefined;
   function freeze() {
@@ -378,7 +380,9 @@ async function run() {
     document.body.classList.add("frozen");
     stop.hidden = true;
     status.textContent = album.toggle.checked
-      ? "Drag to position · × saves and closes"
+      ? album.tags.checked
+        ? "Drag to position · × saves and closes"
+        : "× saves without a tag"
       : "Drag to position · Photos off";
     paint();
   }
@@ -390,11 +394,15 @@ async function run() {
     exit.disabled = again.disabled = true;
     try {
       freeze();
-      await album.saveView(kg[tracks[0].index], composite(still, tag));
+      await album.saveView(
+        kg[tracks[0].index],
+        composite(still, album.tags.checked ? tag : undefined),
+      );
       close();
     } catch (e) {
       status.textContent = "Couldn’t save · Tap × to retry";
       if (confirm("Save failed. Close without saving this view?")) close();
+      else nav.restore();
     } finally {
       exit.disabled = again.disabled = false;
     }
@@ -739,6 +747,7 @@ async function run() {
     paint();
   };
   function close() {
+    nav.leaveCamera();
     document.body.classList.remove("scanning");
     source = null;
     reset();
@@ -759,6 +768,7 @@ async function run() {
   window.addEventListener("pagehide", close);
   async function start(file?: File) {
     try {
+      nav.enterCamera();
       document.body.classList.add("scanning");
       main.hidden = true;
 
