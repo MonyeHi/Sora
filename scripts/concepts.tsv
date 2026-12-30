@@ -1,0 +1,112 @@
+object
+猫 cat domestic pet cat
+犬 dog domestic dog
+鳥 bird feathered bird
+魚 fish fish with fins
+花 flower blooming flower
+木 tree leafy tree
+葉 leaf green plant leaf
+芝生 lawn green lawn grass
+苔 moss green moss growing on stone
+石垣 stone stone wall
+石 stone large stone
+砂利 gravel loose gravel stones
+煉瓦 brick brick wall
+山 mountain mountain peak
+海 sea ocean waves
+川 river flowing river
+空 sky blue sky
+道 road paved road
+車 car passenger car
+電車 train passenger train
+バス bus city bus
+バイク motorcycle motorcycle
+自転車 bicycle bicycle
+飛行機 airplane passenger airplane
+ロケット rocket space rocket
+信号機 traffic traffic light
+横断歩道 crossing zebra crossing
+建物 building building facade
+窓 window glass window
+ドア door door
+階段 stairs staircase
+机 desk writing desk
+椅子 chair chair
+本 book printed book
+鉛筆 pencil wooden pencil
+鞄 bag bag
+鍵 key metal key
+時計 clock wall clock
+眼鏡 glasses eyeglasses
+靴 shoe pair of shoes
+帽子 hat hat
+傘 umbrella umbrella
+スマートフォン smartphone smartphone
+パソコン computer personal computer
+キーボード keyboard computer keyboard
+カメラ camera photographic camera
+テレビ television television screen
+冷蔵庫 refrigerator refrigerator
+流し sink kitchen sink
+鍋 pot cooking pot
+包丁 knife kitchen knife
+箸 chopsticks chopsticks
+皿 plate dinner plate
+スプーン spoon spoon
+コップ glass drinking glass
+カップ cup coffee cup
+瓶 bottle glass bottle
+缶 can metal beverage can
+水 water clear water
+コーヒー coffee coffee
+茶 tea green tea
+牛乳 milk milk
+パン bread loaf of bread
+卵 egg chicken egg
+米 rice grains of rice
+林檎 apple red apple
+バナナ banana banana
+蜜柑 mandarin mandarin orange
+トマト tomato tomato
+人参 carrot carrot
+人 person person
+宇宙飛行士 astronaut astronaut in a space suit
+part
+取っ手 handle curved cup handle
+車輪 wheel wheel
+手 hand human hand
+目 eye human eye
+material
+陶器 pottery ceramic pottery
+ガラス glass transparent glass material
+木材 wood wooden timber
+金属 metal shiny metal surface
+attribute
+赤い red red colored surface
+青い blue blue colored surface
+丸い round round circular object
+state
+苔むす moss surface covered with established moss growth
+水滴 drop visible droplets of water on a surface
+湿る damp visibly damp surface
+結露 condensation condensation droplets on cold window glass
+phenomenon
+雪 snow snow covering the ground
+雨 rain falling rain
+雲 cloud clouds in the sky
+霧 fog dense fog
+虹 rainbow rainbow in the sky
+action
+掛ける:6 pour person pouring sauce over food
+掛ける:1 hang person hanging a coat on a hook
+付ける:1 attach person attaching a sticker
+点ける:1 turn person switching on a light
+撮る:1 photograph person taking a photograph
+取る:1 take person picking up an object
+注ぐ:1 pour person pouring water into a glass
+生える:1 grow moss growing over stone
+覆う:1 cover person covering a plate
+spatial
+隣 next two objects next to each other
+nonvisual
+掛ける:9 multiply arithmetic

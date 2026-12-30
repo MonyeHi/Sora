@@ -1,0 +1,173 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 65% 20%, #365d50, transparent 65%), #102825;
+  color: #faf6e7;
+  font: 16px system-ui;
+  overflow: hidden;
+}
+video,
+#labels,
+main {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+main {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 24px;
+}
+h1,
+h2 {
+  font:
+    normal clamp(32px, 6vw, 58px) Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 26px 0 0;
+}
+p {
+  line-height: 1.65;
+  opacity: 0.83;
+  margin: 12px 0 28px;
+}
+button,
+select,
+output {
+  border: none;
+  font: inherit;
+  border-radius: 32px;
+  padding: 13px 20px;
+  color: inherit;
+  background: #142925cf;
+  cursor: pointer;
+}
+select,
+output {
+  font-size: 13px;
+  padding: 10px 14px;
+}
+button:disabled {
+  opacity: 0.45;
+}
+#start,
+#known {
+  background: #d6ef9a;
+  color: #132d28;
+}
+#start,
+#choose {
+  width: 245px;
+  margin: 5px;
+}
+#install,
+small {
+  font-size: 13px;
+  opacity: 0.75;
+}
+header,
+footer {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) 5vw;
+  background: linear-gradient(#00191177, transparent);
+}
+footer {
+  inset: auto 0 0;
+  background: none;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+b {
+  letter-spacing: 0.19em;
+  font-size: 15px;
+  text-shadow: 0 1px 6px #000;
+}
+output {
+  cursor: default;
+  max-width: 75%;
+  overflow-wrap: anywhere;
+}
+.lens {
+  font: 40px Georgia;
+  border: 1px solid #d6ef9a;
+  border-radius: 50%;
+  width: 94px;
+  line-height: 92px;
+  color: #d6ef9a;
+  box-shadow:
+    0 0 0 12px #cee9ab0d,
+    0 0 0 24px #cee9ab08;
+}
+#labels button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.16s linear,
+    top 0.16s linear;
+  font-size: 20px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 12px #0002;
+  padding: 8px 15px;
+}
+#labels button:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #d6ef9a;
+  border-radius: 100%;
+  margin: 0 9px 4px 0;
+}
+dialog {
+  border: 0;
+  border-radius: 24px;
+  width: min(440px, 94vw);
+  color: #19372e;
+  background: #fffdf3;
+  padding: 26px;
+  margin: auto auto 4vh;
+  max-height: 80vh;
+}
+dialog::backdrop {
+  background: #06191555;
+}
+dialog button {
+  background: #e7ecdf;
+}
+form {
+  float: right;
+}
+form button {
+  padding: 5px 12px;
+  font-size: 22px;
+}
+h2 {
+  margin: 14px 0;
+  font-size: 34px;
+}
+#extra {
+  line-height: 1.8;
+  margin: 18px 0;
+  white-space: pre-line;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+}
+.actions button {
+  flex: 1;
+  padding: 13px 4px;
+}
+[hidden] {
+  display: none !important;
+}

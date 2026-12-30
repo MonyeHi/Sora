@@ -1,0 +1,6 @@
+Private research prototype. Do not redistribute this local graph projection.
+Apple Machine Learning Research Model is licensed under the Apple Machine Learning Research Model License Agreement.
+MobileCLIP2-S0 derivative: reparameterized visual tower exported to ONNX, normalized text features averaged and quantized. See APPLE-LICENSE.txt. Noncommercial scientific research only. Product development excluded.
+ONNX Runtime Web is MIT licensed. See ORT-LICENSE.txt.
+This work uses JMdict from the Electronic Dictionary Research and Development Group (EDRDG), used in conformance with the Group's license (https://www.edrdg.org/edrdg/licence.html). Filtered glosses and cross-references via scriptin/jmdict-simplified and jkindrix/japanese-language-data, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). No example sentences.
+Unofficial JLPT annotations by Jonathan Waller (tanos.co.uk). Web frequency source: Serge Sharoff / University of Leeds Internet Japanese Word Frequency List, CC BY per upstream metadata. Local research only.

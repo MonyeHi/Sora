@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#102825" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" />
+    <title>Sora · Japanese in view</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <video playsinline muted autoplay></video>
+    <div id="labels"></div>
+    <header>
+      <b>空　SORA</b
+      ><select aria-label="Japanese level">
+        <option>Beginner</option>
+        <option>Intermediate</option>
+        <option>Advanced</option>
+      </select>
+    </header>
+    <main>
+      <div class="lens">空</div>
+      <h1>Japanese in view</h1>
+      <p>
+        Explore a scene. Hold still to discover words.<br />Tap a label for
+        readings and connections.
+      </p>
+      <button id="start" disabled>Start camera</button
+      ><button id="choose" disabled>Explore a photo or video</button
+      ><input type="file" accept="image/*,video/*" hidden />
+      <p id="install">Preparing offline files…</p>
+    </main>
+    <footer>
+      <output aria-live="polite">Loading vision model…</output
+      ><button hidden id="stop">Stop</button>
+    </footer>
+    <dialog>
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <small id="kind"></small>
+      <h2 lang="ja"></h2>
+      <p id="meaning"></p>
+      <button hidden id="listen">▷ Listen</button>
+      <div id="extra"></div>
+      <div class="actions">
+        <button id="new">New to me</button
+        ><button id="known">I know this</button>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
