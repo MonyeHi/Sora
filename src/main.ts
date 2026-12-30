@@ -1,6 +1,6 @@
 import { knowledge, expand, type Concept } from "./knowledge.ts";
 import { rank } from "./decision.ts";
-import { day, load, openStore, save, update } from "./evidence.ts";
+import { day, load, openStore, save, update, exportYomu, importYomu, quizChoices, stats, type Action } from "./evidence.ts";
 import { merge, flow, type Track } from "./tracking.ts";
 const el = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -14,7 +14,14 @@ const video = el<HTMLVideoElement>("video"),
   input = el<HTMLInputElement>("input");
 const fail = (e: unknown) => (status.textContent = String(e));
 let installation: Promise<unknown> = Promise.resolve();
-if ("serviceWorker" in navigator)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data?.type !== "sora-download") return;
+    el("#download").hidden = e.data.pct >= 100;
+    el<HTMLProgressElement>("#bar").value = e.data.pct;
+    el("#install").textContent =
+      `Downloading for offline use… ${e.data.pct}% (${(e.data.loaded / 1048576).toFixed(1)} / ${(e.data.total / 1048576).toFixed(1)} MB)`;
+  });
   installation = navigator.serviceWorker
     .register(import.meta.env.BASE_URL + "sw.js")
     .then(async (registration) => {
@@ -28,13 +35,13 @@ if ("serviceWorker" in navigator)
         });
       return navigator.serviceWorker.ready;
     })
-    .then(
-      () =>
-        (el("#install").textContent =
-          "Available offline · Camera stays on device"),
-    )
+    .then(() => {
+      el("#download").hidden = false;
+      el<HTMLProgressElement>("#bar").value = 100;
+      el("#install").textContent = "Available offline · Camera stays on device";
+    })
     .catch(() => (el("#install").textContent = "Offline installation failed"));
-else el("#install").textContent = "Use HTTPS for camera and offline access";
+} else el("#install").textContent = "Use HTTPS for camera and offline access";
 async function run() {
   await installation;
   const db = await openStore(),
@@ -50,46 +57,92 @@ async function run() {
     paint();
   };
   let current: Concept;
-  async function record(event: "open" | "known" | "new") {
-    state[current.uid] = update(state[current.uid], event);
+  const paintStats = () => {
+    const s = stats(state);
+    el("#stats").textContent =
+      `Recognized ${s.recognized} · ★ ${s.favorite} · ✓ ${s.confirmed} · Known ${s.known}`;
+  };
+  async function record(event: Action, r = current) {
+    state[r.uid] = update(state[r.uid], event);
     await save(db, state);
+    paintStats();
+  }
+  paintStats();
+  el("#export").onclick = () => {
+    const blob = new Blob([JSON.stringify(exportYomu(state, kg), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sora-yomu-update.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  el("#import").onclick = () => el<HTMLInputElement>("#importfile").click();
+  el<HTMLInputElement>("#importfile").onchange = async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    try {
+      const n = importYomu(state, kg, JSON.parse(await f.text()));
+      await save(db, state);
+      paintStats();
+      status.textContent = `Imported ${n} Yomu records`;
+    } catch (err) { fail(err); }
+  };
+  function speak(text: string) {
+    const voice = window.speechSynthesis?.getVoices()
+      .find((v) => v.localService && v.lang.startsWith("ja"));
+    if (!voice) return false;
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice; u.lang = "ja-JP";
+    speechSynthesis.speak(u);
+    return true;
   }
   function show(r: Concept) {
     current = r;
     el("#kind").textContent = [r.kind, r.level].filter(Boolean).join(" · ");
-    el("h2").textContent =
-      r.name + (r.name === r.reading ? "" : "　" + r.reading);
+    el("h2").textContent = r.name;
+    el("#reading").textContent = r.reading === r.name ? "" : r.reading;
     el("#meaning").textContent = r.meaning;
-    const more = [
-      r.phrase,
-      ...expand(r, kg).map(
-        (l) => l.name + (l.detail ? " · " + l.detail.meaning : ""),
-      ),
-    ].filter(Boolean);
+    el("#example").textContent = r.phrase || `これは${r.name}です。`;
+    el("#quiz").hidden = true;
+    el("#favorite").textContent = state[r.uid]?.favorite ? "★ Favorite" : "☆ Favorite";
+    const more = expand(r, kg).map(
+      (l) => l.name + (l.detail ? " · " + l.detail.meaning : ""));
     el("#extra").textContent = more.length
-      ? "Related language · not observed\n" + more.join("\n")
-      : "";
-    const voice = window.speechSynthesis
-      ?.getVoices()
-      .find((v) => v.localService && v.lang.startsWith("ja"));
-    el("#listen").hidden = !voice;
-    el("#listen").onclick = () => {
-      if (voice) {
-        const u = new SpeechSynthesisUtterance(r.reading);
-        u.voice = voice;
-        u.lang = "ja-JP";
-        speechSynthesis.speak(u);
-      }
-    };
+      ? "Related language · not observed\n" + more.join("\n") : "";
     dialog.showModal();
     record("open").catch(fail);
   }
-  for (const event of ["known", "new"] as const)
-    el("#" + event).onclick = () => {
+  const act = (id: string, event: Action, close = false) =>
+    (el("#" + id).onclick = () => {
       record(event).catch(fail);
-      dialog.close();
-      paint();
-    };
+      if (event === "favorite")
+        el("#favorite").textContent = state[current.uid]?.favorite ? "★ Favorite" : "☆ Favorite";
+      if (close) { dialog.close(); paint(); }
+    });
+  act("known", "known", true); act("new", "new", true);
+  act("confirm", "confirm"); act("wrong", "wrong", true);
+  act("favorite", "favorite"); act("hide", "hide", true);
+  el("#listen").onclick = () => { speak(current.reading); record("listen").catch(fail); };
+  el("#example").onclick = () => speak(el("#example").textContent || "");
+  el("#quizbtn").onclick = () => {
+    const box = el("#quiz");
+    box.hidden = false;
+    box.replaceChildren();
+    const q = document.createElement("p");
+    q.textContent = `「${current.name}」 means?`;
+    box.append(q);
+    for (const c of quizChoices(current, kg)) {
+      const b = document.createElement("button");
+      b.textContent = c.meaning;
+      b.onclick = () => {
+        const right = c.uid === current.uid;
+        record(right ? "quiz-right" : "quiz-wrong").catch(fail);
+        q.textContent = right ? "✓ Correct" : `✗ It is: ${current.meaning}`;
+        box.querySelectorAll("button").forEach((x) => (x.disabled = true));
+      };
+      box.append(b);
+    }
+  };
   const worker = new Worker(new URL("./perception.ts", import.meta.url), {
     type: "module",
   });
@@ -121,41 +174,33 @@ async function run() {
       tracks.filter(
         (t) =>
           t.age >= 2 &&
+          (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day() &&
           (kg[t.index].kind === "object" || now - t.since >= 2500),
       ),
-      kg,
-      level.selectedIndex,
-      state,
-      policy,
-      day(),
+      kg, level.selectedIndex, state, policy, day(),
     );
     const keep = new Set<Element>();
     for (const t of visible) {
-      let btn = el<HTMLButtonElement>("#tag" + t.key);
       const r = kg[t.index];
-      if (!btn) {
-        btn = document.createElement("button");
-        btn.id = "tag" + t.key;
-        btn.lang = "ja";
-        btn.onclick = () => show(r);
-        labels.append(btn);
+      let tag = document.querySelector<HTMLElement>("#tag" + t.key);
+      if (!tag) {
+        tag = document.createElement("div");
+        tag.id = "tag" + t.key;
+        tag.className = "tag";
+        tag.innerHTML = `<button lang="ja"><span class="name"></span><span class="reading"></span></button><div class="arrow"></div><div class="dot"></div>`;
+        tag.querySelector("button")!.onclick = () => show(r);
+        labels.append(tag);
+        record("seen", r).catch(fail);
       }
-      const name =
-        r.name +
-        (now - t.since > 5000 && r.reading !== r.name ? " · " + r.reading : "");
-      if (btn.textContent !== name) btn.textContent = name;
-      const pad = btn.offsetWidth / 2 + 5;
-      btn.style.left =
-        Math.max(
-          pad,
-          Math.min(innerWidth - pad, (t.x / view.width) * innerWidth),
-        ) + "px";
-      btn.style.top =
-        Math.max(
-          90,
-          Math.min(innerHeight - 95, (t.y / view.height) * innerHeight),
-        ) + "px";
-      keep.add(btn);
+      tag.querySelector(".name")!.textContent =
+        (state[r.uid]?.favorite ? "★ " : "") + r.name;
+      tag.querySelector(".reading")!.textContent =
+        r.reading === r.name ? "" : r.reading;
+      const pad = tag.offsetWidth / 2 + 5;
+      tag.style.left = Math.max(pad, Math.min(innerWidth - pad, (t.x / view.width) * innerWidth)) + "px";
+      // Anchor dot sits on the object point; bubble+arrow rise above it.
+      tag.style.top = Math.max(150, Math.min(innerHeight - 40, (t.y / view.height) * innerHeight)) + "px";
+      keep.add(tag);
     }
     for (const b of [...Array.from(labels.children)])
       if (!keep.has(b)) b.remove();
