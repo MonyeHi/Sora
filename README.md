@@ -24,6 +24,14 @@ Open [Sora](https://monyehi.github.io/Sora/) online. Wait for **Available offlin
 
 Launch the installed app once online and wait for **Available offline** before disconnecting. Some browsers give the installed app separate storage. No account is required. For a Chromium installability and offline smoke test, serve the build under /Sora/ and run `node scripts/install-test.mjs`.
 
+## Visual recognition
+
+- Automatic labels require repeat agreement. With weaker evidence, up to three possible matches can appear. Choose one to confirm it, dismiss the suggestions to continue, or tap a different location. Suggestions alone do not create Gallery entries or learning evidence.
+- The first 785 entries in the existing projection form the base vocabulary. Eligible later entries need a larger lead for a direct label. Reviewed families in `src/recognition.ts` share a parent when subtype evidence is ambiguous. Unobservable concepts are available only for study. Family members in word details are language suggestions.
+- Enable **Settings → Personal visual memory** to reuse explicitly confirmed examples on this device. Select a suggestion, tap **Correct** on a live result or choose **Remember this photo** in Gallery. One 768-value embedding per sense is stored separately from study history. A new confirmation replaces that example. Personal matches still need supporting text similarity. Confusingly similar objects may match incorrectly.
+- Disable memory to pause it, use **Forget visual example** on a saved photo, or **Clear visual examples** to remove all examples. Marking the result incorrect or deleting its photo also removes the example. Turning off photos suspends memory. Examples are excluded from exports and GitHub. Clearing site data removes them.
+- Run `python scripts/recognition_eval.py` after preparing the datasets and `bash scripts/fixtures.sh`. The evaluation uses desktop ONNX and the TypeScript decision functions with COCO128. It checks the initial pair of observations. It simulates a tap using the annotated center, without giving the detector the object size.
+
 ## Concepts
 
 `scripts/concepts.tsv` holds 5,000 visual concepts, each joined to a JMdict sense UID with three
@@ -46,13 +54,14 @@ Term format: `term[:sense][@jmdict-id] gloss-hint prompt [| desc1 | desc2]`.
 
 ## Licences
 
+NanoDet-m-plus-1.5x 416 from OpenCV Zoo adds about 3.7 MiB, Apache-2.0. The build pins and verifies its weights.
 SigLIP2 weights Apache-2.0 (see dist/APACHE-2.0.txt and NOTICE.txt).
 JMdict CC BY-SA 4.0 via jmdict-simplified / japanese-language-data.
 ONNX Runtime Web MIT.
 
 ## Recognition and settings
 
-The first two observations use one centered region each. Automatic mode then revisits the center and one outer region, refreshing global context once every twelve passes. Center only keeps one region per pass. The native video preview remains independent. A still photo uses its own aspect ratio and stops inference after the scan. Once a word is confirmed, Sora pauses inference and displays one bubble. Tap **Retry** for another pass on the current photo or live view. Tap **Next** on a live camera or video to save the current result and continue on the same stream. Aim at a different item to trigger recognition. Use **Retry** if two scenes look similar. Tap **Done** to freeze the frame, drag the bubble to position it, then tap **×** to save the current view and exit. During camera movement a lightweight tracker compares the original patch with the latest preview. If the patch disappears, the word stays accessible without a pointer. Fast pans, scale changes, repeated patterns and low contrast can cause tracking errors. The current bank retains action vocabulary for language expansion. Temporal actions, spatial relations and the two verb-like state prompts are excluded from direct matches.
+Point at an item or tap it while scanning. The local NanoDet detector looks for an object at that point. SigLIP2 checks a crop around the detection. When detection fails, a tap uses two smaller crops. Without a tap, Sora starts at the center and can scan the surrounding regions. Center only disables those outer crops. No location is inferred from whole-image similarity. The native video preview remains independent. A still photo uses its own aspect ratio and stops inference after the scan. Once a word is confirmed, Sora pauses inference and displays one bubble. Tap **Retry** for another pass on the current photo or live view. Tap **Next** on a live camera or video to save the current result and continue on the same stream. Aim at a different item to trigger recognition. Use **Retry** if two scenes look similar. Tap **Done** to freeze the frame, drag the bubble to position it, then tap **×** to save the current view and exit. During camera movement a lightweight tracker compares the original patch with the latest preview. If the patch disappears, the word stays accessible without a pointer. Fast pans, scale changes, repeated patterns and low contrast can cause tracking errors. The current bank retains action vocabulary for language expansion. Temporal actions, spatial relations and the two verb-like state prompts are excluded from direct matches.
 
 Tap for details, hold a bubble to toggle a favorite, or drag it to freeze and reposition it. Opening details for three seconds increments a voluntary study counter. Dismissals, time spent viewing and confirmation of an image match do not increase mastery. The quiz and explicit familiarity controls update learner memory. Settings controls level, scan mode and readings.
 

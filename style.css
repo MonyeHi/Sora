@@ -545,10 +545,10 @@ dialog > button,
   font-weight: 550;
   font-size: 14px;
 }
-#prefs label:has(:is(#photos, #tags)) {
+#prefs label:has(:is(#photos, #tags, #remember)) {
   flex-direction: row-reverse;
 }
-:is(#photos, #tags) {
+:is(#photos, #tags, #remember) {
   accent-color: #222;
   width: 19px;
   height: 19px;
@@ -974,7 +974,7 @@ details[open] summary:after {
   transform: rotate(225deg);
   margin-top: 9px;
 }
-:is(#photos, #tags) {
+:is(#photos, #tags, #remember) {
   appearance: none;
   background: #ccc;
   border-radius: 20px;
@@ -983,10 +983,10 @@ details[open] summary:after {
   padding: 3px;
   cursor: pointer;
 }
-:is(#photos, #tags):checked {
+:is(#photos, #tags, #remember):checked {
   background: #202023;
 }
-:is(#photos, #tags):before {
+:is(#photos, #tags, #remember):before {
   content: "";
   display: block;
   width: 20px;
@@ -995,7 +995,7 @@ details[open] summary:after {
   background: white;
   box-shadow: 0 1px 3px #0002;
 }
-:is(#photos, #tags):checked:before {
+:is(#photos, #tags, #remember):checked:before {
   transform: translateX(18px);
 }
 #json:before,
@@ -1007,7 +1007,7 @@ details[open] summary:after {
   dialog {
     --pad: 14px;
   }
-  #prefs label:not(:has(:is(#photos, #tags))) {
+  #prefs label:not(:has(:is(#photos, #tags, #remember))) {
     flex-direction: column;
     align-items: stretch;
   }
@@ -1081,4 +1081,59 @@ dialog {
   color: white;
   backdrop-filter: blur(12px);
   border: 1px solid #fff4;
+}
+#choices {
+  width: min(100%, 430px);
+  background: #18181be8;
+  color: white;
+  backdrop-filter: blur(14px);
+  border-radius: 20px;
+  pointer-events: auto;
+  padding: 6px 10px 10px;
+  box-shadow: 0 8px 28px #0002;
+}
+#choices > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 550;
+  padding-left: 6px;
+}
+#skip {
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 22px;
+  min-height: 36px;
+  padding: 0;
+  width: 40px;
+  box-shadow: none;
+}
+#candidates {
+  display: flex;
+  gap: 6px;
+}
+#candidates button {
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  color: #18181b;
+}
+#candidates b {
+  font-size: 17px;
+}
+#candidates small {
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#labels {
+  touch-action: manipulation;
 }

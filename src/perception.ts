@@ -1,6 +1,8 @@
+import { locate, tensor, region, type Point } from "./detector.ts";
+import { vocabulary, type Example, type Choice } from "./recognition.ts";
 import * as ort from "onnxruntime-web/webgpu";
 import { knowledge } from "./knowledge.ts";
-import { schedule, decode, match, search } from "./grounding.ts";
+import { schedule, decode, search } from "./grounding.ts";
 ort.env.wasm.numThreads = 1;
 const canvas = new OffscreenCanvas(256, 256);
 const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
@@ -46,21 +48,77 @@ async function init() {
       session = await create("wasm");
       y = await session.run(input, ["pooler_output"]);
     }
-    return search(y.pooler_output.data as Float32Array, bank);
+    const vector = y.pooler_output.data as Float32Array;
+    const norm = Math.hypot(...vector);
+    return vector.map((v) => v / norm);
+  }
+  const { recognize } = vocabulary(kg);
+  const detectorCanvas = new OffscreenCanvas(416, 416);
+  const dc = detectorCanvas.getContext("2d", { willReadFrequently: true })!;
+  let detector: ort.InferenceSession | undefined,
+    disabled = false;
+  async function detect(frame: ImageBitmap, point: Point) {
+    if (disabled) return;
+    try {
+      detector ??= await ort.InferenceSession.create(
+        import.meta.env.BASE_URL + "nanodet.onnx",
+        { executionProviders: ["wasm"], logSeverityLevel: 3 },
+      );
+      const w = frame.width,
+        h = frame.height,
+        ratio = 416 / Math.max(w, h);
+      dc.fillStyle = "#000";
+      dc.fillRect(0, 0, 416, 416);
+      dc.drawImage(
+        frame,
+        (416 - w * ratio) / 2,
+        (416 - h * ratio) / 2,
+        w * ratio,
+        h * ratio,
+      );
+      const pixels = tensor(dc.getImageData(0, 0, 416, 416).data);
+      const outputs = await detector.run({
+        "input.1": new ort.Tensor("float32", pixels, [1, 3, 416, 416]),
+      });
+      return locate(Object.values(outputs), w, h, point);
+    } catch (error) {
+      disabled = true;
+      console.warn("NanoDet unavailable, using crops", error);
+    }
   }
   let global: number[] = [];
-  return async (frame: ImageBitmap, pass: number, focus: boolean) => {
+  let prior: Choice[] = [];
+  async function scan(
+    frame: ImageBitmap,
+    pass: number,
+    focus: boolean,
+    tap?: Point,
+  ) {
     const t = performance.now(),
       w = frame.width,
       h = frame.height;
-    if (!pass) global = [];
-    if (pass % 12 === 2 && !focus) {
+    if (!pass) {
+      global = [];
+      prior = [];
+    }
+    const point = tap ?? { x: w / 2, y: h / 2 };
+    const detection = await detect(frame, point);
+    const boxes = schedule(w, h, pass, focus);
+    if (detection || tap) {
+      const side = detection
+        ? detection.size * (pass % 2 ? 1.05 : 1.25)
+        : Math.min(w, h) * (pass % 2 ? 0.42 : 0.56);
+      boxes.splice(0, boxes.length, region(w, h, detection ?? point, side));
+    }
+    const context = !tap && !detection && pass % 12 === 2 && !focus;
+    if (context) {
       ctx.drawImage(frame, 0, 0, 256, 256);
-      global = await encode();
+      global = search(await encode(), bank);
     }
     const hits = [];
-    const boxes = schedule(w, h, pass, focus);
-    for (const box of boxes) {
+    let choices: Choice[] = [],
+      proposalVector: Float32Array | undefined;
+    for (const [j, box] of boxes.entries()) {
       const { x, y, size } = box;
       ctx.drawImage(
         frame,
@@ -73,35 +131,79 @@ async function init() {
         256,
         256,
       );
-      const s = await encode(),
-        index = match(s, kg);
-      if (index >= 0)
+      const vector = await encode();
+      const result = recognize(
+        search(vector, bank),
+        vector,
+        examples,
+        detection,
+      );
+      if (j === 0) {
+        // Crop padding may shift at a screen edge. Keep the pointer on the
+        // detected object (or the tap) instead of the padded crop center.
+        box.x = detection?.x ?? point.x;
+        box.y = detection?.y ?? point.y;
+        choices = result.choices.filter((c) =>
+          prior.some((p) => p.index === c.index),
+        );
+        prior = result.choices;
+        if (choices.length) proposalVector = vector;
+      }
+      if (result.index >= 0)
         hits.push({
           ...box,
-          index,
-          score: s[index],
-          context: global[index] ?? 0,
+          index: result.index,
+          score: result.score,
+          context: global[result.index] ?? 0,
+          vector,
         });
     }
     return {
       hits,
+      boxes,
+      choices,
+      proposalVector,
+      detected: detection?.label,
+      detectorAvailable: !disabled,
       provider,
       ms: performance.now() - t,
-      boxes,
-      count: Number(pass % 12 === 2 && !focus) + boxes.length,
+      count: boxes.length + Number(context),
     };
+  }
+  return {
+    scan,
+    async embed(frame: ImageBitmap) {
+      ctx.drawImage(frame, 0, 0, 256, 256);
+      return encode();
+    },
   };
 }
+let examples: Example[] = [];
 const ready = init();
 ready
   .then(() => self.postMessage({ ready: true }))
   .catch((error) => self.postMessage({ error: String(error) }));
-self.onmessage = async ({ data: { frame, pass, epoch, focus } }) => {
-  try {
-    self.postMessage({ ...(await (await ready)(frame, pass, focus)), epoch });
-  } catch (error) {
-    self.postMessage({ error: String(error) });
-  } finally {
-    frame.close();
+let queue = Promise.resolve();
+self.onmessage = ({ data }) => {
+  if (data.examples) {
+    examples = data.examples;
+    return;
   }
+  const { frame, pass, epoch, focus, tap, request } = data;
+  queue = queue.then(async () => {
+    try {
+      const engine = await ready;
+      if (request)
+        self.postMessage({ request, vector: await engine.embed(frame) });
+      else
+        self.postMessage({
+          ...(await engine.scan(frame, pass, focus, tap)),
+          epoch,
+        });
+    } catch (error) {
+      self.postMessage({ error: String(error), request, epoch });
+    } finally {
+      frame.close();
+    }
+  });
 };

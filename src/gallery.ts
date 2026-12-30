@@ -1,7 +1,8 @@
 import type { Concept } from "./knowledge.ts";
 import type { State } from "./learning.ts";
 import { readLocal } from "./evidence.ts";
-import { eligible, type Box } from "./grounding.ts";
+import { observable } from "./recognition.ts";
+import { type Box } from "./grounding.ts";
 
 type Photo = { url: string; signature?: number[]; at: number };
 const labeled = (r: Concept) => "labeled:" + r.uid;
@@ -56,12 +57,16 @@ export function gallery(
   show: (r: Concept) => void,
   fail: (e: unknown) => void,
   present: (dialog: HTMLDialogElement) => void,
+  memory: Awaited<ReturnType<typeof import("./examples.ts").visualMemory>>,
 ) {
   const sheet = el<HTMLDialogElement>("album"),
     grid = el("cards"),
     toggle = el<HTMLInputElement>("photos"),
     pip = el("pip");
-  const pool = kg.filter(eligible);
+  // Keep earlier discoveries accessible after changes to eligibility.
+  const pool = kg.filter(
+    (r) => observable(r) || state[r.uid]?.firstSeen !== undefined || state[r.uid]?.seenDay !== undefined,
+  );
   const recent = new Map<string, number[]>();
   const visited = new Set<string>();
   const checked = new Map<string, number>();
@@ -166,6 +171,7 @@ export function gallery(
       caption.textContent =
         "Saved photo · " + new Date(photo.at).toLocaleString();
       panel.append(caption);
+      memory.controls(r, image, panel);
       const remove = document.createElement("button");
       remove.className = "remove";
       remove.textContent = "Delete photo";
@@ -174,6 +180,7 @@ export function gallery(
           confirm("Delete this photo? The word and learning history will stay.")
         ) {
           try {
+            await memory.remove(r.uid);
             await replacePhoto(db, r);
           } catch (e) {
             fail(e);

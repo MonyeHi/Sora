@@ -1,3 +1,7 @@
+import { visualMemory } from "./examples.ts";
+import { vocabulary, type Choice } from "./recognition.ts";
+import type { Box } from "./grounding.ts";
+import type { Point } from "./detector.ts";
 import { installApp } from "./install.ts";
 import { navigation } from "./navigation.ts";
 import { capture, composite } from "./composition.ts";
@@ -273,7 +277,9 @@ async function run() {
     speechSynthesis.speak(u);
     return true;
   }
-  const album = gallery(db, kg, state, show, fail, nav.show);
+  const memory = await visualMemory(db, fail);
+  const lexicon = vocabulary(kg);
+  const album = gallery(db, kg, state, show, fail, nav.show, memory);
   const snapshot = document.createElement("canvas");
   let openedAt = 0;
   dialog.onclose = () => {
@@ -283,8 +289,12 @@ async function run() {
   function show(r: Concept) {
     openedAt = performance.now();
     current = r;
+    el("#confirm").textContent = "Correct";
     album.details(r).catch(fail);
-    el("#kind").textContent = [r.kind, r.level].filter(Boolean).join(" · ");
+    const index = kg.indexOf(r);
+    el("#kind").textContent = [r.kind, r.level, lexicon.tier[index]]
+      .filter(Boolean)
+      .join(" · ");
     el("h2").textContent = r.name;
     el("#reading").textContent = r.reading === r.name ? "" : r.reading;
     el("#meaning").textContent = r.meaning;
@@ -296,6 +306,13 @@ async function run() {
     const more = expand(r, kg).map(
       (l) => l.name + (l.detail ? " · " + l.detail.meaning : ""),
     );
+    const family = lexicon.parent[index];
+    if (family >= 0) {
+      const relatives =
+        family === index ? (lexicon.members.get(family) ?? []) : [family];
+      for (const i of relatives.slice(0, 4))
+        more.push(kg[i].name + " · " + kg[i].meaning);
+    }
     el("#extra").textContent = more.length
       ? "Related language · not observed\n" + more.join("\n")
       : "";
@@ -305,6 +322,20 @@ async function run() {
   const act = (id: string, event: Action, close = false) =>
     (el("#" + id).onclick = () => {
       record(event).catch(fail);
+      if (event === "wrong") memory.remove(current.uid).catch(fail);
+      const track = tracks[0];
+      if (
+        event === "confirm" &&
+        memory.active() &&
+        track?.vector &&
+        labels.firstChild &&
+        kg[track.index] === current
+      ) {
+        memory
+          .remember(current.uid, track.vector)
+          ?.then(() => (el("#confirm").textContent = "Remembered"))
+          .catch(fail);
+      }
       if (event === "favorite")
         el("#favorite").textContent = state[current.uid]?.favorite
           ? "★ Favorite"
@@ -362,6 +393,68 @@ async function run() {
     lost = false,
     reference: Uint8Array | undefined,
     follow: ReturnType<typeof anchor> = null;
+  const choices = el("#choices"),
+    candidates = el("#candidates"),
+    aim = el("#aim");
+  let tap: Point | undefined,
+    picked = false,
+    dismissed = false;
+  function clearChoices() {
+    choices.hidden = true;
+    candidates.replaceChildren();
+  }
+  function suggest(list: Choice[], box: Box, vector?: Float32Array) {
+    if (locked || dismissed || !choices.hidden || !list.length || !box) return;
+    for (const c of list) {
+      const r = kg[c.index];
+      if (!r || (state[r.uid]?.hiddenUntil ?? 0) > day()) continue;
+      const m = state[r.uid];
+      if (m?.mastery >= 0.9 && day() - m.last_day < 1) continue;
+      const btn = document.createElement("button");
+      const title = document.createElement("b"),
+        subtitle = document.createElement("small");
+      title.lang = "ja";
+      title.textContent = r.name;
+      subtitle.textContent = r.meaning.split(",")[0].split(" (")[0];
+      btn.append(title, subtitle);
+      btn.onclick = () => {
+        if (locked || !btn.isConnected) return;
+        picked = true;
+        tracks = merge([], [{ ...box, ...c, context: 0 }], performance.now());
+        tracks[0].age = 2;
+        tracks[0].vector = vector;
+        clearChoices();
+        paint();
+        record("confirm", r).catch(fail);
+        if (vector) memory.remember(r.uid, vector)?.catch(fail);
+      };
+      candidates.append(btn);
+    }
+    if (candidates.childElementCount) {
+      choices.hidden = false;
+      status.textContent = "Tap a word to confirm or tap another object";
+      again.hidden = false;
+    }
+  }
+  el("#skip").onclick = () => {
+    dismissed = true;
+    clearChoices();
+    again.hidden = true;
+    status.textContent = "Tap an object to focus";
+  };
+  labels.onclick = (e) => {
+    if (!source || placement || locked || e.target !== labels || !view.width)
+      return;
+    const scale = Math.min(innerWidth / view.width, innerHeight / view.height);
+    const x = (e.clientX - innerWidth / 2) / scale + view.width / 2,
+      y = (e.clientY - innerHeight / 2) / scale + view.height / 2;
+    if (x < 0 || y < 0 || x >= view.width || y >= view.height) return;
+    reset();
+    tap = { x, y };
+    aim.style.left = e.clientX + "px";
+    aim.style.top = e.clientY + "px";
+    status.textContent = "Checking this spot…";
+  };
   let previousItem: Uint8Array | undefined;
   const advance = el<HTMLButtonElement>("#next");
   const again = el<HTMLButtonElement>("#again");
@@ -438,13 +531,18 @@ async function run() {
   });
   again.onclick = () => {
     reset();
-    status.textContent = "Hold steady to scan";
+    status.textContent = "Hold steady · Tap an object to focus";
   };
   await installation;
   const worker = new Worker(new URL("./perception.ts", import.meta.url), {
     type: "module",
   });
+  memory.attach(worker);
   function reset() {
+    tap = undefined;
+    aim.style.left = aim.style.top = "";
+    picked = dismissed = false;
+    clearChoices();
     previousItem = undefined;
     advance.hidden = true;
     misses = 0;
@@ -469,23 +567,26 @@ async function run() {
   }
   function paint() {
     const now = performance.now();
-    const visible = rank(
-      tracks.filter(
-        (t) =>
-          t.age >= 2 &&
-          (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day() &&
-          !t.miss,
-      ),
-      kg,
-      level.selectedIndex,
-      state,
-      policy,
-      day(),
-    );
+    const visible = picked
+      ? tracks.filter((t) => (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day())
+      : rank(
+          tracks.filter(
+            (t) =>
+              t.age >= 2 &&
+              (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day() &&
+              !t.miss,
+          ),
+          kg,
+          level.selectedIndex,
+          state,
+          policy,
+          day(),
+        );
     visible.splice(1);
     if (!locked && visible.length) {
       const t = visible[0];
       tracks = [t];
+      clearChoices();
       pause("Tap for details · Drag to place");
       if (reference && source === video) {
         follow = anchor(
@@ -690,10 +791,19 @@ async function run() {
       previousItem = undefined;
       again.hidden = true;
       prev = p;
-      status.textContent = "Hold steady to scan";
+      status.textContent = "Hold steady · Tap an object to focus";
       return;
     }
     if (delta > 32) reset();
+    if (!choices.hidden) {
+      if (reference) {
+        let change = 0;
+        for (let i = 0; i < p.length; i++)
+          change += Math.abs(p[i] - reference[i]) / p.length;
+        if (change > 14) reset();
+      }
+      if (!choices.hidden) return;
+    }
     if (prev && delta > 1)
       for (const t of tracks) {
         const [dx, dy] = flow(
@@ -713,7 +823,8 @@ async function run() {
     if (
       source !== video &&
       !busy &&
-      pass >= (scan.value === "focus" ? 2 : 2 + 2 * crops(W, H, 0.76).length)
+      pass >=
+        (tap || scan.value === "focus" ? 2 : 2 + 2 * crops(W, H, 0.76).length)
     ) {
       pause("No clear match");
       return;
@@ -721,6 +832,8 @@ async function run() {
     if (!busy && now >= next && delta < 18) {
       busy = true;
       const stamp = epoch;
+      const step = pass++;
+      const target = tap;
       reference = p;
       snapshot.width = W;
       snapshot.height = H;
@@ -731,7 +844,8 @@ async function run() {
             {
               frame,
               focus: scan.value === "focus",
-              pass: pass++,
+              pass: step,
+              tap: target,
               epoch: stamp,
             },
             [frame],
@@ -745,7 +859,9 @@ async function run() {
   }
   worker.onerror = (e) => fail(e.message);
   worker.onmessage = ({ data }) => {
+    if (data.request) return memory.receive(data);
     busy = false;
+    if (data.epoch !== undefined && data.epoch !== epoch) return;
     if (data.error) {
       next = Infinity;
       return fail(data.error);
@@ -784,8 +900,10 @@ async function run() {
     }
     delay = Math.min(2200, Math.max(100, data.ms * 0.1, pass > 3 ? 500 : 80));
     next = performance.now() + delay;
-    status.textContent = "Hold steady to scan";
+    status.textContent = "Hold steady · Tap an object to focus";
     paint();
+    if (!locked && data.choices?.length)
+      suggest(data.choices, data.boxes[0], data.proposalVector);
   };
   function close() {
     nav.leaveCamera();
@@ -842,6 +960,7 @@ async function run() {
         if (stamp !== epoch) return;
         source = video;
       }
+      status.textContent = "Tap an object to focus";
       requestAnimationFrame(frame);
     } catch (e) {
       if (main.hidden) {

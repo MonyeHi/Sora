@@ -1,5 +1,6 @@
 import type { Hit, Box } from "./grounding.ts";
 export type Track = Hit & {
+  vector?: Float32Array;
   age: number;
   miss: number;
   since: number;

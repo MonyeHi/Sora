@@ -44,7 +44,10 @@ try {
       constructor() {
         setTimeout(() => this.onmessage({ data: { ready: true } }), 50);
       }
-      postMessage({ epoch, frame }) {
+      postMessage({ epoch, frame, tap, examples }) {
+        if (examples) window.saved = examples.length;
+        if (tap) window.lastTap = tap;
+        if (!frame) return;
         window.count++;
         let box = {
           x: frame.width / 2,
@@ -60,7 +63,18 @@ try {
                 ms: 50,
                 provider: "mock",
                 boxes: [box],
-                hits: [{ ...box, score: 0.4, context: 0.2, index: 0 }],
+                choices: window.uncertain
+                  ? [
+                      { index: 0, score: 0.12 },
+                      { index: 1, score: 0.119 },
+                    ]
+                  : [],
+                proposalVector: Float32Array.from({ length: 768 }, (_, i) =>
+                  Number(i === 0),
+                ),
+                hits: window.uncertain
+                  ? []
+                  : [{ ...box, score: 0.4, context: 0.2, index: 0 }],
               },
             }),
           25,
@@ -89,6 +103,46 @@ try {
   await click("#installApp");
   assert.equal(await page.evaluate(() => window.prompted), true);
   assert.equal(await loc("#installApp").isVisible(), false);
+  await page.evaluate(() => {
+    window.uncertain = true;
+  });
+  await click("#settings");
+  await loc("#remember").check();
+  await click("#prefs form button");
+  await click("#start");
+  await loc("#choices").waitFor();
+  assert.equal(await loc("#labels button").count(), 0);
+  await page.mouse.click(114, 280);
+  await page.waitForFunction(() => !!window.lastTap);
+  assert.ok(
+    await page.evaluate(
+      () => Math.abs(window.lastTap.x - (114 * 768) / 740) < 2,
+    ),
+  );
+  await loc("#choices").waitFor();
+  await click("#exit");
+  await click("#gallery");
+  assert.equal(await loc("#cards button").count(), 0);
+  await click("#album form button");
+  await click("#start");
+  await loc("#choices").waitFor();
+  await loc("#candidates button").first().click();
+  await loc("#labels button").waitFor();
+  await page.waitForFunction(() => window.saved === 1);
+  await click("#exit");
+  await click("#settings");
+  page.once("dialog", (d) => d.accept());
+  await click("#forgetExamples");
+  await page.waitForFunction(() => window.saved === 0);
+  await loc("#remember").uncheck();
+  await click("#prefs form button");
+  await page.evaluate(() => {
+    window.uncertain = false;
+    window.count = 0;
+  });
+  console.log(
+    "Tap, unconfirmed suggestions, selection and local memory deletion passed",
+  );
   await click("#start");
   await loc("#again").waitFor();
   const pos = async () => loc(".dot").boundingBox();
@@ -152,8 +206,11 @@ try {
     await page.evaluate(() => document.querySelector("video").srcObject.id),
     stream,
   );
-  await click("#again");
-  await click("#exit");
+  // End the retry before the fake worker can recognize the same word again.
+  await page.evaluate(() => {
+    document.querySelector("#again").click();
+    document.querySelector("#exit").click();
+  });
   await depth(0);
   console.log(
     "Install guide, prompt, Retry and Next on the same camera stream passed",

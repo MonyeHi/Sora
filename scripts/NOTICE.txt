@@ -3,3 +3,4 @@ Vision/text model: Google SigLIP2 base patch32-256, static W8A8 ONNX quantizatio
 ONNX Runtime Web is MIT licensed. See ORT-LICENSE.txt.
 This work uses JMdict from the Electronic Dictionary Research and Development Group (EDRDG), used in conformance with the Group's license (https://www.edrdg.org/edrdg/licence.html). Filtered glosses and cross-references via scriptin/jmdict-simplified and jkindrix/japanese-language-data, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). No example sentences.
 Unofficial JLPT annotations by Jonathan Waller (tanos.co.uk). Web frequency source: Serge Sharoff / University of Leeds Internet Japanese Word Frequency List, CC BY per upstream metadata.
+NanoDet-m-plus-1.5x 416 from OpenCV Zoo (object_detection_nanodet_2022nov.onnx), Apache License 2.0. See APACHE-2.0.txt. Model source https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_nanodet

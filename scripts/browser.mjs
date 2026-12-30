@@ -18,6 +18,16 @@ try {
     if (!r.ok()) console.log(r.status(), r.url());
   });
   await page.addInitScript(() => {
+    const Original = window.Worker;
+    window.Worker = class extends Original {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener("message", ({ data }) => {
+          if (data.detectorAvailable && data.detected === 15)
+            window.foundCat = true;
+        });
+      }
+    };
     const send = Worker.prototype.postMessage;
     window.encodes = 0;
     Worker.prototype.postMessage = function (...args) {
@@ -38,6 +48,8 @@ try {
   await page.reload();
   await page.waitForFunction(() => !document.querySelector("#start").disabled);
   await page.locator("#settings").click();
+  assert.equal(await page.locator("#remember").isChecked(), false);
+  await page.locator("#remember").check();
   await page.locator("#scan").selectOption("focus");
   await page.locator("#scan").selectOption("auto");
   await page.locator("#prefs form button").click();
@@ -47,6 +59,7 @@ try {
   console.log("First label", Date.now() - started);
   console.log(await page.locator("body").innerText());
   assert.match(await page.locator("#labels").innerText(), /猫/);
+  assert.equal(await page.evaluate(() => window.foundCat), true);
   const again = page.locator("#again");
   await again.waitFor();
   const count = () => page.evaluate(() => window.encodes);
@@ -70,9 +83,15 @@ try {
   await page.locator("#cards button").first().click();
   await page.locator("#photoPanel img").first().waitFor();
   await page.locator("#photoPanel .composition").waitFor();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Remember this photo", { exact: true }).click();
+  await page.getByText("Forget visual example", { exact: true }).waitFor();
   await page.locator("#known").click();
   await page.locator("#album form button").click();
   await page.locator("#settings").click();
+  await page.waitForFunction(() =>
+    document.querySelector("#memoryStatus").textContent.startsWith("1 saved"),
+  );
   await page.locator("#photos").uncheck();
   await page.getByText("Learning backups", { exact: true }).click();
   for (const id of ["json", "words"]) {
@@ -85,6 +104,7 @@ try {
     );
     assert.ok(contents.includes(id === "json" ? "word:1467640:sense:1" : "猫"));
     assert.ok(!contents.includes("data:image"));
+    assert.ok(!contents.includes("vector"));
   }
   await page.locator("#prefs form button").click();
   await page.locator("#gallery").click();

@@ -84,6 +84,14 @@
     </main>
     <div id="aim" aria-hidden="true"></div>
     <footer>
+      <section id="choices" hidden aria-label="Possible matches">
+        <div>
+          Which one fits?<button id="skip" aria-label="Dismiss suggestions">
+            ×
+          </button>
+        </div>
+        <div id="candidates"></div>
+      </section>
       <output aria-live="polite">Loading vision model…</output
       ><button id="again" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -156,6 +164,11 @@
       >
       <p>Keep one photo per word. Turn off for a text-only Gallery.</p>
       <label><input id="tags" type="checkbox" checked />Include word tag</label>
+      <label
+        ><input id="remember" type="checkbox" />Personal visual memory</label
+      >
+      <p id="memoryStatus" hidden></p>
+      <button hidden id="forgetExamples">Clear visual examples</button>
       <label id="difficulty">Japanese level </label>
       <label
         >Scan mode
