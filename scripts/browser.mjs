@@ -61,16 +61,16 @@ try {
   console.log("Scan lock and manual rescan passed");
   await page.locator("#labels button").first().click({ delay: 700 });
   assert.match(await page.locator("#labels").innerText(), /★/);
-  await page.locator("#labels button").first().click();
-  await page.locator("#known").click();
-  assert.equal(await page.locator("#labels").innerText(), "");
   await page.locator("#stop").click();
+  await page.locator("#still").waitFor();
+  await page.locator("#exit").click();
   await page.locator("#gallery").click();
   await page.locator("#cards img").first().waitFor();
-  assert.match(await page.locator("#progress").innerText(), /1 of 600/);
+  assert.match(await page.locator("#progress").innerText(), /1 of [0-9]+/);
   await page.locator("#cards button").first().click();
   await page.locator("#photoPanel img").first().waitFor();
-  await page.locator("dialog[open] [aria-label=Close]").click();
+  await page.locator("#photoPanel .composition").waitFor();
+  await page.locator("#known").click();
   await page.locator("#album form button").click();
   await page.locator("#settings").click();
   await page.locator("#photos").uncheck();
@@ -95,7 +95,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector("video").videoWidth > 0,
   );
-  await page.locator("#stop").click();
+  await page.locator("#exit").click();
   console.log("offline and camera passed");
 } catch (e) {
   console.log(

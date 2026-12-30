@@ -4,6 +4,7 @@ import { readLocal, storeLocal } from "./evidence.ts";
 import { eligible, type Box } from "./grounding.ts";
 
 type Photo = { url: string; signature: number[]; at: number };
+const labeled = (r: Concept) => "labeled:" + r.uid;
 const key = (r: Concept) => "picture:" + r.uid;
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -48,8 +49,7 @@ export function gallery(
   const sheet = el<HTMLDialogElement>("album"),
     grid = el("cards"),
     toggle = el<HTMLInputElement>("photos"),
-    pip = el("pip"),
-    notice = el("privacy");
+    pip = el("pip");
   const pool = kg.filter(eligible);
   const recent = new Map<string, Photo>();
   const visited = new Set<string>();
@@ -66,16 +66,10 @@ export function gallery(
     pip.hidden = true;
     pip.replaceChildren();
   }
-  function privacy() {
-    notice.textContent = toggle.checked
-      ? "First photos saved on this device · Change in Settings"
-      : "Text-only gallery · Photos off";
-  }
-  privacy();
   toggle.onchange = () => {
     localStorage["sora.photos"] = toggle.checked ? "on" : "off";
     reset();
-    privacy();
+
     grid.replaceChildren();
     el("photoPanel").replaceChildren();
   };
@@ -113,7 +107,8 @@ export function gallery(
       tile.onclick = () => show(r);
       grid.append(tile);
       if (toggle.checked)
-        readLocal<Photo>(db, key(r))
+        readLocal<Photo>(db, labeled(r))
+          .then((p) => p ?? readLocal<Photo>(db, key(r)))
           .then((p) => {
             if (p && toggle.checked && tile.isConnected)
               tile.prepend(thumbnail(p, r.name));
@@ -144,8 +139,32 @@ export function gallery(
         : "");
     panel.append(info);
     if (!toggle.checked) return;
-    const photo = await readLocal<Photo>(db, key(r));
+    const [photo, composition] = await Promise.all([
+      readLocal<Photo>(db, key(r)),
+      readLocal<Photo>(db, labeled(r)),
+    ]);
     if (detailID !== r.uid || !toggle.checked || !info.isConnected) return;
+    if (composition) {
+      const image = thumbnail(composition, r.name);
+      image.className = "composition";
+      const caption = document.createElement("small");
+      caption.textContent =
+        "Latest view · " + new Date(composition.at).toLocaleString();
+      const remove = document.createElement("button");
+      remove.textContent = "Delete labeled view";
+      remove.className = "remove";
+      remove.onclick = async () => {
+        if (!confirm("Delete this labeled view?")) return;
+        try {
+          await storeLocal(db, labeled(r));
+          await details(r);
+          if (sheet.open) render();
+        } catch (e) {
+          fail(e);
+        }
+      };
+      panel.append(image, caption, remove);
+    }
     const latest = recent.get(r.uid);
     if (photo) {
       panel.append(thumbnail(photo, r.name));
@@ -154,6 +173,7 @@ export function gallery(
         "Saved photo · " + new Date(photo.at).toLocaleString();
       panel.append(caption);
       const remove = document.createElement("button");
+      remove.className = "remove";
       remove.textContent = "Delete photo";
       remove.onclick = async () => {
         if (
@@ -238,5 +258,8 @@ export function gallery(
     timer = window.setTimeout(() => (pip.hidden = true), 8500);
     return true;
   }
-  return { sheet, reset, observe, details, render, toggle };
+  function saveView(r: Concept, url: string) {
+    return storeLocal(db, labeled(r), { url, at: Date.now() });
+  }
+  return { sheet, reset, observe, details, render, toggle, saveView };
 }

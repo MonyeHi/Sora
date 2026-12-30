@@ -336,6 +336,7 @@ video,
   pointer-events: none;
 }
 .scanning header {
+  display: none;
   top: 0;
 }
 .scanning footer {
@@ -347,7 +348,7 @@ video,
 .scanning button {
   pointer-events: auto;
 }
-.scanning header button,
+#exit,
 #stop {
   background: #17171aba;
   backdrop-filter: blur(12px);
@@ -399,7 +400,7 @@ video,
   bottom: 24px;
   transform: translateX(-50%);
   white-space: nowrap;
-  touch-action: manipulation;
+  touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
@@ -502,7 +503,7 @@ dialog > button,
   border-radius: 20px;
   background: #f4f4f5;
 }
-#kind + h2 {
+.sheetHead + h2 {
   font-size: 36px;
   margin: 12px 0 0;
 }
@@ -692,4 +693,341 @@ details input {
   text-align: center;
   color: var(--muted);
   padding: 32px 0;
+}
+
+header {
+  background: transparent;
+  border: none;
+}
+header button {
+  border-radius: 999px;
+  min-height: 44px;
+  box-shadow: none;
+}
+main {
+  padding-top: 0;
+}
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.scene {
+  margin: 0;
+  aspect-ratio: 1.6;
+}
+h1 {
+  font-size: clamp(26px, 6vw, 36px);
+}
+.launch {
+  width: 100%;
+  flex-direction: row;
+  gap: 10px;
+}
+.launch button {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 16px;
+}
+#download {
+  margin: 0 auto;
+  width: 80%;
+}
+#install {
+  margin: 0;
+  font-size: 12px;
+}
+#bar {
+  height: 4px;
+}
+#install:before {
+  display: none;
+}
+#bar[hidden] + #install:before {
+  display: inline-block;
+}
+@media (max-height: 550px) {
+  .scene {
+    aspect-ratio: 2.5;
+    max-width: 360px;
+    margin: auto;
+  }
+  .sample {
+    top: 44%;
+  }
+  .welcome {
+    gap: 12px;
+  }
+}
+#exit {
+  display: none;
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+}
+#exit svg {
+  width: 23px;
+  height: 23px;
+}
+.scanning #exit {
+  display: grid;
+  place-items: center;
+}
+#still {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.frozen video,
+.frozen #pip {
+  display: none;
+}
+.scanning footer {
+  gap: 10px;
+}
+#again,
+#stop {
+  border-radius: 999px;
+  height: 50px;
+}
+#again {
+  background: #191919a8;
+  color: white;
+  backdrop-filter: blur(12px);
+  border: 1px solid #fff4;
+}
+#stop {
+  background: white;
+  color: #171719;
+  padding-inline: 32px;
+}
+.tag.moving {
+  transition: transform 95ms linear;
+}
+.tag button {
+  cursor: grab;
+  animation: pop 0.42s ease-out;
+  max-width: calc(100vw - 24px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tag button:active {
+  cursor: grabbing;
+  scale: 1;
+}
+.tag .dot,
+.tag .arrow {
+  transition: left 95ms linear;
+}
+.frozen .tag,
+.frozen .tag * {
+  transition: none;
+  animation: none;
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  48% {
+    translate: 0 -6px;
+  }
+  75% {
+    translate: 0 2px;
+  }
+  100% {
+    translate: 0;
+  }
+}
+dialog {
+  --pad: 20px;
+  padding: 0 var(--pad) var(--pad);
+  scroll-padding-top: 76px;
+  overscroll-behavior: contain;
+  border: none;
+}
+.sheetHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  z-index: 2;
+  padding: 14px var(--pad);
+  margin: 0 calc(-1 * var(--pad)) 14px;
+  border-bottom: 1px solid #eee;
+}
+.sheetHead h2 {
+  font-size: 22px;
+  margin: 0;
+}
+.sheetHead form {
+  order: 2;
+}
+.sheetHead button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+dialog button {
+  min-height: 44px;
+  border: none;
+  box-shadow: none;
+  background: #f3f3f5;
+  border-radius: 12px;
+  font-weight: 550;
+  padding: 10px;
+}
+dialog button:hover {
+  background: #e9e9ed;
+  box-shadow: none;
+}
+dialog button:active {
+  background: #dddde3;
+}
+#photoPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+#photoPanel img {
+  max-height: 32vh;
+  aspect-ratio: auto;
+  object-fit: contain;
+  background: #f6f6f6;
+  border-radius: 14px;
+}
+#photoPanel .composition {
+  max-height: 55vh;
+}
+dialog .remove,
+#forget {
+  background: #fff3f1;
+  color: #af3527;
+}
+#cards button {
+  background: white;
+  border: 1px solid #ececef;
+  border-radius: 16px;
+  padding: 8px 8px 12px;
+  gap: 3px;
+}
+#cards button:hover {
+  background: #f5f5f6;
+}
+#cards img {
+  object-fit: contain;
+  background: #f4f4f5;
+  border-radius: 11px;
+  margin-bottom: 5px;
+}
+#cards strong,
+#cards span {
+  padding: 0 4px;
+}
+#prefs select {
+  min-width: 0;
+  width: 50%;
+  max-width: none;
+  padding: 10px 6px;
+  box-shadow: none;
+  border: none;
+  background: #f4f4f5;
+}
+#prefs details button {
+  width: 100%;
+  margin-top: 9px;
+}
+#prefs details .row {
+  margin: 0;
+}
+#prefs summary {
+  list-style: none;
+  font-size: 15px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: "";
+  float: right;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border: solid #666;
+  border-width: 0 1.5px 1.5px 0;
+  margin: 5px 8px;
+}
+details[open] summary:after {
+  transform: rotate(225deg);
+  margin-top: 9px;
+}
+#photos {
+  appearance: none;
+  background: #ccc;
+  border-radius: 20px;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  cursor: pointer;
+}
+#photos:checked {
+  background: #202023;
+}
+#photos:before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0002;
+}
+#photos:checked:before {
+  transform: translateX(18px);
+}
+#json:before,
+#words:before {
+  content: "↓";
+  font-size: 17px;
+}
+@media (max-width: 370px) {
+  dialog {
+    --pad: 14px;
+  }
+  #prefs label:not(:has(#photos)) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #prefs select {
+    width: 100%;
+  }
+  .wrap {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-height: 740px) and (max-width: 520px) {
+  .scene {
+    aspect-ratio: 1.17;
+  }
+  .sample {
+    top: 36%;
+  }
+  .welcome {
+    gap: 26px;
+  }
+  h1 {
+    font-size: 30px;
+  }
 }

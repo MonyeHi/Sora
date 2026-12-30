@@ -1,3 +1,4 @@
+import { capture, composite } from "./composition.ts";
 import { gallery } from "./gallery.ts";
 import { readLocal, storeLocal } from "./evidence.ts";
 import { seal, unlock, type Vault } from "./vault.ts";
@@ -36,8 +37,7 @@ if ("serviceWorker" in navigator) {
     if (e.data?.type !== "sora-download") return;
     el("#download").hidden = e.data.pct >= 100;
     el<HTMLProgressElement>("#bar").value = e.data.pct;
-    el("#install").textContent =
-      `Downloading for offline use… ${e.data.pct}% (${(e.data.loaded / 1048576).toFixed(1)} / ${(e.data.total / 1048576).toFixed(1)} MB)`;
+    el("#install").textContent = `Offline setup · ${e.data.pct}%`;
   });
   installation = navigator.serviceWorker
     .register(import.meta.env.BASE_URL + "sw.js")
@@ -338,7 +338,7 @@ async function run() {
     ctx = view.getContext("2d", { willReadFrequently: true })!;
   const tiny = document.createElement("canvas"),
     tc = tiny.getContext("2d", { willReadFrequently: true })!;
-  let source: CanvasImageSource | null = null,
+  let source: HTMLImageElement | HTMLVideoElement | null = null,
     url = "",
     busy = false,
     epoch = 0,
@@ -359,16 +359,64 @@ async function run() {
     document.body.classList.add("paused");
     status.textContent = message;
   }
+  const still = el<HTMLCanvasElement>("#still"),
+    exit = el<HTMLButtonElement>("#exit");
+  let misses = 0;
+  let placement: { x: number; y: number } | undefined;
+  function freeze() {
+    const tag = labels.querySelector<HTMLElement>(".tag");
+    if (!source || !tag || placement) return;
+    const pin = tag.querySelector(".dot")!.getBoundingClientRect();
+    capture(still, source);
+    placement = lost
+      ? { x: 0.5, y: 0.5 }
+      : {
+          x: (pin.left + pin.width / 2) / innerWidth,
+          y: (pin.top + pin.height / 2) / innerHeight,
+        };
+    lost = false;
+    document.body.classList.add("frozen");
+    stop.hidden = true;
+    status.textContent = album.toggle.checked
+      ? "Drag to position · × saves and closes"
+      : "Drag to position · Photos off";
+    paint();
+  }
+  stop.onclick = freeze;
+  exit.onclick = async () => {
+    if (exit.disabled) return;
+    const tag = labels.querySelector<HTMLElement>(".tag");
+    if (!tag || lost || !album.toggle.checked) return close();
+    exit.disabled = again.disabled = true;
+    try {
+      freeze();
+      await album.saveView(kg[tracks[0].index], composite(still, tag));
+      close();
+    } catch (e) {
+      status.textContent = "Couldn’t save · Tap × to retry";
+      if (confirm("Save failed. Close without saving this view?")) close();
+    } finally {
+      exit.disabled = again.disabled = false;
+    }
+  };
+  window.addEventListener("resize", () => {
+    if (placement) paint();
+  });
   again.onclick = () => {
     reset();
     status.textContent = "Hold steady to scan";
   };
-  const dismissed = new Set<string>();
   await installation;
   const worker = new Worker(new URL("./perception.ts", import.meta.url), {
     type: "module",
   });
   function reset() {
+    misses = 0;
+    placement = undefined;
+    still.hidden = true;
+    still.width = 0;
+    document.body.classList.remove("frozen");
+    stop.hidden = true;
     locked = lost = false;
     follow = null;
     reference = undefined;
@@ -376,7 +424,6 @@ async function run() {
     document.body.classList.remove("paused");
     album.reset();
     snapshot.width = 0;
-    dismissed.clear();
     epoch++;
     tracks = [];
     labels.replaceChildren();
@@ -390,7 +437,6 @@ async function run() {
       tracks.filter(
         (t) =>
           t.age >= 2 &&
-          !dismissed.has(kg[t.index].uid) &&
           (state[kg[t.index].uid]?.hiddenUntil ?? 0) < day() &&
           !t.miss,
       ),
@@ -404,7 +450,7 @@ async function run() {
     if (!locked && visible.length) {
       const t = visible[0];
       tracks = [t];
-      pause("Tap the word for details");
+      pause("Tap for details · Drag to place");
       if (reference && source === video) {
         follow = anchor(
           reference,
@@ -424,14 +470,22 @@ async function run() {
         tag = document.createElement("div");
         tag.id = "tag" + t.key;
         tag.className = "tag";
+        requestAnimationFrame(() => tag?.classList.add("moving"));
         tag.innerHTML = `<button lang="ja"><span class="name"></span><span class="reading"></span></button><div class="arrow"></div><div class="dot"></div>`;
         const btn = tag.querySelector("button")!;
         let held = false,
           timer = 0,
-          startX = 0;
+          startX = 0,
+          startY = 0,
+          dragging = false,
+          ox = 0,
+          oy = 0;
         const cancel = () => clearTimeout(timer);
         btn.onpointerdown = (e) => {
+          if (!e.isPrimary) return;
           startX = e.clientX;
+          startY = e.clientY;
+          dragging = false;
           held = false;
           btn.setPointerCapture(e.pointerId);
           timer = window.setTimeout(() => {
@@ -443,22 +497,30 @@ async function run() {
           }, 550);
         };
         btn.onpointermove = (e) => {
-          if (
-            btn.hasPointerCapture(e.pointerId) &&
-            Math.abs(e.clientX - startX) > 12
-          )
+          if (!btn.hasPointerCapture(e.pointerId) || !e.isPrimary) return;
+          const dx = e.clientX - startX,
+            dy = e.clientY - startY;
+          if (!dragging) {
+            if (Math.hypot(dx, dy) < 6) return;
             cancel();
-        };
-        btn.onpointerup = (e) => {
-          cancel();
-          if (!held && startX - e.clientX > 45) {
-            held = true;
-            dismissed.add(r.uid);
-            status.textContent = "Word dismissed";
-            record("dismiss", r).catch(fail);
-            paint();
+            held = dragging = true;
+            freeze();
+            ox = placement!.x * innerWidth;
+            oy = placement!.y * innerHeight;
           }
+          const pad = btn.offsetWidth / 2 + 8;
+          placement = {
+            x: Math.max(pad, Math.min(innerWidth - pad, ox + dx)) / innerWidth,
+            y: tag!.classList.contains("below")
+              ? Math.max(20, Math.min(innerHeight - 160, oy + dy))
+              : Math.max(
+                  btn.offsetHeight + 38,
+                  Math.min(innerHeight - 100, oy + dy),
+                ) / innerHeight,
+          };
+          paint();
         };
+        btn.onpointerup = cancel;
         btn.onpointercancel = cancel;
         btn.oncontextmenu = (e) => e.preventDefault();
         btn.onclick = (e) => {
@@ -487,27 +549,36 @@ async function run() {
         innerWidth / view.width,
         innerHeight / view.height,
       );
-      const x = innerWidth / 2 + (t.x - view.width / 2) * scale;
-      const y = innerHeight / 2 + (t.y - view.height / 2) * scale;
+      const x = placement
+        ? placement.x * innerWidth
+        : innerWidth / 2 + (t.x - view.width / 2) * scale;
+      const y = placement
+        ? placement.y * innerHeight
+        : innerHeight / 2 + (t.y - view.height / 2) * scale;
       const pad = tag.querySelector("button")!.offsetWidth / 2 + 12;
       const left = Math.max(pad, Math.min(innerWidth - pad, x));
-      tag.classList.toggle("below", y < 160);
+      if (!placement) tag.classList.toggle("below", y < 110);
+
       tag.classList.toggle("lost", lost);
       tag.style.setProperty("--offset", x - left + "px");
       tag.style.transform = "translate3d(" + left + "px," + y + "px,0)";
       keep.add(tag);
     }
+    stop.hidden = !!placement || !visible.length;
     for (const b of [...Array.from(labels.children)])
       if (!keep.has(b)) b.remove();
   }
+
   function moveAnchor(p: Uint8Array) {
     if (!tracks.length) return;
     const point = follow?.(p);
+    if (!point && ++misses < 4) return;
+    if (point) misses = 0;
     if (lost !== !point) {
       lost = !point;
       status.textContent = lost
         ? "Out of view · Scan again or move back"
-        : "Tap the word for details";
+        : "Tap for details · Drag to place";
     }
     if (point) {
       tracks[0].x = (point.x * view.width) / tiny.width;
@@ -518,6 +589,7 @@ async function run() {
     if (!source) return;
     requestAnimationFrame(frame);
     if (
+      placement ||
       now - last < (locked ? 28 : 65) ||
       document.hidden ||
       settings.open ||
@@ -642,12 +714,7 @@ async function run() {
       for (const hit of data.hits) {
         const r = kg[hit.index],
           m = state[r.uid];
-        if (
-          !m?.firstSeen ||
-          dismissed.has(r.uid) ||
-          (m.hiddenUntil ?? 0) > day()
-        )
-          continue;
+        if (!m?.firstSeen || (m.hiddenUntil ?? 0) > day()) continue;
         if (
           !tracks.some(
             (t) =>
@@ -688,13 +755,13 @@ async function run() {
     video.style.background = "";
     status.textContent = "";
   }
-  stop.onclick = close;
+
   window.addEventListener("pagehide", close);
   async function start(file?: File) {
     try {
       document.body.classList.add("scanning");
       main.hidden = true;
-      stop.hidden = false;
+
       status.textContent = "Starting…";
       const stamp = epoch;
       if (file) url = URL.createObjectURL(file);

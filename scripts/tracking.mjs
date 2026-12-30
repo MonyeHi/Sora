@@ -73,10 +73,13 @@ try {
   await click("#start");
   await loc("#again").waitFor();
   const pos = async () => loc(".dot").boundingBox();
+  await page.waitForFunction(
+    () => document.querySelector(".dot")?.getBoundingClientRect().x >= 189,
+  );
   const initial = await pos();
   await page.evaluate(() => window.move(224));
   await page.waitForFunction(
-    () => document.querySelector(".dot")?.getBoundingClientRect().x > 210,
+    () => document.querySelector(".dot")?.getBoundingClientRect().x > 217,
   );
   assert.ok(Math.abs((await pos()).x - initial.x - 29) < 4);
   await page.evaluate(() => window.move(-200));
@@ -87,7 +90,46 @@ try {
   await click("#again");
   await page.waitForFunction(() => window.count === 4);
   await loc("#again").waitFor();
-  console.log("lock + tracking + rescan passed");
+
+  await page.waitForFunction(
+    () => document.querySelector(".dot")?.getBoundingClientRect().y >= 364,
+  );
+  await click("#stop");
+  await loc("#still").waitFor();
+  await page.evaluate(() => window.move(-200));
+  const box = await loc(".tag button").boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 70, y + 130, { steps: 10 });
+  await page.mouse.up();
+  assert.equal(await loc("dialog[open]").count(), 0);
+  const pin = await pos();
+  assert.ok(Math.abs(pin.y - 495) < 4);
+  await click("#exit");
+  await click("#gallery");
+  await loc("#cards img").waitFor();
+  await click("#cards button");
+  const photo = loc(".composition");
+  await photo.waitFor();
+  const [color, background] = await photo.evaluate(async (img, pin) => {
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = 390;
+    c.height = 740;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 390, 740);
+    return [
+      [pin.x + 5, pin.y + 5],
+      [180, 370],
+    ].map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data));
+  }, pin);
+  assert.ok(color[0] - color[1] > 70, "pin saved at drag location");
+  assert.ok(background[0] > 210, "frozen camera target preserved");
+  await loc("#known").scrollIntoViewIfNeeded();
+  await loc("dialog[open] [aria-label=Close]").click({ timeout: 3000 });
+  console.log("tracking, lock, drag and annotated photo passed");
 } finally {
   await browser.close();
 }

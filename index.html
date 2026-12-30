@@ -14,6 +14,12 @@
   </head>
   <body>
     <video playsinline muted autoplay></video>
+    <canvas id="still" hidden></canvas>
+    <button id="exit" aria-label="Close camera">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M6 18L18 6" />
+      </svg>
+    </button>
     <div id="labels"></div>
     <header>
       <b
@@ -45,33 +51,27 @@
           ><span class="sample">山 <span>やま</span></span>
         </div>
         <h1>Japanese in view</h1>
-        <p>
-          Point your camera at something nearby<br />to discover its Japanese
-          name.
-        </p>
         <div class="launch">
           <button id="start" disabled>
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path
                 d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
               /></svg
-            >Open camera
+            >Camera
           </button>
           <button id="choose" disabled>
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path
                 d="M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3M3 17l5-5 4 4 4-5 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"
               /></svg
-            >Photo or video
+            >Import
           </button>
         </div>
         <input type="file" accept="image/*,video/*" hidden />
         <div id="download" hidden>
           <progress id="bar" max="100" value="0"></progress>
-          <p id="install">Preparing offline files…</p>
+          <p id="install">Preparing…</p>
         </div>
-
-        <small id="privacy"></small>
       </section>
     </main>
     <div id="aim" aria-hidden="true"></div>
@@ -84,8 +84,10 @@
       ><button hidden id="stop">Done</button>
     </footer>
     <dialog>
-      <form method="dialog"><button aria-label="Close">×</button></form>
-      <small id="kind"></small>
+      <div class="sheetHead">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <small id="kind"></small>
+      </div>
       <h2 lang="ja"></h2>
       <p id="reading" lang="ja"></p>
       <p id="meaning"></p>
@@ -105,24 +107,26 @@
       </div>
     </dialog>
     <dialog id="prefs">
-      <form method="dialog">
-        <button aria-label="Close settings">×</button>
-      </form>
-      <h2>Settings</h2>
+      <div class="sheetHead">
+        <form method="dialog">
+          <button aria-label="Close settings">×</button>
+        </form>
+        <h2>Settings</h2>
+      </div>
       <label
-        ><input id="photos" type="checkbox" checked /> Save first photos
+        ><input id="photos" type="checkbox" checked /> Save photos
         locally</label
       >
       <p>
-        Off shows text only and stops new captures. Existing photos stay hidden
-        until you turn this back on. Photos never leave this device.
+        Save the first sighting and latest labeled view on this device. Turn off
+        for a text-only Gallery.
       </p>
       <label id="difficulty">Japanese level </label>
       <label
         >Scan mode
         <select id="scan">
-          <option value="auto">Center + surroundings</option>
-          <option value="focus">Center only · faster</option>
+          <option value="auto">Full view</option>
+          <option value="focus">Center only</option>
         </select></label
       >
       <label
@@ -184,15 +188,11 @@
       <details>
         <summary>Learning backups</summary>
         <p id="backup" role="status"></p>
-        <p>
-          Site data can be cleared. Save a copy outside this browser. Backups
-          contain learning records, never your token.
-        </p>
+        <p>Download a copy before clearing browser data.</p>
         <div class="row">
-          <button id="json">Download JSON</button
-          ><button id="words">Download word list</button>
+          <button id="json">JSON</button><button id="words">Word list</button>
         </div>
-        <button id="folder">Choose automatic backup folder</button>
+        <button id="folder">Choose backup folder</button>
         <button id="disconnect" hidden>Stop folder copies</button>
         <p>
           Import JSON to restore missing records without replacing current ones.
@@ -201,8 +201,12 @@
     </dialog>
     <button id="pip" hidden></button>
     <dialog id="album">
-      <form method="dialog"><button aria-label="Close gallery">×</button></form>
-      <h2>Gallery</h2>
+      <div class="sheetHead">
+        <form method="dialog">
+          <button aria-label="Close gallery">×</button>
+        </form>
+        <h2>Gallery</h2>
+      </div>
       <p id="progress"></p>
       <progress id="meter"></progress>
       <p id="stats"></p>
