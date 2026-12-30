@@ -812,6 +812,7 @@ h1 {
 }
 .tag button {
   cursor: grab;
+  width: max-content;
   animation: pop 0.42s ease-out;
   max-width: calc(100vw - 24px);
   white-space: normal;

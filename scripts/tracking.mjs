@@ -102,10 +102,14 @@ try {
     y = box.y + box.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 70, y + 130, { steps: 10 });
+  await page.mouse.move(x + 115, y + 130, { steps: 10 });
   await page.mouse.up();
   assert.equal(await loc("dialog[open]").count(), 0);
   const pin = await pos();
+  assert.ok(
+    await loc(".tag .reading").evaluate((el) => el.offsetHeight < 24),
+    "reading stays on one line",
+  );
   assert.ok(Math.abs(pin.y - 495) < 4);
   await click("#exit");
   await click("#gallery");
