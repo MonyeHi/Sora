@@ -885,12 +885,12 @@ dialog button {
   font-weight: 550;
   padding: 10px;
 }
-dialog button:hover {
-  background: #e9e9ed;
+:where(dialog) button:hover {
+  background: var(--wash);
   box-shadow: none;
 }
-dialog button:active {
-  background: #dddde3;
+:where(dialog) button:active {
+  background: var(--edge);
 }
 #photoPanel {
   display: flex;

@@ -875,3 +875,18 @@ footer:has(#choices[hidden]) #cloud {
     animation: none !important;
   }
 }
+[data-theme="dark"] #wordCard #foldPhoto[aria-expanded="false"],
+[data-theme="dark"] #cards.wordList button.hear:active {
+  background: var(--wash);
+  color: var(--ink);
+}
+[data-theme="dark"] :is(#start, #known):hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+[data-theme="dark"] #prefs button:not(.pageBar button) {
+  border-color: var(--edge);
+}
+[data-theme="dark"] #ocr #sendImage {
+  color: var(--paper);
+}
