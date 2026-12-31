@@ -134,6 +134,13 @@ function numberWords(token: string): string {
 // against scripts/concepts-en.tsv; the grapheme fallback below covers the
 // rest approximately instead of spelling them letter by letter.
 const OVERRIDES: Record<string, string> = {
+  // Misaki-style forms for words Sora speaks constantly; the sherpa
+  // lexicon forms (welcome wˈɛlkʌm, your jʊɹ, world wˈɜːld) sound off
+  // through Kokoro, which was trained on misaki phonemes.
+  sora: "sˈɔɹə",
+  welcome: "wˈɛlkəm",
+  your: "jˈɔɹ",
+  english: "ˈɪŋɡlɪʃ",
   tsunami: "suːˈnɑːmi",
   shinkansen: "ʃɪnˈkɑːnsɛn",
   udon: "ˈuːdɑːn",
@@ -500,6 +507,7 @@ export function splitChunks(text: string, limit = 180): string[] {
 // diphthongs become single symbols A/I/O/W/Y) and then to token ids.
 export function kokoroIds(phones: string, vocab: Record<string, number>): number[] {
   const mapped = phones
+    .replaceAll("ɜː", "ɜɹ").replaceAll("ɐ", "ə").replaceAll("ɒ", "ɑ")
     .replaceAll("eɪ", "A").replaceAll("aɪ", "I").replaceAll("ɔɪ", "Y")
     .replaceAll("aʊ", "W").replaceAll("oʊ", "O").replaceAll("əʊ", "O")
     .replaceAll("tʃ", "ʧ").replaceAll("dʒ", "ʤ").replaceAll("ɹ", "ɹ")

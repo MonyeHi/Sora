@@ -43,7 +43,7 @@ async function load(preferred = "webgpu"): Promise<Voice> {
       try {
         const session = await ort.InferenceSession.create(
           new Uint8Array(model),
-          { executionProviders: [provider], logSeverityLevel: 3 },
+          { executionProviders: [provider], logSeverityLevel: 3, graphOptimizationLevel: "all" },
         );
         return {
           session,
@@ -104,7 +104,13 @@ self.onmessage = ({ data }) => {
   const { id, text, rate, provider } = data;
   queue = queue.then(async () => {
     try {
-      if (text === undefined) { const loaded = await load(provider); self.postMessage({ id, ready: true, provider: loaded.provider }); }
+      if (text === undefined) {
+        const loaded = await load(provider);
+        // Warm up inference (shader compile / WASM kernels) during
+        // preload so the first tap does not pay it.
+        try { await synthesize(-1, "Sora.", 1, provider); } catch {}
+        self.postMessage({ id, ready: true, provider: loaded.provider });
+      }
       else await synthesize(id, text, rate ?? 1, provider);
     } catch (error) { self.postMessage({ id, error: String(error) }); }
     finally { cancelled.delete(id); }

@@ -46,6 +46,17 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   const playing = new Set<AudioBufferSourceNode>();
   let clear = () => {};
   let remote: AbortController | undefined;
+  // The old 1.6s gradient cycle is the fast-rate baseline; slower speech
+  // gets a proportionally slower sweep (normal 2.16s, slow 3.32s).
+  const markGenerating = (el: HTMLElement | undefined, rate: number) => {
+    if (!el) return;
+    el.style.setProperty("--speech-ink", getComputedStyle(el).color);
+    el.style.setProperty(
+      "--speech-gradient-duration",
+      (1.6 * 1.35) / Math.max(rate, 0.1) + "s",
+    );
+    el.classList.add("generating");
+  };
   function stop() {
     cancelEnglishTts();
     remote?.abort();
@@ -79,7 +90,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     const context = ctx;
     const download = async () => {
       const ctrl = (remote = new AbortController());
-      button?.classList.add("generating");
+      markGenerating(button, rate);
       const timeout = setTimeout(() => ctrl.abort(), 45000);
       try {
         const bytes = await remoteSpeech(text, lang, ctrl.signal);
@@ -92,16 +103,37 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         }
       }
     };
-    const englishBuffer = async () => {
-      button?.classList.add("generating");
+    const englishBuffer = async (stream = false) => {
+      markGenerating(button, rate);
+      const buffers: AudioBuffer[] = [];
+      let nextAt = 0;
+      let streamed = false;
       try {
-        const buffers: AudioBuffer[] = [];
         for (const segment of text.split("\u0001").filter(Boolean)) {
           const { samples, sampleRate } = await synthesizeEnglish(segment, rate);
+          if (serial !== id) return buffers;
           const buffer = context.createBuffer(1, samples.length, sampleRate);
           buffer.getChannelData(0).set(samples);
           buffers.push(buffer);
+          // Start speaking the first segment while later segments are
+          // still synthesizing; waiting for all of them was most of the
+          // perceived Kokoro latency on multi-segment sentences.
+          if (stream) {
+            streamed = true;
+            const node = context.createBufferSource();
+            node.buffer = buffer;
+            node.connect(context.destination);
+            playing.add(node);
+            node.onended = () => {
+              playing.delete(node);
+              if (id === serial && !playing.size) clear();
+            };
+            const at = Math.max(context.currentTime + 0.035, nextAt);
+            node.start(at);
+            nextAt = at + buffer.duration;
+          }
         }
+        if (streamed && word) onPlay(word);
         return buffers;
       } finally {
         if (serial === id) button?.classList.remove("generating");
@@ -175,14 +207,21 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       );
     };
     try {
-      if (lang !== "ja" && !cloud && !modelEnglish) {
+      if (
+        !cloud &&
+        !modelEnglish &&
+        (lang !== "ja" || text.includes("\u0001"))
+      ) {
+        // Segmented preview text (e.g. Japanese welcome with Sora apart)
+        // is not in the recorded packs; speak it with a Japanese device
+        // voice instead of failing on a missing pack entry.
         throw Error("device voice");
       }
       await context.resume();
       const buffers = cloud
         ? await download()
         : modelEnglish
-          ? await englishBuffer()
+          ? await englishBuffer(true)
           : await Promise.all(
               (parts ?? [text]).map(async (token) => {
                 const { index, audio } = await load(
@@ -194,7 +233,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
                 return context.decodeAudioData(audio.slice(start, start + len));
               }),
             );
-      speakBuffers(buffers, modelEnglish);
+      if (!modelEnglish) speakBuffers(buffers, false);
     } catch (e) {
       if (id !== serial || String((e as Error)?.message) === "cancelled")
         return;
@@ -202,12 +241,12 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         status.textContent = cloudError(e);
         return;
       }
-      const voices = window.speechSynthesis
+      const allVoices = window.speechSynthesis
         ?.getVoices()
-        .filter(
-          (v) =>
-            v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === lang,
-        );
+        .filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === lang);
+      const voices = allVoices?.filter((v) => v.localService).length
+        ? allVoices.filter((v) => v.localService)
+        : allVoices;
       const voice =
         voices?.find((v) => v.lang === "en-US") ??
         voices?.find((v) => v.default) ??
@@ -218,7 +257,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       const kokoroFallback = async () => {
         try {
           await context.resume();
-          speakBuffers(await englishBuffer(), true);
+          await englishBuffer(true);
         } catch (error) {
           failure(error);
         }
@@ -263,13 +302,12 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   }
   // Preview sentence follows the study language.
   const sample = (slow: boolean, cloud = false) => {
-    const lang = english ? "en" : (localStorage["sora.locale"] || "").startsWith("zh") ? "zh" : "ja";
-    const text =
-      lang === "en"
-        ? "Welcome to \u0001Sora\u0001, your world of English."
-        : lang === "zh"
-          ? "欢迎来到\u0001Sora\u0001，你的中文世界"
-          : "\u0001Sora\u0001へようこそ。日本語の世界です。";
+    // Study language decides the preview voice: Japanese study speaks
+    // Japanese even when the interface locale is Chinese.
+    const lang = english ? "en" : "ja";
+    const text = english
+      ? "Welcome to \u0001Sora\u0001, your world of English."
+      : "\u0001Sora\u0001へようこそ。日本語の世界です。";
     return play(text, document.querySelector("#voiceInfo")!, undefined, undefined, slow, document.querySelector("#previewText") as HTMLElement, lang, cloud);
   };
   press(document.querySelector("#previewVoice")!, sample, () =>

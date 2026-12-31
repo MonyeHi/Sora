@@ -32,11 +32,11 @@ export function configureStudy() {
     byId("export").hidden = english;
     byId("difficulty").hidden = english;
     byId("ruby").parentElement!.hidden = english;
+    // Preview follows the study language, never the interface locale:
+    // Japanese study shows and speaks Japanese even in a Chinese UI.
     byId("previewText").textContent = english
       ? "Welcome to Sora, your world of English."
-      : (localStorage["sora.locale"] || "").startsWith("zh")
-        ? "欢迎来到Sora，你的中文世界"
-        : "Soraへようこそ。日本語の世界です。";
+      : "Soraへようこそ。日本語の世界です。";
     byId("order").querySelector("[value=kana]")!.textContent = t(
       english ? "Alphabetical" : "Reading",
     );

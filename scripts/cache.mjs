@@ -46,6 +46,9 @@ const assets=${JSON.stringify(assets)}
 const integrity=${JSON.stringify(integrity)}
 const prefix='sora-model-'+new URL(self.registration.scope).pathname+'-'
 const bucket=path=>assets[path]?prefix+assets[path]:id
+// Cross-origin isolation unlocks SharedArrayBuffer, hence multithreaded
+// WASM for Kokoro/SigLIP on GitHub Pages (which sends no COOP/COEP).
+const isolated=res=>{const h=new Headers(res.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h})}
 let total=Object.values(sizes).reduce((a,b)=>a+b,0)
 async function verified(bytes,hash){
  const digest=await crypto.subtle.digest('SHA-256',bytes)
@@ -124,23 +127,23 @@ const rel=url.pathname.slice(scope.length)||'index.html'
 e.respondWith((async()=>{
  const cache=await caches.open(bucket(rel))
  const hit=await cache.match(rel)
- if(hit)return hit
+ if(hit)return isolated(hit)
  // Cache miss must not be a permanent 404: if we are online, fetch the
  // file (e.g. Kokoro model/voice/config after an interrupted install),
  // verify it when this release knows its hash, cache it for offline use,
  // and serve it. Only a genuinely offline miss returns 404.
  try{
    const res=await fetch(e.request)
-   if(!res.ok||e.request.headers.has('range'))return res
+   if(!res.ok||e.request.headers.has('range'))return isolated(res)
    const headers=new Headers(res.headers)
    headers.delete('content-encoding');headers.delete('content-length')
    if(integrity[rel]){
      const bytes=await res.clone().arrayBuffer()
      if(await verified(bytes,integrity[rel]))await cache.put(rel,new Response(bytes,{headers}))
-     return new Response(bytes,{headers})
+     return isolated(new Response(bytes,{headers}))
    }
    await cache.put(rel,new Response(await res.clone().arrayBuffer(),{headers}))
-   return res
+   return isolated(res)
  }catch{
    return new Response('',{status:404})
  }

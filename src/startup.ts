@@ -36,6 +36,17 @@ export function startup(ready: () => void) {
     if (!("serviceWorker" in navigator)) return local();
     const sw = navigator.serviceWorker;
     const existing = !!sw.controller;
+    // One reload after the service worker takes control so its COOP/COEP
+    // headers make the page cross-origin isolated (multithread WASM).
+    if (
+      existing &&
+      !window.crossOriginIsolated &&
+      !sessionStorage["sora.coiReload"]
+    ) {
+      sessionStorage["sora.coiReload"] = "1";
+      location.reload();
+      return;
+    }
     if (existing) local();
     else paint("Preparing offline files", 0);
     sw.addEventListener("message", (e) => {
