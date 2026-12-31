@@ -1293,3 +1293,187 @@ html[data-study="zh"] .scene {
 #prefs details button#forget {
   color: var(--danger);
 }
+
+/* Photo controls and compact touch targets */
+#album .pageBar {
+  gap: 8px;
+}
+#albumTitle {
+  margin-right: auto;
+  font-size: clamp(19px, 5.7vw, 23px);
+}
+#albumTitle + #search {
+  min-width: 0;
+}
+#album #toggleSearch {
+  margin-left: 0;
+}
+#album:has(#search:not([hidden])) #toggleLabels {
+  display: none;
+}
+#album .viewRow {
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+#album .views {
+  gap: 2px;
+  padding: 3px;
+}
+#album .views button {
+  padding-inline: 8px;
+  min-width: 40px;
+  gap: 4px;
+}
+#album #selectMode {
+  padding-inline: 6px;
+}
+#album #order {
+  padding-inline: 2px 23px;
+  background-position: right 2px center;
+}
+#cards .picture .bubbleOverlay {
+  padding: 6px 10px;
+  line-height: 1.25;
+  font-size: 14px;
+  gap: 5px;
+}
+#cards .picture .bubbleOverlay small {
+  font-size: 11px;
+}
+#cards .picture:not(:has(img)) .bubbleOverlay {
+  top: 50% !important;
+  transform: translate(-50%, -50%);
+}
+#cards .picture:not(:has(img)) .bubbleOverlay::before,
+#cards .picture:not(:has(img)) .bubbleOverlay::after {
+  display: none;
+}
+#wordCard #photoFrame .labelToggle {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  border-radius: 50%;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  z-index: 3;
+  background: #151b1dcc;
+  color: white;
+  backdrop-filter: blur(10px);
+}
+#wordCard #removePhoto,
+#wordCard #foldPhoto {
+  z-index: 3;
+}
+#wordCard #foldPhoto {
+  min-height: 40px;
+  padding: 7px 10px;
+  gap: 7px;
+}
+#wordCard #foldPhoto[aria-expanded="true"] {
+  bottom: 8px;
+  left: 8px;
+}
+#wordCard #removePhoto {
+  top: 8px;
+  right: 8px;
+}
+#previewVoice:not([data-state="playing"]) .pauseIcon,
+#previewVoice[data-state="playing"] .playIcon {
+  display: none;
+}
+#prefs .speechGroup #previewVoice {
+  padding: 10px 9px;
+  gap: 8px;
+  min-height: 48px;
+}
+#prefs #previewVoice svg {
+  height: 18px;
+  width: 18px;
+}
+#previewText {
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+#prefs :is(.group, details) {
+  padding-inline: clamp(12px, 3.7vw, 18px);
+}
+#prefs .group > label {
+  padding-block: 11px;
+  gap: 7px;
+}
+#prefs .group select {
+  padding-inline: 10px 32px;
+  background-position: right 9px center;
+}
+#prefs details button,
+#wordCard .actions button {
+  padding-inline: 9px;
+}
+#prefs h3 {
+  margin: 22px 2px 9px;
+}
+#prefs .pageBody {
+  padding-top: 18px;
+}
+#gallery {
+  padding-inline: 9px;
+  gap: 6px;
+}
+.launch {
+  width: 100%;
+  max-width: 306px;
+  gap: 10px;
+}
+.launch :is(#start, #choose) {
+  flex: 1 1 0;
+  padding-inline: 9px;
+  min-height: 50px;
+  gap: 7px;
+  border-radius: 14px;
+}
+#labels .tag button {
+  align-items: center;
+  gap: 6px;
+  padding-inline: 11px;
+}
+#labels .reading:empty {
+  display: none;
+}
+#wordCard .sheetHead {
+  padding-block: 13px 6px;
+}
+#wordCard .definition {
+  margin-bottom: 14px;
+}
+#wordCard #photoPreview {
+  margin-block: 10px 14px;
+}
+#wordCard .exampleTitle {
+  margin: 15px 0 3px;
+}
+#wordCard #sentences button {
+  padding-block: 12px;
+}
+@media (max-width: 370px) {
+  #album .viewRow {
+    gap: 3px;
+  }
+  #album .views button {
+    padding-inline: 6px;
+    min-width: 34px;
+  }
+  #album #selectMode {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  #album #order {
+    font-size: 13px;
+  }
+  #album .pageBar {
+    gap: 6px;
+  }
+}

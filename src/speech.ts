@@ -45,9 +45,27 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   }
   speed.onchange = () => {
     localStorage["sora.speed"] = speed.value;
+    stop();
   };
   let ctx: AudioContext | undefined,
     serial = 0;
+  const preview = document.querySelector<HTMLButtonElement>("#previewVoice")!;
+  let backend: "device" | "audio" | undefined;
+  let paused = false;
+  let deviceStart = 0,
+    pauseTime = 0;
+  function previewState(next: typeof backend, suspended = false) {
+    backend = next;
+    paused = suspended;
+    preview.dataset.state = !backend ? "idle" : paused ? "paused" : "playing";
+    const label = t(
+      !backend ? "Play sample" : paused ? "Resume sample" : "Pause sample",
+    );
+    preview.setAttribute("aria-label", label);
+    preview.title = label;
+  }
+  previewState(undefined);
+  window.addEventListener("sora-language", () => previewState(backend, paused));
   const playing = new Set<AudioBufferSourceNode>();
   let clear = () => {};
   let remote: AbortController | undefined;
@@ -66,6 +84,8 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   cloudAction.type = "button";
   cloudAction.className = "cloudVoice";
   function stop() {
+    if (backend === "device" && paused) window.speechSynthesis?.resume();
+    previewState(undefined);
     cloudAction.remove();
     cloudAction.onclick = null;
     cancelEnglishTts();
@@ -92,6 +112,12 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   ) {
     stop();
     const id = serial;
+    const isPreview = button?.id === "previewText";
+    const finish = () => {
+      if (id !== serial) return;
+      clear();
+      if (isPreview) previewState(undefined);
+    };
     status.textContent = "";
     if (!text) return;
     if (hasKey()) {
@@ -151,7 +177,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         playing.add(node);
         node.onended = () => {
           playing.delete(node);
-          if (id === serial && !playing.size) clear();
+          if (!playing.size) finish();
         };
         let first = 0,
           last = buffer.length;
@@ -187,6 +213,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         clips.push(viaModel ? duration : duration / rate);
         at += viaModel ? duration : duration / rate;
       }
+      if (isPreview) previewState("audio");
       if (button)
         clear = follow(
           button,
@@ -274,23 +301,26 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       u.voice = voice;
       u.rate = rate;
       u.onend = () => {
-        if (id === serial) clear();
+        if (!fellBack) finish();
       };
       u.onstart = () => {
         if (id !== serial || fellBack) return;
         clearTimeout(watchdog);
+        if (isPreview) previewState("device");
         if (button) {
-          const start = performance.now();
-          clear = follow(button, () => (performance.now() - start) / 1000, [
-            (text.length * 0.18) / rate,
-          ]);
+          deviceStart = performance.now();
+          clear = follow(
+            button,
+            () => ((paused ? pauseTime : performance.now()) - deviceStart) / 1000,
+            [(text.length * 0.18) / rate],
+          );
         }
         if (word && id === serial) onPlay(word);
       };
       u.onerror = () => {
         if (id !== serial || fellBack) return;
         clearTimeout(watchdog);
-        clear();
+        finish();
         if (lang === "en" && !modelEnglish && !fellBack) {
           fellBack = true;
           speechSynthesis.cancel();
@@ -319,7 +349,24 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       cloud,
     );
   };
-  press(document.querySelector("#previewVoice")!, sample, () => sample(true));
+  async function togglePreview(slow: boolean) {
+    if (!backend || slow) return sample(slow);
+    const target = backend,
+      id = serial,
+      next = !paused;
+    if (target === "audio") {
+      if (next) await ctx!.suspend();
+      else await ctx!.resume();
+    } else if (next) {
+      pauseTime = performance.now();
+      speechSynthesis.pause();
+    } else {
+      deviceStart += performance.now() - pauseTime;
+      speechSynthesis.resume();
+    }
+    if (serial === id && backend === target) previewState(target, next);
+  }
+  press(preview, togglePreview, () => sample(true));
   // Warm up silently. Explicit playback reports any error and permits retry.
   const preload = () => {
     if (english && !hasLocalEnglishVoice())

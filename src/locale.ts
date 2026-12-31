@@ -154,6 +154,10 @@ After a pause|稍后显示|少し後に表示
 On tap only|点按时显示|タップ時のみ
 Pronunciation speed|朗读速度|読み上げ速度
 Play sample|试听|試聴
+Pause sample|暂停试听|試聴を一時停止
+Resume sample|继续试听|試聴を再開
+Hide photo labels|隐藏照片标签|写真のラベルを隠す
+Show photo labels|显示照片标签|写真のラベルを表示
 Slow|慢速|ゆっくり
 Normal|正常|標準
 Fast|快速|速い

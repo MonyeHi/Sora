@@ -194,6 +194,33 @@ export function gallery(
     img.loading = "lazy";
     return img;
   }
+  const labelToggle = el<HTMLButtonElement>("toggleLabels");
+  let labelsVisible = localStorage["sora.galleryLabels"] !== "off";
+  function paintLabels() {
+    document.documentElement.classList.toggle(
+      "hidePhotoLabels",
+      !labelsVisible,
+    );
+    const title = t(labelsVisible ? "Hide photo labels" : "Show photo labels");
+    document
+      .querySelectorAll<HTMLButtonElement>(".labelToggle")
+      .forEach((button) => {
+        button.title = title;
+        button.setAttribute("aria-label", title);
+        button.innerHTML =
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
+          (labelsVisible ? "" : '<path d="M3 3l18 18"/>') +
+          "</svg>";
+      });
+  }
+  function toggleLabels() {
+    labelsVisible = !labelsVisible;
+    localStorage["sora.galleryLabels"] = labelsVisible ? "on" : "off";
+    paintLabels();
+  }
+  labelToggle.onclick = toggleLabels;
+  window.addEventListener("sora-language", paintLabels);
+  paintLabels();
   function bubbleOverlay(r: Concept, pos?: Focus) {
     const bubble = document.createElement("span");
     bubble.className = "bubbleOverlay";
@@ -208,6 +235,8 @@ export function gallery(
     }
     const x = Math.max(0.16, Math.min(0.84, pos?.x ?? 0.5));
     const y = Math.max(0.14, Math.min(0.9, pos?.y ?? 0.55));
+    bubble.classList.toggle("belowPin", y < 0.36);
+    bubble.style.setProperty("--pin-x", x * 100 + "cqw");
     bubble.style.left = x * 100 + "%";
     bubble.style.top = y * 100 + "%";
     return bubble;
@@ -264,6 +293,7 @@ export function gallery(
     const all = pool();
     const found = all.filter(collected);
     hasRecords = found.length > 0;
+    labelToggle.hidden = list || !toggle.checked || !hasRecords;
     if (!hasRecords && selecting) {
       selecting = false;
       selected.clear();
@@ -763,7 +793,13 @@ export function gallery(
       const frame = document.createElement("div");
       frame.id = "photoFrame";
       frame.append(image);
-      if (photo.bubble) frame.append(bubbleOverlay(r, photo.bubble));
+      if (photo.bubble) {
+        const eye = document.createElement("button");
+        eye.type = "button";
+        eye.className = "labelToggle";
+        eye.onclick = toggleLabels;
+        frame.append(bubbleOverlay(r, photo.bubble), eye);
+      }
       function collapse(value: boolean) {
         frame.hidden = value;
         fold.setAttribute("aria-expanded", String(!value));
@@ -776,6 +812,7 @@ export function gallery(
         collapse(!frame.hidden);
       };
       preview.append(fold, frame);
+      paintLabels();
       const caption = document.createElement("small");
       caption.textContent =
         t("Saved photo") + " · " + new Date(photo.at).toLocaleString(locale);

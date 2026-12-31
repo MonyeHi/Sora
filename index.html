@@ -322,7 +322,8 @@
           >
           <button id="previewVoice" type="button" aria-label="Play sample">
             <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M8 5l11 7-11 7Z" fill="currentColor" />
+              <path class="playIcon" d="M8 5l11 7-11 7Z" fill="currentColor" />
+              <path class="pauseIcon" d="M8 5v14M16 5v14" stroke-width="4" />
             </svg>
             <span id="previewText"></span>
           </button>
@@ -445,6 +446,12 @@
           aria-label="Search gallery"
           autocomplete="off"
         />
+        <button
+          type="button"
+          id="toggleLabels"
+          class="labelToggle"
+          hidden
+        ></button>
         <button
           id="toggleSearch"
           aria-expanded="false"

@@ -122,6 +122,8 @@ Home artwork and the main bubble label follow the study language. Japanese uses 
 
 Gallery and Settings use full pages. Use the back arrow, browser Back or a left swipe to return. Switch between Grid and Word list, search by Japanese, kana or meaning, and select Recent, Reading, Favorites or Most seen. The view preference stays on this device.
 
+Use the eye in Gallery or on a saved tagged photo to hide or show labels across the grid and photo details. This preference stays on the device. Text-only tiles keep their word. Labels baked into older images cannot be hidden.
+
 Use **Hide photo** or **Show photo** on the card to change the saved display preference. The bin icon on the photo opens a confirmation for removing just the photo and visual memory. The header × closes the card. Learning controls and dates are under **Scan details & options**.
 
 Open a word from Gallery and select **Scan details & options → Delete scan record** to move its scans in the current study language to the recycle bin for 30 days. Restore them in Settings. Photos and learning progress remain shared across languages.

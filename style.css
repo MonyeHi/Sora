@@ -166,7 +166,8 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
+  padding: 8px 11px;
+  line-height: 1.2;
   font-size: 20px;
   font-weight: 650;
 }
@@ -930,7 +931,7 @@ dialog .remove,
   margin-bottom: 5px;
 }
 #cards strong,
-#cards span {
+#cards .gloss {
   padding: 0 4px;
 }
 #prefs select {
@@ -1151,8 +1152,9 @@ input[type="search"]::-webkit-search-cancel-button {
   aspect-ratio: 1.52;
 }
 .scene .sample {
-  left: 51%;
-  top: 46%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 @media (max-height: 550px) {
   .scene {
@@ -1535,26 +1537,46 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
 #cards .picture { position: relative; margin: 0; border-radius: 16px; }
 #cards.wordList article { height: 72px; box-sizing: border-box; }
 #photoFrame { position: relative; }
+.picture, #photoFrame { container-type: inline-size; }
 .bubbleOverlay {
-  position: absolute; z-index: 2; transform: translate(-50%, -130%);
-  display: inline-flex; align-items: baseline; gap: 6px;
-  background: rgba(255,255,255,.94); color: #181719;
-  border-radius: 999px; padding: 5px 12px; font-size: 15px; font-weight: 650;
-  box-shadow: 0 2px 10px #0003; white-space: nowrap; pointer-events: none;
-  max-width: 92%;
+  /* Shift the pill inside the crop while keeping its pointer on the saved pin. */
+  --shift: clamp(calc(8px - var(--pin-x)), -50%, calc(100cqw - var(--pin-x) - 100% - 8px));
+  --tip: clamp(calc(100% + var(--pin-x) - 100cqw + 8px), 50%, calc(var(--pin-x) - 8px));
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  transform: translate(var(--shift), calc(-100% - 16px));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fffffff5;
+  color: #181719;
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 650;
+  box-shadow: 0 2px 10px #0003;
+  white-space: nowrap;
+  pointer-events: none;
 }
-.bubbleOverlay b { overflow: hidden; text-overflow: ellipsis; }
-.bubbleOverlay small { font-size: 11px; font-weight: 500; color: #65625f; }
-.bubbleOverlay::after {
-  content: ""; position: absolute; left: 50%; top: 100%;
-  width: 2px; height: 14px; background: rgba(255,255,255,.9);
-  transform: translateX(-50%);
+.bubbleOverlay :is(b,small) { overflow: hidden; text-overflow: ellipsis; }
+.bubbleOverlay b {flex-shrink: 0;max-width:100%}
+.bubbleOverlay small { font-size: 12px; font-weight: 500; color: #52545a; }
+.bubbleOverlay::before, .bubbleOverlay::after {
+  content: ""; position: absolute; left: var(--tip); transform: translateX(-50%);
+  background: #fffe;
 }
+.bubbleOverlay::after {top:100%;width:2px;height:13px}
 .bubbleOverlay::before {
-  content: ""; position: absolute; left: 50%; top: calc(100% + 12px);
-  width: 9px; height: 9px; border-radius: 50%; background: #e75734;
-  border: 2px solid white; transform: translateX(-50%);
+  top:calc(100% + 11px);width:10px;height:10px;
+  border-radius:50%;background:#e75734;border:2px solid white;
 }
+.bubbleOverlay.belowPin {transform:translate(var(--shift),16px)}
+.bubbleOverlay.belowPin::after {top:auto;bottom:100%}
+.bubbleOverlay.belowPin::before {top:auto;bottom:calc(100% + 11px)}
+.hidePhotoLabels :is(#photoFrame, #cards .picture:has(img)) .bubbleOverlay {display:none}
 #cards .related { position: absolute; left: 8px; top: 8px; z-index: 2; }
 
 /* Sticky floating collection progress at atlas bottom */

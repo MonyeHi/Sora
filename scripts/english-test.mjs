@@ -67,8 +67,11 @@ try {
     speechSynthesis.speak = (u) => {
       window.spoken.push([u.text, u.lang, u.rate]);
       u.onstart();
-      u.onend();
+      if (u.text.startsWith("Welcome")) window.preview = u;
+      else u.onend();
     };
+    speechSynthesis.pause = () => (window.paused = true);
+    speechSynthesis.resume = () => (window.paused = false);
     const original = window.fetch;
     window.fetch = async (url, init) => {
       if (!String(url).startsWith("https://api.deepinfra.com/"))
@@ -115,7 +118,19 @@ try {
   await shot("home");
   await tap("#settings");
   assert.equal(await loc("#export").isVisible(), false);
+  await loc("#previewVoice").evaluate((el) =>
+    el.scrollIntoView({ block: "center" }),
+  );
   await tap("#previewVoice");
+  assert.ok(await loc("#previewVoice .pauseIcon").isVisible());
+  await shot("playing");
+  await tap("#previewVoice");
+  assert.ok(await p.evaluate(() => window.paused));
+  assert.ok(await loc("#previewVoice .playIcon").isVisible());
+  await tap("#previewVoice");
+  assert.equal(await p.evaluate(() => window.paused), false);
+  await p.evaluate(() => window.preview.onend());
+  assert.equal(await loc("#previewVoice").getAttribute("data-state"), "idle");
   assert.deepEqual(await p.evaluate(() => window.spoken.splice(0)), [
     ["Welcome to Sora, your world of English.", "en-US", 1],
   ]);
@@ -172,6 +187,27 @@ try {
   await loc("#cards img").first().waitFor();
   await checkLabel("#cards .bubbleOverlay");
   await shot("grid");
+  for (const width of [320, 360, 430, 390]) {
+    await p.setViewportSize({ width, height: 780 });
+    await p.waitForTimeout(150);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    if (width === 320) await shot("narrow");
+  }
+  await tap("#toggleLabels");
+  assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
+  await shot("hidden");
+  await tap("#cards img");
+  await loc("#photoFrame img").waitFor();
+  assert.equal(await loc("#photoFrame .bubbleOverlay").isVisible(), false);
+  await tap("#photoFrame .labelToggle");
+  assert.ok(await loc("#photoFrame .bubbleOverlay").isVisible());
+  await tap("#wordCard form button");
+  await loc("#cards img").waitFor();
+  assert.ok(await loc("#cards .bubbleOverlay").isVisible());
   await tap("#listMode");
   await loc("#cards strong").first().waitFor();
   assert.equal(await loc("#cards strong").first().textContent(), "cat");

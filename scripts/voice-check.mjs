@@ -27,6 +27,7 @@ try {
     const orig = AudioBufferSourceNode.prototype.start;
     window.clips = [];
     AudioBufferSourceNode.prototype.start = function (...a) {
+      window.context = this.context;
       window.clips.push(this.buffer.duration);
       return orig.apply(this, a);
     };
@@ -46,6 +47,25 @@ try {
   console.timeEnd("play");
   console.log("English duration", await p.evaluate(() => window.clips[0]));
   await p.waitForTimeout(500);
+  await p.click("#previewVoice");
+  await p.waitForFunction(
+    () =>
+      window.context.state === "suspended" &&
+      document.querySelector("#previewVoice").dataset.state === "paused",
+  );
+  const at = await p.evaluate(() => window.context.currentTime);
+  await p.waitForTimeout(300);
+  if (at !== (await p.evaluate(() => window.context.currentTime)))
+    throw Error("preview advanced during pause");
+  await p.click("#previewVoice");
+  await p.waitForFunction(
+    () =>
+      window.context.state === "running" &&
+      document.querySelector("#previewVoice").dataset.state === "playing",
+  );
+  await p.waitForSelector("#previewVoice[data-state=idle]");
+  if ((await p.evaluate(() => window.clips.length)) !== 1)
+    throw Error("resumed from beginning");
   console.time("replay");
   await p.click("#previewVoice");
   await p.waitForFunction(() => window.clips.length === 2);
