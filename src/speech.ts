@@ -97,10 +97,14 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       const englishBuffer = async () => {
         button?.classList.add("generating");
         try {
-          const { samples, sampleRate } = await synthesizeEnglish(text, rate);
-          const buffer = context.createBuffer(1, samples.length, sampleRate);
-          buffer.getChannelData(0).set(samples);
-          return [buffer];
+          const buffers: AudioBuffer[] = [];
+          for (const segment of text.split("\u0001").filter(Boolean)) {
+            const { samples, sampleRate } = await synthesizeEnglish(segment, rate);
+            const buffer = context.createBuffer(1, samples.length, sampleRate);
+            buffer.getChannelData(0).set(samples);
+            buffers.push(buffer);
+          }
+          return buffers;
         } finally {
           if (serial === id) { status.textContent = ""; button?.classList.remove("generating"); }
         }
@@ -202,27 +206,23 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           );
       };
       if (!voice) return error();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = voice.lang;
-      u.voice = voice;
-      u.rate = rate;
-      u.onend = () => {
-        if (id === serial) clear();
-      };
-      u.onstart = () => {
-        if (button && id === serial) {
-          const start = performance.now();
-          clear = follow(button, () => (performance.now() - start) / 1000, [
-            (text.length * 0.18) / rate,
-          ]);
-        }
-        if (word && id === serial) onPlay(word);
-      };
-      u.onerror = () => {
-        if (id === serial) clear();
-        error();
-      };
-      speechSynthesis.speak(u);
+      const segments = text.split("\u0001").filter(Boolean);
+      segments.forEach((segment, i) => {
+        const u = new SpeechSynthesisUtterance(segment);
+        u.lang = voice.lang;
+        u.voice = voice;
+        u.rate = rate;
+        if (i === segments.length - 1) u.onend = () => { if (id === serial) clear(); };
+        if (i === 0) u.onstart = () => {
+          if (button && id === serial) {
+            const start = performance.now();
+            clear = follow(button, () => (performance.now() - start) / 1000, [(text.length * 0.18) / rate]);
+          }
+          if (word && id === serial) onPlay(word);
+        };
+        u.onerror = () => { if (id === serial) clear(); error(); };
+        speechSynthesis.speak(u);
+      });
     }
   }
   // Preview sentence follows the study language.
@@ -230,10 +230,10 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     const lang = english ? "en" : localStorage["sora.lang"] === "zh" ? "zh" : "ja";
     const text =
       lang === "en"
-        ? "Welcome to your world of English."
+        ? "Welcome to \u0001Sora\u0001, your world of English."
         : lang === "zh"
-          ? "欢迎来到你的中文世界"
-          : "日本語の世界へようこそ。";
+          ? "欢迎来到\u0001Sora\u0001，你的中文世界"
+          : "\u0001Sora\u0001へようこそ。日本語の世界です。";
     return play(text, document.querySelector("#voiceInfo")!, undefined, undefined, slow, undefined, lang, cloud);
   };
   press(document.querySelector("#previewVoice")!, sample, () =>

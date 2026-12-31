@@ -34,8 +34,8 @@ export function configureStudy() {
     byId("ruby").parentElement!.hidden = english;
     byId("previewVoice").textContent = t(
       english
-        ? "Play sample · Welcome to your world of English."
-        : "Play sample · 日本語の世界へようこそ。",
+        ? "Play sample · Welcome to Sora, your world of English."
+        : "Play sample · Soraへようこそ。日本語の世界です。",
     );
     byId("order").querySelector("[value=kana]")!.textContent = t(
       english ? "Alphabetical" : "Reading",
