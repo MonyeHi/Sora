@@ -14,8 +14,8 @@ const assets = Object.fromEntries(
         p === "japanese.bin" ||
         p === "sentences.bin" ||
         p === "english-lexicon.txt" ||
-        p === "kokoro-config.json" ||
-        p === "kokoro-voice.bin" ||
+        p === "kitten-vocab.json" ||
+        p === "kitten-voice.bin" ||
         /\.(onnx|wasm)$/.test(p),
     )
     .map((p) => [
@@ -47,7 +47,7 @@ const integrity=${JSON.stringify(integrity)}
 const prefix='sora-model-'+new URL(self.registration.scope).pathname+'-'
 const bucket=path=>assets[path]?prefix+assets[path]:id
 // Cross-origin isolation unlocks SharedArrayBuffer, hence multithreaded
-// WASM for Kokoro/SigLIP on GitHub Pages (which sends no COOP/COEP).
+// WASM for Kitten/SigLIP on GitHub Pages (which sends no COOP/COEP).
 const isolated=res=>{const h=new Headers(res.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h})}
 let total=Object.values(sizes).reduce((a,b)=>a+b,0)
 async function verified(bytes,hash){

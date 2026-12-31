@@ -25,7 +25,7 @@ let preloading: Promise<void> | undefined;
 const cache = new Map<string, EnglishAudio>();
 
 const provider = () =>
-  localStorage["sora.kokoroProvider"] === "wasm" ? "wasm" : "webgpu";
+  localStorage["sora.ttsProvider"] === "wasm" ? "wasm" : "webgpu";
 
 function killWorker(error: Error) {
   for (const entry of pending.values()) {
@@ -98,7 +98,7 @@ async function requestWithRecovery(
     // on the next fetch; one retry covers a just-completed download.
     // Any other failure (crash, timeout, provider) retries on a fresh
     // worker pinned to WASM, and remembers that choice.
-    if (!/Missing/.test(message)) localStorage["sora.kokoroProvider"] = "wasm";
+    if (!/Missing/.test(message)) localStorage["sora.ttsProvider"] = "wasm";
     killWorker(Error("English voice restarting"));
     return request(text, rate);
   }
@@ -151,4 +151,14 @@ export function hasLocalEnglishVoice(): boolean {
         voice.localService &&
         voice.lang.toLowerCase().split(/[-_]/)[0] === "en",
     );
+}
+
+// Any English system voice (not only localService ones — Android's
+// Google voices often report localService=false yet speak on-device)
+// is preferred over the bundled model; the model is the offline /
+// no-voice fallback and still preloads when no local voice exists.
+export function hasEnglishVoice(): boolean {
+  return !!window.speechSynthesis
+    ?.getVoices()
+    .some((voice) => voice.lang.toLowerCase().split(/[-_]/)[0] === "en");
 }

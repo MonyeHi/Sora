@@ -1,5 +1,8 @@
-// Offline English voice: Kokoro-82M v1.0, q8-quantized ONNX
-// (onnx-community/Kokoro-82M-v1.0-ONNX, Apache-2.0), af_heart voice.
+// Offline English voice: Kitten TTS 2 nano (17M params, int8 ONNX,
+// KittenML/kitten-tts-2-nano, Apache-2.0), "grace" voice. Replaced
+// Kokoro-82M q8 (89MB, ConvInteger/MatMulInteger slow path in WASM):
+// Kitten is 17MB and measured ~3x faster single-threaded at the same
+// lexicon G2P, with the same input_ids/style/speed interface.
 // Model, config vocab and voice pack are precached by the service worker
 // (scripts/prepare.sh), so synthesis works fully offline after install.
 import * as ort from "onnxruntime-web/webgpu";
@@ -29,13 +32,13 @@ async function load(preferred = "webgpu"): Promise<Voice> {
       return r;
     };
     const [model, config, lexiconText, styleBuf] = await Promise.all([
-      get("kokoro.onnx").then((r) => r.arrayBuffer()),
-      get("kokoro-config.json").then((r) => r.json()),
+      get("kitten.onnx").then((r) => r.arrayBuffer()),
+      get("kitten-vocab.json").then((r) => r.json()),
       get("english-lexicon.txt").then((r) => r.text()),
-      get("kokoro-voice.bin").then((r) => r.arrayBuffer()),
+      get("kitten-voice.bin").then((r) => r.arrayBuffer()),
     ]);
-    if (model.byteLength < 10_000_000 || styleBuf.byteLength < 100_000 || !config.vocab)
-      throw Error("Missing kokoro model files");
+    if (model.byteLength < 5_000_000 || styleBuf.byteLength < 100_000 || !config["a"])
+      throw Error("Missing kitten model files");
     const providers =
       preferred === "wasm" ? ["wasm"] : ["webgpu", "wasm"];
     let lastError: unknown;
@@ -48,7 +51,7 @@ async function load(preferred = "webgpu"): Promise<Voice> {
         return {
           session,
           lexicon: parseLexicon(lexiconText),
-          vocab: config.vocab,
+          vocab: config,
           style: new Float32Array(styleBuf),
           provider,
         };
@@ -68,9 +71,12 @@ async function synthesize(id: number, text: string, rate: number, preferred = "w
   const pieces: Float32Array[] = [];
   for (const chunk of splitChunks(text, 220)) {
     if (cancelled.has(id)) return;
-    const ids = kokoroIds(phonemize(chunk, lexicon), vocab).slice(0, 512);
-    if (ids.length < 3) continue;
-    const n = Math.max(0, Math.min(509, ids.length - 3));
+    const base = kokoroIds(phonemize(chunk, lexicon), vocab).slice(0, 510);
+    if (base.length < 3) continue;
+    // Kitten expects an end token (10) before the final pad token, and
+    // picks the style row by token count (official kittenml recipe).
+    const ids = [...base.slice(0, -1), 10, 0];
+    const n = Math.min(ids.length - 1, 509);
     let output: ort.InferenceSession.OnnxValueMapType;
     try {
       output = await session.run({
@@ -87,7 +93,25 @@ async function synthesize(id: number, text: string, rate: number, preferred = "w
       }
       throw error;
     }
-    const audio = output[session.outputNames[0]].data as Float32Array;
+    let audio = output[session.outputNames[0]].data as Float32Array;
+    // Trim the trailing end-token frames using the durations output,
+    // with a short fade so chunk joins do not click.
+    const durations = output[session.outputNames[1]]?.data as
+      | BigInt64Array
+      | undefined;
+    if (durations?.length) {
+      const total = [...durations].reduce((s, d) => s + Number(d), 0);
+      const perFrame = Math.max(1, Math.round(audio.length / Math.max(total, 1)));
+      const trail = Math.max(0, Number(durations[durations.length - 1]) - 1) * perFrame;
+      if (trail && trail + perFrame < audio.length)
+        audio = audio.slice(0, audio.length - trail);
+      const fade = Math.min(120, Math.floor(audio.length / 8));
+      audio = audio.slice();
+      for (let i = 0; i < fade; i++) {
+        audio[i] *= i / fade;
+        audio[audio.length - 1 - i] *= i / fade;
+      }
+    }
     if (pieces.length) pieces.push(new Float32Array(SAMPLE_RATE / 8));
     pieces.push(audio);
   }

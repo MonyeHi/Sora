@@ -10,6 +10,7 @@ import {
   synthesizeEnglish,
   cancelEnglishTts,
   hasLocalEnglishVoice,
+  hasEnglishVoice,
 } from "./english-tts.ts";
 type Pack = { index: Record<string, [number, number]>; audio: ArrayBuffer };
 const packs = new Map<string, Promise<Pack>>();
@@ -83,9 +84,11 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     status.textContent = "";
     if (!text) return;
     const rate = slow ? 0.5 : Number(speed.value);
-    // English prefers a local system voice; without one, the bundled
-    // offline Kokoro model speaks instead of asking for an install.
-    const modelEnglish = lang === "en" && !cloud && !hasLocalEnglishVoice();
+    // English prefers a system voice when one exists; without one, the
+    // bundled offline Kitten model speaks instead of asking for an
+    // install. (Preload below still keys on localService, so the model
+    // is ready offline even when the system voice is network-backed.)
+    const modelEnglish = lang === "en" && !cloud && !hasEnglishVoice();
     ctx ??= new AudioContext();
     const context = ctx;
     const download = async () => {
@@ -117,7 +120,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           buffers.push(buffer);
           // Start speaking the first segment while later segments are
           // still synthesizing; waiting for all of them was most of the
-          // perceived Kokoro latency on multi-segment sentences.
+          // perceived model latency on multi-segment sentences.
           if (stream) {
             streamed = true;
             const node = context.createBufferSource();
@@ -251,10 +254,10 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         voices?.find((v) => v.lang === "en-US") ??
         voices?.find((v) => v.default) ??
         voices?.[0];
-      // English always has the bundled Kokoro fallback: if the system
-      // voice is absent or errors, speak with the model instead of
-      // telling the user to install a voice or reconnect.
-      const kokoroFallback = async () => {
+      // English always has the bundled model fallback: if the system
+      // voice is absent, errors, or never starts, speak with the model
+      // instead of telling the user to install a voice or reconnect.
+      const modelFallback = async () => {
         try {
           await context.resume();
           await englishBuffer(true);
@@ -263,11 +266,23 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         }
       };
       if (!voice) {
-        if (lang === "en" && !modelEnglish) return kokoroFallback();
+        if (lang === "en" && !modelEnglish) return modelFallback();
         return failure(e);
       }
       let fellBack = false;
       const segments = text.split("\u0001").filter(Boolean);
+      // A network-backed system voice can silently never start offline;
+      // if nothing has started in 3s, fall back to the bundled model.
+      const watchdog =
+        lang === "en" && !modelEnglish
+          ? setTimeout(() => {
+              if (id === serial && !fellBack) {
+                fellBack = true;
+                speechSynthesis.cancel();
+                void modelFallback();
+              }
+            }, 3000)
+          : undefined;
       segments.forEach((segment, i) => {
         const u = new SpeechSynthesisUtterance(segment);
         u.lang = voice.lang;
@@ -293,7 +308,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           if (lang === "en" && !modelEnglish && !fellBack) {
             fellBack = true;
             speechSynthesis.cancel();
-            void kokoroFallback();
+            void modelFallback();
           } else failure(e);
         };
         speechSynthesis.speak(u);

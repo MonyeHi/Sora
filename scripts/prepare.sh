@@ -13,12 +13,15 @@ get "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51
 get "$sig/onnx/vision_model_static.onnx" public/image.onnx 621d57ff769e21d1efc23017e72f4a094f8671cdadfdd702212df30166efbd4a
 get "$sig/onnx/text_model_static.onnx" /tmp/text_model_static.onnx e7ea948fb8cd3652f07b030975c3af5c1650c8ac445fc8be2efe8b469744055b
 get "$sig/tokenizer.json" /tmp/tokenizer.json cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322
-# Offline English voice: Kokoro-82M v1.0 q8 ONNX + af_heart voice pack
-# (Apache-2.0), precached for fully offline synthesis.
-kokoro=https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main
-curl -fLsS --retry 2 "$kokoro/onnx/model_quantized.onnx" -o public/kokoro.onnx
-curl -fLsS --retry 2 "https://huggingface.co/hexgrad/Kokoro-82M/resolve/main/config.json" -o public/kokoro-config.json
-curl -fLsS --retry 2 "$kokoro/voices/af_heart.bin" -o public/kokoro-voice.bin
+# Offline English voice: Kitten TTS 2 nano int8 ONNX (17MB) + "grace"
+# voice pack (KittenML/kitten-tts-2-nano, Apache-2.0), precached for
+# fully offline synthesis. Replaced Kokoro-82M q8 (89MB, slow WASM
+# integer ops) — Kitten measured ~3x faster single-threaded.
+kitten=https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/main
+get "$kitten/kitten_tts_2_nano_en.onnx" public/kitten.onnx 3a63a18b3f5cb1dbd99d7f53cb60fdb995e23a21e98d21f9f32d378668dab98e
+curl -fLsS --retry 2 "$kitten/vocab.json" -o public/kitten-vocab.json
+get "$kitten/voices_en.npz" /tmp/kitten-voices_en.npz 8dd673489b0130f23dd32d8c8b7cd49cf454cad029eaa6f0cd8c0f386c374e3e
+python3 scripts/kitten-voice.py /tmp/kitten-voices_en.npz grace public/kitten-voice.bin
 get "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt" public/english-lexicon.txt 8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a
 curl -fLsS https://www.apache.org/licenses/LICENSE-2.0.txt -o public/APACHE-2.0.txt
 curl -fLsS https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/LICENSE -o public/ORT-LICENSE.txt

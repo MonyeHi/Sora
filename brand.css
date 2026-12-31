@@ -995,3 +995,56 @@ footer:has(#choices[hidden]) #cloud {
     padding-inline: 7px;
   }
 }
+
+/* Collection progress is anchored to the bottom of the screen whenever it
+   is visible — fixed, not sticky-after-content, so a one-item atlas does
+   not leave it floating mid-screen. Visibility rules (hide on scroll
+   down, show on scroll up / tap empty space, gone with no records or
+   while selecting) stay in gallery.ts. */
+#album .overview {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 940px;
+  margin: 0 auto;
+  z-index: 6;
+}
+/* Room for the fixed dock so the last cards can scroll clear of it. */
+#album .pageBody {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom));
+}
+
+/* Detail sheet bottom row: forget visual memory + delete scan record,
+   side by side, equal size, after the related-words block. */
+#detailBottomActions {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 18px;
+}
+#detailBottomActions #forgetSlot {
+  display: contents;
+}
+#detailBottomActions button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 52px;
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#more #detailBottomActions #deleteScan {
+  width: auto;
+  margin: 0;
+  border: none;
+  background: color-mix(in srgb, var(--danger, #ab372c) 12%, transparent);
+  color: var(--danger, #ab372c);
+  box-shadow: none;
+}
+#detailBottomActions #deleteScan[hidden] {
+  display: none;
+}

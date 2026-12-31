@@ -675,6 +675,7 @@ export function gallery(
     const preview = el("photoPreview");
     preview.replaceChildren();
     panel.replaceChildren();
+    el("forgetSlot").replaceChildren();
     const m = state[r.uid];
     if (!collected(r)) return;
     const info = document.createElement("dl");
@@ -733,7 +734,7 @@ export function gallery(
       caption.textContent =
         t("Saved photo") + " · " + new Date(photo.at).toLocaleString(locale);
       panel.append(caption);
-      memory.controls(r, image, panel);
+      memory.controls(r, image, el("forgetSlot"));
       const remove = document.createElement("button");
       remove.className = "remove";
       remove.id = "removePhoto";
