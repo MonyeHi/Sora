@@ -27,6 +27,20 @@ Hide photo|收起照片|写真を隠す
 Remove the encrypted GitHub token from this device? Learning records will stay.|从本机移除加密的 GitHub 令牌？学习记录会保留。|端末の暗号化された GitHub トークンを削除しますか？学習履歴は残ります。
 Gallery|图鉴|ギャラリー
 Settings|设置|設定
+English frequency rank|英语词频排名|英語の頻度順位
+Hold text to retry with DeepSeek and Qwen3-TTS.|长按文字可使用 DeepSeek 和 Qwen3-TTS 重试。|文字を長押しすると DeepSeek と Qwen3-TTS で再試行できます。
+English in view|镜头里的英语|カメラで学ぶ英語
+Play sample · glasses|试听 · glasses|試聴 · glasses
+Alphabetical|字母顺序|アルファベット順
+Hold a translation to translate again, text to hear a new reading, or Retry to read the camera frame. DeepInfra processes text with DeepSeek and Qwen3-TTS. Confirm each photo before sending. Charges may apply.|长按译文重新翻译，长按原文重新朗读，长按重试识别当前画面。DeepInfra 通过 DeepSeek 和 Qwen3-TTS 处理文字。每次发送照片前都需确认。可能产生费用。|訳文を長押しで再翻訳、原文を長押しで再読み上げ、再試行を長押しで画像の文字を抽出します。DeepInfra の DeepSeek と Qwen3-TTS を使用します。画像の送信前に毎回確認します。料金がかかる場合があります。
+Use for this session|仅本次使用|今回のみ使用
+Forget session key|清除临时密钥|一時キーを削除
+Tap to hear · Hold for cloud retry|点按朗读 · 长按云端重试|タップで再生・長押しで再試行
+Translate|翻译|翻訳
+Translating…|翻译中…|翻訳中…
+Preparing speech…|正在生成语音…|音声を作成中…
+Cloud retry failed. Hold to try again.|云端重试失败，请再次长按。|クラウド処理に失敗しました。長押しで再試行してください。
+No offline English voice. Install an English system voice.|请安装系统英语离线语音。|端末に英語のオフライン音声をインストールしてください。
 Japanese in view|镜头里的日语|カメラで学ぶ日本語
 Camera|相机|カメラ
 Import|导入|読み込む

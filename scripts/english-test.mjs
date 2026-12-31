@@ -1,0 +1,151 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const b = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--disable-gpu"],
+});
+try {
+  const p = await b.newPage({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    serviceWorkers: "block",
+  });
+  p.setDefaultTimeout(15000);
+  p.on("pageerror", (e) => console.log(e));
+  const loc = (s) => p.locator(s),
+    tap = (s) => loc(s).click(),
+    hold = (s) => loc(s).first().click({ delay: 680 });
+  const shot = async (name) => {
+    if (process.env.SHOTS) {
+      await p.waitForTimeout(350);
+      await p.screenshot({ path: process.env.SHOTS + "/" + name + ".png" });
+    }
+  };
+  await p.addInitScript(() => {
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        addEventListener() {},
+        register: async () => ({ active: true }),
+        ready: Promise.resolve(),
+      },
+    });
+    window.calls = [];
+    window.spoken = [];
+    speechSynthesis.getVoices = () => [{ lang: "en-US", localService: true }];
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    speechSynthesis.speak = (u) => {
+      window.spoken.push([u.text, u.lang, u.rate]);
+      u.onstart();
+      u.onend();
+    };
+    const original = window.fetch;
+    window.fetch = async (url, init) => {
+      if (!String(url).startsWith("https://api.deepinfra.com/"))
+        return original(url, init);
+      const body = JSON.parse(init.body);
+      window.calls.push(body);
+      if (window.failCloud) return new Response("", { status: 503 });
+      if (body.voice) {
+        const audio = await (await original("./japanese.bin")).arrayBuffer();
+        const [start, size] = (
+          await (await original("./japanese.json")).json()
+        )["ねこ"];
+        return new Response(audio.slice(start, start + size), {
+          headers: { "Content-Type": "audio/mpeg" },
+        });
+      }
+      return Response.json({
+        choices: [
+          {
+            message: {
+              content: body.model.endsWith("OCR")
+                ? "cat"
+                : body.messages[0].content.includes("Translate")
+                  ? "新しい訳"
+                  : "cat",
+            },
+          },
+        ],
+      });
+    };
+  });
+  await p.goto(process.env.SORA_URL);
+  await tap("#studyToggle");
+  await p.reload();
+  await p.waitForFunction(
+    () => !document.querySelector("#start").disabled,
+    null,
+    { timeout: 120000 },
+  );
+  assert.equal(await loc("#studyToggle").textContent(), "EN");
+  await shot("home");
+  await tap("#settings");
+  assert.equal(await loc("#export").isVisible(), false);
+  await tap("#cloudSettings summary");
+  await loc("#apiKey").fill("fixture-only");
+  await tap("#apiSettings button");
+  await tap("#prefs .pageBar button");
+  await loc("main input").setInputFiles(
+    process.env.PHOTO || "/tmp/photos/chelsea.png",
+  );
+  await loc("#labels button").waitFor({ timeout: 90000 });
+  assert.equal(await loc("#labels .name").textContent(), "cat");
+  await shot("camera");
+  await hold("#again");
+  await loc("#ocr").waitFor();
+  assert.equal(await p.evaluate(() => window.calls.length), 0);
+  await tap("#sendImage");
+  await loc("#translateOcr").waitFor();
+  await tap("#translateOcr");
+  await loc("#ocrTranslation").waitFor();
+  await hold("#ocrTranslation");
+  assert.equal(await p.evaluate(() => window.calls.length), 3);
+  await tap("#ocr .sheetHead button");
+  await tap("#labels button");
+  assert.equal(await loc("#surface").textContent(), "cat");
+  assert.match(await loc("#meaning").textContent(), /猫.*ねこ/);
+  await shot("card");
+  await tap("#listen");
+  assert.deepEqual(await p.evaluate(() => window.spoken[0]), [
+    "cat",
+    "en-US",
+    1,
+  ]);
+  await hold("#sentences small");
+  assert.equal(await loc("#sentences small").first().textContent(), "新しい訳");
+  await p.evaluate(() => (window.failCloud = true));
+  await hold("#sentences small");
+  assert.equal(await loc("#sentences small").first().textContent(), "新しい訳");
+  await p.evaluate(() => (window.failCloud = false));
+  await hold("#sentences button > span");
+  await loc("#sentences button.speaking").waitFor();
+  assert.equal(await p.evaluate(() => window.calls.at(-1).voice), "Ryan");
+  await tap("#more summary");
+  await tap("#quizbtn");
+  assert.match(await loc("#quiz").innerText(), /cat/);
+  await tap("#wordCard form button");
+  await tap("#exit");
+  await tap("#gallery");
+  await loc("#cards strong").first().waitFor();
+  assert.equal(await loc("#cards strong").first().textContent(), "cat");
+  await shot("gallery");
+  await tap("#album form button");
+  await tap("#studyToggle");
+  await tap("#gallery");
+  assert.equal(await loc("#cards strong").first().textContent(), "猫");
+  assert.equal(
+    await p.evaluate(() =>
+      JSON.stringify(localStorage).includes("fixture-only"),
+    ),
+    false,
+  );
+  console.log(
+    "EN real image, shared JA gallery, simulated local speech, hold retries, OCR consent and cloud failure recovery passed",
+  );
+} finally {
+  await b.close();
+}

@@ -1,6 +1,6 @@
 # Sora · Japanese in view
 
-Local-first PWA: point the camera at the world, discover Japanese words for
+Local-first PWA: point the camera at the world, discover Japanese or English words for
 what is in view. Vision runs on-device (SigLIP2 base patch32-256, static W8A8
 ONNX, Apache-2.0); no account, backend, or runtime LLM. Camera frames stay on the device during normal scans.
 
@@ -29,7 +29,22 @@ Launch the installed app once online and wait for **Available offline** before d
 
 The progress bar separates preparing offline files, updating Sora and starting recognition. Startup percentages represent local milestones. Update percentages measure only changed or missing bytes. Choose Refresh after an update is ready.
 
-Settings offers English, Simplified Chinese and Japanese interfaces. The Japanese study pack stays selected independently. Examples include English and Simplified Chinese translations. Japanese mode shows the original sentence with furigana. Chinese glosses combine reviewed entries and automated translations, which can misinterpret ambiguous senses. Settings → Appearance follows the system by default, with light and dark overrides. Future packs in other language subdirectories of `packs/` are excluded from the Japanese precache. This release recognizes Japanese vocabulary only.
+Settings offers English, Simplified Chinese and Japanese interfaces. Use the JA/EN header switch or Study language in Settings to select Japanese or English independently of the interface. Examples include English and Simplified Chinese translations. Japanese mode shows the original sentence with furigana. Chinese glosses combine reviewed entries and automated translations, which can misinterpret ambiguous senses. Settings → Appearance follows the system by default, with light and dark overrides. Future packs in other language subdirectories of `packs/` are excluded from the Japanese precache. Both modes share the same recognition model, sense IDs, photos, mastery and visual memory. Yomu export is hidden in English mode. English speech needs a local English system voice for offline playback. Sora prefers en-US. English frequency ranks appear under scan details where an exact match survives the audit.
+
+## DeepSeek retries
+
+Enter a DeepInfra key in Settings → DeepSeek or the OCR dialog. It lives in memory until reload or Forget session key. A DeepSeek platform key is not interchangeable. Ordinary taps continue to work locally.
+
+- Hold Retry for half a second to preview the current frame. Send frame explicitly submits that JPEG for DeepSeek OCR. The original suggestions remain available.
+- Hold a meaning or sentence translation to retranslate its source with DeepSeek V3.2. The original stays visible on failure. Reopening restores the packaged text.
+- Hold a word, example, list speaker, voice sample or recognized text for DeepSeek pronunciation preparation and Qwen3-TTS speech through DeepInfra. DeepSeek does not generate audio. These requests use text only, may cost money, and require connectivity.
+- Use Translate below an OCR result, then hold its translation to try again. OCR language detection is heuristic. Kanji-only text can be confused with Chinese.
+
+## English projection
+
+The build validates the 4,789 branch entries against their exact Japanese sense, reading, kind and prompt triples. The other 211 senses use cleaned KG glosses and targeted overrides. The audit covers malformed labels, ambiguous high-frequency terms and mismatches between labels and prompts. It does not certify every rare sense. Duplicate English candidates are suppressed in suggestions, with each underlying sense retained for recognition and records. No private dictionary examples, database access or additional image model are included.
+
+Run node scripts/english-test.mjs against SORA_URL with the Chelsea fixture to exercise real inference, toggling, gallery sharing and mocked speech and cloud endpoints.
 
 Gallery search normalizes kana and ranks direct matches before related results. It uses topic aliases, graph links and a small precomputed index of up to five nearby SigLIP2 text vectors per sense. Only collected entries appear. This supports related-word searches such as “pets”, with limited coverage for arbitrary phrases.
 
@@ -99,7 +114,7 @@ After building, place the scikit-image Chelsea photo at /tmp/photos/chelsea.png 
 
 ## Japanese pronunciation
 
-Tap a headword or sentence to listen. Hold for 450 ms or Shift-click for 0.5× speed. Word list retains its speaker shortcut. The 5,000 entries have two or three examples each. The build uses authored examples and reusable sentence patterns filled from the KG. Patterns can sound repetitive or awkward, especially for unusual senses. Some sentences join shorter clips to conserve offline space. Variable speed uses waveform similarity overlap-add to preserve pitch. Highlighting follows the audio clock and estimates timing within clips from kana lengths. These are approximate cues. Furigana combines the KG target reading with a small dictionary of example vocabulary. Settings includes a speed selector and sample. Sora uses Memory Palace’s Pizza TTS v37 Japanese voice at build time. The build deduplicates readings, phonemizes the KG kana and example text, and packs the generated mono MP3 clips into an indexed file. The service worker caches it by content hash. Playback uses Web Audio with a local Japanese system voice as fallback. Listening records a voluntary interaction without raising mastery. Synthesized accents and readings may be inaccurate.
+Tap a headword or sentence to listen. Without a session key, hold for 500 ms. You can always Shift-click for 0.5× speed. Word list retains its speaker shortcut. The 5,000 entries have two or three examples each. The build uses authored examples and reusable sentence patterns filled from the KG. Patterns can sound repetitive or awkward, especially for unusual senses. Some sentences join shorter clips to conserve offline space. Variable speed uses waveform similarity overlap-add to preserve pitch. Highlighting follows the audio clock and estimates timing within clips from kana lengths. These are approximate cues. Furigana combines the KG target reading with a small dictionary of example vocabulary. Settings includes a speed selector and sample. Sora uses Memory Palace’s Pizza TTS v37 Japanese voice at build time. The build deduplicates readings, phonemizes the KG kana and example text, and packs the generated mono MP3 clips into an indexed file. The service worker caches it by content hash. Playback uses Web Audio with a local Japanese system voice as fallback. Listening records a voluntary interaction without raising mastery. Synthesized accents and readings may be inaccurate.
 
 The home artwork is Hokusai’s *South Wind, Clear Sky* from The Met’s public-domain collection. See `scripts/NOTICE.txt` for source credits. The build verifies the image, speech weights and synthesizer downloads by SHA-256.
 

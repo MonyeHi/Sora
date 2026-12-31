@@ -40,6 +40,7 @@
             d="M8 3H5Q3 3 3 5V8M16 3H19Q21 3 21 5V8M3 16V19Q3 21 5 21H8M16 21H19Q21 21 21 19V16M16.5 12a4.5 4.5 0 1 0-9 0a4.5 4.5 0 1 0 9 0"
           /></svg
         >Sora</b
+      ><button id="studyToggle" aria-label="Study language">JA</button
       ><button id="gallery" disabled>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
@@ -148,7 +149,7 @@
       <div id="photoPreview"></div>
       <div class="exampleTitle">
         <h3>Examples</h3>
-        <small>Tap to hear · Hold for ½ speed</small>
+        <small id="pressHint">Tap to hear · Hold for ½ speed</small>
       </div>
       <div id="sentences"></div>
       <small id="speechStatus" role="status"></small>
@@ -194,11 +195,15 @@
             autocomplete="off"
             spellcheck="false"
         /></label>
-        <small>Kept in memory until reload.</small>
+        <small>Kept in memory until reload.</small
+        ><small>Hold text to retry with DeepSeek and Qwen3-TTS.</small>
         <button id="sendImage">Send frame</button>
       </form>
       <p id="ocrText" role="status"></p>
       <div id="ocrMatches"></div>
+      <button hidden id="translateOcr">Translate</button>
+      <p hidden id="ocrTranslation"></p>
+      <small id="cloudStatus" role="status"></small>
     </dialog>
     <dialog
       id="confirmation"
@@ -262,7 +267,12 @@
               <option value="light">Light</option>
               <option value="dark">Dark</option>
             </select></label
-          ><label>Study language<span>日本語</span></label>
+          ><label
+            >Study language<select id="study">
+              <option value="ja">日本語</option>
+              <option value="en">English</option>
+            </select></label
+          >
         </div>
         <h3>Gallery &amp; privacy</h3>
         <div class="group">
@@ -309,6 +319,27 @@
           <button id="previewVoice">Play sample · 眼鏡</button
           ><small id="voiceInfo" role="status"></small>
         </div>
+        <details id="cloudSettings">
+          <summary>DeepSeek</summary>
+          <p>
+            Hold a translation to translate again, text to hear a new reading,
+            or Retry to read the camera frame. DeepInfra processes text with
+            DeepSeek and Qwen3-TTS. Confirm each photo before sending. Charges
+            may apply.
+          </p>
+          <form id="apiSettings" autocomplete="off">
+            <label
+              >DeepInfra API key<input
+                id="apiKey"
+                type="password"
+                autocomplete="off"
+                required
+                spellcheck="false" /></label
+            ><button>Use for this session</button>
+          </form>
+          <button hidden id="clearApi" type="button">Forget session key</button>
+          <p id="apiStatus" role="status"></p>
+        </details>
         <h3>Data &amp; backups</h3>
         <details>
           <summary>GitHub &amp; Yomu</summary>

@@ -1,3 +1,5 @@
+import { english } from "./study.ts";
+import { remoteSpeech, hasKey, press, cloudError } from "./retry.ts";
 import { follow } from "./reading.ts";
 import { stretch } from "./tempo.ts";
 import type { Concept } from "./knowledge.ts";
@@ -37,7 +39,10 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     serial = 0;
   const playing = new Set<AudioBufferSourceNode>();
   let clear = () => {};
+  let remote: AbortController | undefined;
   function stop() {
+    remote?.abort();
+    remote = undefined;
     clear();
     serial++;
     for (const node of playing) node.stop();
@@ -51,6 +56,8 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     parts?: string[],
     slow = false,
     button?: HTMLElement,
+    lang = "ja",
+    cloud = false,
   ) {
     stop();
     const id = serial;
@@ -58,20 +65,37 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     if (!text) return;
     const rate = slow ? 0.5 : Number(speed.value);
     try {
+      if (lang !== "ja" && !cloud) {
+        throw Error("device voice");
+      }
       ctx ??= new AudioContext();
       const context = ctx;
       await context.resume();
-      const buffers = await Promise.all(
-        (parts ?? [text]).map(async (token) => {
-          const { index, audio } = await load(
-            parts && token !== word?.reading
-              ? studyPack.sentences
-              : studyPack.words,
+      const download = async () => {
+        const ctrl = (remote = new AbortController());
+        status.textContent = t("Preparing speech…");
+        const timeout = setTimeout(() => ctrl.abort(), 45000);
+        try {
+          const bytes = await remoteSpeech(text, lang, ctrl.signal);
+          return [await context.decodeAudioData(bytes)];
+        } finally {
+          clearTimeout(timeout);
+          if (serial === id) status.textContent = "";
+        }
+      };
+      const buffers = cloud
+        ? await download()
+        : await Promise.all(
+            (parts ?? [text]).map(async (token) => {
+              const { index, audio } = await load(
+                parts && token !== word?.reading
+                  ? studyPack.sentences
+                  : studyPack.words,
+              );
+              const [start, len] = index[token];
+              return context.decodeAudioData(audio.slice(start, start + len));
+            }),
           );
-          const [start, len] = index[token];
-          return context.decodeAudioData(audio.slice(start, start + len));
-        }),
-      );
       if (id !== serial) return;
       const start = context.currentTime + 0.035;
       let at = start;
@@ -129,19 +153,33 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           word?.reading,
         );
       if (word) onPlay(word);
-    } catch {
+    } catch (e) {
       if (id !== serial) return;
+      if (cloud) {
+        status.textContent = cloudError(e);
+        return;
+      }
       const voices = window.speechSynthesis
         ?.getVoices()
-        .filter((v) => v.localService && /^ja([-_]|$)/i.test(v.lang));
-      const voice = voices?.find((v) => v.default) ?? voices?.[0];
+        .filter(
+          (v) =>
+            v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === lang,
+        );
+      const voice =
+        voices?.find((v) => v.lang === "en-US") ??
+        voices?.find((v) => v.default) ??
+        voices?.[0];
       const error = () => {
         if (id === serial)
-          status.textContent = t("Audio unavailable. Reopen Sora online.");
+          status.textContent = t(
+            lang === "en"
+              ? "No offline English voice. Install an English system voice."
+              : "Audio unavailable. Reopen Sora online.",
+          );
       };
       if (!voice) return error();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ja-JP";
+      u.lang = voice.lang;
       u.voice = voice;
       u.rate = rate;
       u.onend = () => {
@@ -163,39 +201,19 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       speechSynthesis.speak(u);
     }
   }
-  document.querySelector<HTMLButtonElement>("#previewVoice")!.onclick = () =>
-    play("メガネ", document.querySelector("#voiceInfo")!);
+  const sample = (slow: boolean, cloud = false) =>
+    play(
+      english ? "glasses" : "メガネ",
+      document.querySelector("#voiceInfo")!,
+      undefined,
+      undefined,
+      slow,
+      undefined,
+      english ? "en" : "ja",
+      cloud,
+    );
+  press(document.querySelector("#previewVoice")!, sample, () =>
+    sample(!hasKey(), hasKey()),
+  );
   return { play, stop };
-}
-
-export function speakOnPress(
-  button: HTMLButtonElement,
-  say: (slow: boolean) => void,
-) {
-  let timer = 0,
-    consume = false;
-  const cancel = () => {
-    clearTimeout(timer);
-    button.classList.remove("slow");
-  };
-  button.oncontextmenu = (e) => e.preventDefault();
-  button.onpointerdown = (e) => {
-    if (!e.isPrimary || e.button !== 0) return;
-    cancel();
-    consume = false;
-    button.setPointerCapture(e.pointerId);
-    timer = window.setTimeout(() => {
-      if (!button.isConnected || !button.closest("dialog[open]")) return;
-      consume = true;
-      button.classList.add("slow");
-      say(true);
-    }, 450);
-  };
-  button.onpointerup = cancel;
-  button.onpointercancel = cancel;
-  button.onlostpointercapture = cancel;
-  button.onclick = (e) => {
-    if (!consume || !e.detail) say(e.shiftKey);
-    consume = false;
-  };
 }

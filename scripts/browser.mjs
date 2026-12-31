@@ -63,7 +63,7 @@ try {
   assert.ok(duration > 0.25 && rate === 1);
   await page.locator("#scan").selectOption("focus");
   await page.locator("#scan").selectOption("auto");
-  await page.locator("#prefs form button").click();
+  await page.locator("#prefs .pageBar button").click();
   const started = Date.now();
   await page.locator("main input").setInputFiles("/tmp/photos/chelsea.png");
   await page.locator("#labels button").first().waitFor({ timeout: 90000 });
@@ -125,7 +125,7 @@ try {
     assert.ok(!contents.includes("data:image"));
     assert.ok(!contents.includes("vector"));
   }
-  await page.locator("#prefs form button").click();
+  await page.locator("#prefs .pageBar button").click();
   await page.locator("#gallery").click();
   assert.equal(await page.locator("#cards img").count(), 0);
   await page.locator("#album form button").click();

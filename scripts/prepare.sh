@@ -27,6 +27,7 @@ get "https://anchpop.github.io/lexide/pizza/v37/frontend-notices.txt" "public/fr
 get "https://voices.yap.town/148c8ba70d4d262c769c505a8e9784bc530539e6863bbf6d94d5efb3bb6826e4.safetensors" "$voice_dir/jp.bin" 148c8ba70d4d262c769c505a8e9784bc530539e6863bbf6d94d5efb3bb6826e4
 get "https://images.metmuseum.org/CRDImages/as/web-large/DP141062.jpg" "public/fuji.jpg" ee04fb1878bf135a31cd5afaf58c0c7ca67fca03c58ab60a7494b175a804c297
 python3 scripts/project.py
+python3 scripts/english.py
 python3 scripts/voice.py "$voice_dir" &
 voice_pid=$!
 python3 scripts/policy.py

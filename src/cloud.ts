@@ -1,12 +1,16 @@
 import { capture } from "./composition.ts";
 import type { Concept } from "./knowledge.ts";
-import { t } from "./locale.ts";
+import { sessionKey, setKey, translate, press, cancelCloud } from "./retry.ts";
+import { label, english } from "./study.ts";
+import { t, locale } from "./locale.ts";
 
 export function cloudReader(
-  source: () => HTMLImageElement | HTMLVideoElement | null,
+  source: () => HTMLImageElement | HTMLVideoElement | HTMLCanvasElement | null,
   open: (d: HTMLDialogElement) => void,
   kg: Concept[],
   study: (word: Concept) => void,
+  speak: (text: string, lang: string, cloud: boolean) => void,
+  stop: () => void,
 ) {
   const get = <T extends HTMLElement>(id: string) =>
     document.getElementById(id) as T;
@@ -17,16 +21,53 @@ export function cloudReader(
     send = get<HTMLButtonElement>("sendImage"),
     result = get("ocrText"),
     matches = get("ocrMatches");
-  let request: AbortController | undefined,
-    sessionKey = "";
+  let request: AbortController | undefined;
+  const translated = get("ocrTranslation"),
+    retry = get("translateOcr"),
+    info = get("cloudStatus");
+  const language = () =>
+    /[ぁ-ヿ]/.test(result.textContent || "")
+      ? "ja"
+      : /[一-鿿]/.test(result.textContent || "")
+        ? "zh"
+        : "en";
+  const read = (cloud = false) => {
+    if (!retry.hidden) speak(result.textContent || "", language(), cloud);
+  };
+  const redo = () => {
+    if (!retry.hidden)
+      translate(
+        result.textContent || "",
+        locale === language() ? (locale === "en" ? "ja" : "en") : locale,
+        translated,
+        info,
+      );
+  };
+  retry.onclick = redo;
+  press(
+    result,
+    () => read(),
+    () => read(true),
+  );
+  press(
+    translated,
+    () => speak(translated.textContent || "", translated.lang, false),
+    redo,
+  );
+
   get("cloud").onclick = () => {
     const media = source();
     if (!media) return;
-    const canvas = document.createElement("canvas");
-    capture(canvas, media);
+    const canvas =
+      media instanceof HTMLCanvasElement
+        ? media
+        : document.createElement("canvas");
+    if (!(media instanceof HTMLCanvasElement)) capture(canvas, media);
     preview.src = canvas.toDataURL("image/jpeg", 0.83);
     form.hidden = false;
-    key.value = sessionKey;
+    key.value = sessionKey();
+    translated.hidden = retry.hidden = true;
+    info.textContent = "";
     result.textContent = "";
     matches.replaceChildren();
     send.disabled = false;
@@ -35,6 +76,9 @@ export function cloudReader(
   };
   modal.addEventListener("close", () => {
     request?.abort();
+    cancelCloud();
+    stop();
+    translated.textContent = "";
     preview.removeAttribute("src");
     key.value = "";
     matches.replaceChildren();
@@ -80,21 +124,27 @@ export function cloudReader(
       const raw = (await response.json()).choices?.[0]?.message?.content;
       if (typeof raw !== "string") throw Error();
       if (!modal.open || ctrl.signal.aborted) return;
-      sessionKey = key.value.trim();
+      setKey(key.value);
+      key.value = "";
       form.hidden = true;
       const text = raw.trim().normalize("NFKC");
+      retry.hidden = !text;
       result.textContent = text || t("No text found.");
       for (const r of kg
         .filter(
           (r) =>
-            text.includes(r.name) &&
-            (/[一-鿿]/.test(r.name) || r.name.length >= 2),
+            (text.includes(r.name) &&
+              (/[一-鿿]/.test(r.name) || r.name.length >= 2)) ||
+            new RegExp(
+              "\\b" + r.english.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b",
+              "i",
+            ).test(text),
         )
         .sort((a, b) => b.name.length - a.name.length)
         .slice(0, 8)) {
         const btn = document.createElement("button");
-        btn.lang = "ja";
-        btn.textContent = r.name;
+        btn.lang = english ? "en" : "ja";
+        btn.textContent = label(r);
         btn.onclick = () => study(r);
         matches.append(btn);
       }

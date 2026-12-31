@@ -6,7 +6,15 @@ import { asset, studyPack, usage } from "./pack.ts";
 import { startup } from "./startup.ts";
 import { t, locale, localize } from "./locale.ts";
 
-import { pronunciation, speakOnPress } from "./speech.ts";
+import { english, label, japanese, configureStudy } from "./study.ts";
+import {
+  settings as setupCloud,
+  hasKey,
+  press,
+  translate,
+  cancelCloud,
+} from "./retry.ts";
+import { pronunciation } from "./speech.ts";
 import { visualMemory } from "./examples.ts";
 import { vocabulary, type Choice } from "./recognition.ts";
 import type { Box } from "./grounding.ts";
@@ -50,6 +58,8 @@ const installer = installApp(
   el<HTMLDialogElement>("#installGuide"),
 );
 localize();
+configureStudy();
+setupCloud();
 appearance();
 const boot = startup(installer.ready);
 async function run() {
@@ -177,7 +187,9 @@ async function run() {
   el("#settings").onclick = () => nav.showPage(settings);
   settings.addEventListener("pageclose", () => {
     voice.stop();
+    cancelCloud();
     passphrase.value = token.value = "";
+    el<HTMLInputElement>("#apiKey").value = "";
   });
   pull.onclick = async () => {
     const repository = repo.value.trim(),
@@ -231,6 +243,7 @@ async function run() {
   }
 
   el("#export").onclick = () => {
+    if (english) return;
     const blob = new Blob([JSON.stringify(exportYomu(state, kg), null, 2)], {
       type: "application/json",
     });
@@ -258,12 +271,20 @@ async function run() {
     }
   };
   const voice = pronunciation((r) => record("listen", r).catch(fail));
-  const playWord = (r: Concept) =>
-    voice.play(
-      r.reading,
+  const playWord = (r: Concept, slow = false, cloud = false) => {
+    cancelCloud();
+    return voice.play(
+      english ? r.english : cloud ? r.name : r.reading,
       el(dialog.open ? "#speechStatus" : "#galleryStatus"),
       r,
+      undefined,
+      slow,
+      dialog.open ? el("#listen") : undefined,
+      english ? "en" : "ja",
+      cloud,
     );
+  };
+  window.addEventListener("sora-study", voice.stop);
   const memory = await visualMemory(db, fail, ask);
   const lexicon = vocabulary(kg);
   const album = gallery(
@@ -290,7 +311,7 @@ async function run() {
         "Delete scan record",
         t(
           "Delete the scan record for {0}? Its sightings, saved photo and visual example will be removed. Study progress will stay.",
-          current.name,
+          label(current),
         ),
       ))
     )
@@ -322,6 +343,7 @@ async function run() {
   };
   dialog.onclose = () => {
     voice.stop();
+    cancelCloud();
     if (!album.sheet.hidden) album.render();
     if (performance.now() - openedAt >= 3000) record("study").catch(fail);
   };
@@ -331,17 +353,29 @@ async function run() {
       String(!!state[current.uid]?.favorite),
     );
   };
-  speakOnPress(el<HTMLButtonElement>("#listen"), (slow) =>
-    voice.play(
-      current.reading,
-      el("#speechStatus"),
-      current,
-      undefined,
-      slow,
-      el("#listen"),
-    ),
+  press(
+    el("#listen"),
+    (slow) => playWord(current, slow),
+    () => playWord(current, !hasKey(), hasKey()),
+  );
+  const secondary = () => (english ? "ja" : locale === "zh" ? "zh" : "en");
+  const retryTranslation = (
+    source: string,
+    lang: string,
+    target: HTMLElement,
+  ) => {
+    if (!hasKey()) return;
+    voice.stop();
+    translate(source, lang, target, el("#speechStatus"));
+  };
+  press(
+    el("#meaning"),
+    () => {},
+    () => retryTranslation(label(current), secondary(), el("#meaning")),
   );
   function show(r: Concept) {
+    voice.stop();
+    cancelCloud();
     openedAt = performance.now();
     remove.hidden = album.sheet.hidden;
     el("#recognitionFeedback").hidden = !album.sheet.hidden;
@@ -352,39 +386,80 @@ async function run() {
     const index = kg.indexOf(r);
     el<HTMLDetailsElement>("#more").open = false;
     const entry = usageBySense[r.uid];
-    el("#kind").textContent = r.level || "日本語";
-    el("#surface").textContent = r.name;
-    el("#reading").textContent = r.reading === r.name ? "" : r.reading;
-    el("#meaning").textContent =
-      locale === "zh" && entry?.zh ? entry.zh : r.meaning;
+    el("#kind").textContent = english ? "EN" : r.level || "日本語";
+    el("#headword").lang = english ? "en" : "ja";
+    el("#surface").textContent = label(r);
+    el("#reading").textContent =
+      english || r.reading === r.name ? "" : r.reading;
+    el("#meaning").lang = secondary();
+    el("#meaning").textContent = english
+      ? japanese(r)
+      : locale === "zh" && entry?.zh
+        ? entry.zh
+        : r.meaning;
     const list = el("#sentences");
     list.replaceChildren();
     for (const [ja, en, zh, parts] of entry.examples) {
-      const button = document.createElement("button");
-      const line = document.createElement("span"),
+      const button = document.createElement("button"),
+        line = document.createElement("span"),
         translation = document.createElement("small");
-      line.lang = "ja";
-      annotate(line, ja, r.name, r.reading);
-      translation.hidden = locale === "ja";
-      translation.lang = locale === "zh" && zh ? "zh" : "en";
-      translation.textContent = locale === "zh" && zh ? zh : en;
+      const text = english ? en : ja;
+      line.lang = english ? "en" : "ja";
+      if (english) {
+        for (const word of text.split(/(\s+)/)) {
+          if (!word.trim()) {
+            line.append(word);
+            continue;
+          }
+          const unit = document.createElement("span");
+          unit.className = "unit";
+          unit.textContent = word;
+          unit.dataset.beats = String(Math.max(2, word.length));
+          line.append(unit);
+        }
+      } else annotate(line, ja, r.name, r.reading);
+      translation.hidden = !english && locale === "ja";
+      translation.lang = locale === "zh" ? "zh" : english ? "ja" : "en";
+      translation.textContent = locale === "zh" ? zh : english ? ja : en;
       button.append(line, translation);
-      speakOnPress(button, (slow) =>
-        voice.play(ja, el("#speechStatus"), r, parts, slow, button),
-      );
+      const read = (slow: boolean, cloud = false) => {
+        cancelCloud();
+        voice.play(
+          text,
+          el("#speechStatus"),
+          r,
+          english ? undefined : parts,
+          slow,
+          button,
+          line.lang,
+          cloud,
+        );
+      };
+      press(button, read, (target) => {
+        if (!hasKey()) return read(true);
+        if (translation.contains(target))
+          retryTranslation(text, translation.lang, translation);
+        else read(false, true);
+      });
       list.append(button);
     }
     el("#quiz").hidden = true;
     markFavorite();
-    const more = expand(r, kg).map(
-      (l) => l.name + (l.detail ? " · " + l.detail.meaning : ""),
+    const more = expand(r, kg).map((l) =>
+      english && l.detail
+        ? l.detail.english + " · " + l.name
+        : l.name + (l.detail ? " · " + l.detail.meaning : ""),
     );
     const family = lexicon.parent[index];
     if (family >= 0) {
       const relatives =
         family === index ? (lexicon.members.get(family) ?? []) : [family];
       for (const i of relatives.slice(0, 4))
-        more.push(kg[i].name + " · " + kg[i].meaning);
+        more.push(
+          english
+            ? kg[i].english + " · " + kg[i].name
+            : kg[i].name + " · " + kg[i].meaning,
+        );
     }
     el("#extra").textContent = more.length
       ? t("Related language · not observed") + "\n" + more.join("\n")
@@ -428,15 +503,24 @@ async function run() {
     box.hidden = false;
     box.replaceChildren();
     const q = document.createElement("p");
-    q.textContent = t("What does {0} mean?", current.name);
+    q.textContent = t("What does {0} mean?", label(current));
     box.append(q);
-    for (const c of quizChoices(current, kg)) {
+    for (const c of quizChoices(
+      current,
+      english
+        ? kg.filter(
+            (x) => x.english !== current.english && x.name !== current.name,
+          )
+        : kg,
+    )) {
       const b = document.createElement("button");
-      b.textContent = c.meaning;
+      b.textContent = english ? japanese(c) : c.meaning;
       b.onclick = () => {
         const right = c.uid === current.uid;
         record(right ? "quiz-right" : "quiz-wrong").catch(fail);
-        q.textContent = right ? "✓ " + t("Correct") : "✗ " + current.meaning;
+        q.textContent = right
+          ? "✓ " + t("Correct")
+          : "✗ " + (english ? japanese(current) : current.meaning);
         box.querySelectorAll("button").forEach((x) => (x.disabled = true));
       };
       box.append(b);
@@ -461,13 +545,25 @@ async function run() {
     reference: Uint8Array | undefined,
     follow: ReturnType<typeof anchor> = null;
   cloudReader(
-    () => source,
+    () => (placement ? still : source),
     nav.show,
     kg,
     (r) => {
       show(r);
       el("#recognitionFeedback").hidden = true;
     },
+    (text, lang, cloud) =>
+      voice.play(
+        text,
+        el("#cloudStatus"),
+        undefined,
+        undefined,
+        false,
+        undefined,
+        lang,
+        cloud,
+      ),
+    voice.stop,
   );
   const choices = el("#choices"),
     candidates = el("#candidates"),
@@ -480,6 +576,7 @@ async function run() {
   }
   function suggest(list: Choice[], box: Box, vector?: Float32Array) {
     if (locked || !choices.hidden || !list.length || !box) return;
+    const seen = new Set<string>();
     for (const c of list) {
       const r = kg[c.index];
       if (!r || (state[r.uid]?.hiddenUntil ?? 0) > day()) continue;
@@ -488,10 +585,15 @@ async function run() {
       const btn = document.createElement("button");
       const title = document.createElement("b"),
         subtitle = document.createElement("small");
-      title.lang = "ja";
-      title.textContent = r.name;
-      subtitle.textContent =
-        locale === "zh" && usageBySense[r.uid]?.zh
+      if (english && seen.has(r.english)) continue;
+      seen.add(r.english);
+      title.lang = english ? "en" : "ja";
+      title.textContent = label(r);
+      subtitle.textContent = english
+        ? locale === "zh"
+          ? usageBySense[r.uid].zh
+          : r.name
+        : locale === "zh" && usageBySense[r.uid]?.zh
           ? usageBySense[r.uid].zh
           : r.meaning.split(",")[0].split(" (")[0];
       btn.append(title, subtitle);
@@ -614,10 +716,11 @@ async function run() {
   window.addEventListener("resize", () => {
     if (placement) paint();
   });
-  again.onclick = () => {
+  const retry = () => {
     reset();
     status.textContent = t("Hold steady · Tap an object to focus");
   };
+  press(again, retry, () => (hasKey() ? el("#cloud").click() : retry()));
   for (const id of ["#gallery", "#settings"])
     el<HTMLButtonElement>(id).disabled = false;
   boot.stage(18);
@@ -696,7 +799,7 @@ async function run() {
         tag.id = "tag" + t.key;
         tag.className = "tag";
         requestAnimationFrame(() => tag?.classList.add("moving"));
-        tag.innerHTML = `<button lang="ja"><span class="name"></span><span class="reading"></span></button><div class="arrow"></div><div class="dot"></div>`;
+        tag.innerHTML = `<button lang="${english ? "en" : "ja"}"><span class="name"></span><span class="reading"></span></button><div class="arrow"></div><div class="dot"></div>`;
         const btn = tag.querySelector("button")!;
         let held = false,
           timer = 0,
@@ -761,9 +864,10 @@ async function run() {
       }
       const name = tag.querySelector(".name")!,
         reading = tag.querySelector(".reading")!;
-      const title = (state[r.uid]?.favorite ? "★ " : "") + r.name;
+      const title = (state[r.uid]?.favorite ? "★ " : "") + label(r);
       if (name.textContent !== title) name.textContent = title;
       const kana =
+        english ||
         r.reading === r.name ||
         ruby.value === "never" ||
         (ruby.value === "later" && now - t.since < 3000)
@@ -1031,7 +1135,8 @@ async function run() {
         img.src = url;
         await img.decode();
         if (stamp !== epoch) return;
-        video.style.background = "center / contain url(" + url + ")";
+        video.style.background =
+          "#171719 center / contain no-repeat url(" + url + ")";
         source = img;
       } else {
         if (file) {

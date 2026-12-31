@@ -52,6 +52,7 @@ export function semanticSearch(
   ]);
   const index = kg.map((r) => ({
     name: kana(r.name),
+    english: kana(r.english ?? ""),
     reading: kana(r.reading),
     meaning: kana(r.meaning),
     zh: usage[r.uid]?.zh || "",
@@ -65,13 +66,16 @@ export function semanticSearch(
     for (const [i, r] of index.entries()) {
       const exact = [
         r.name,
+        r.english,
         r.reading,
         r.zh,
         ...r.meaning.split(/, | \(/),
       ].includes(q);
       const literal =
         exact ||
-        [r.name, r.reading, r.zh, r.meaning].some((s) => s.includes(q));
+        [r.name, r.english, r.reading, r.zh, r.meaning].some((s) =>
+          s.includes(q),
+        );
       if (literal) result.set(kg[i].uid, exact ? 4 : 3);
       if (exact) seeds.push(i);
       if (!literal && matches.some(([, words]) => words.includes(kg[i].name)))

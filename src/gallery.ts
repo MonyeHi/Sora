@@ -1,3 +1,5 @@
+import { press, hasKey } from "./retry.ts";
+import { english, label } from "./study.ts";
 import { semanticSearch, kana } from "./search.ts";
 import type { Ask } from "./confirm.ts";
 import { locale, t } from "./locale.ts";
@@ -63,7 +65,7 @@ export function gallery(
   fail: (e: unknown) => void,
   present: (page: HTMLElement) => void,
   memory: Awaited<ReturnType<typeof import("./examples.ts").visualMemory>>,
-  playWord: (r: Concept) => void,
+  playWord: (r: Concept, slow?: boolean, cloud?: boolean) => void,
   usageBySense: Record<string, Usage>,
   neighbors: number[][],
   ask: Ask,
@@ -191,7 +193,9 @@ export function gallery(
       const relevance = (matches.get(b.uid) ?? 0) - (matches.get(a.uid) ?? 0);
       if (relevance) return relevance;
       if (order.value === "kana")
-        return collator.compare(kana(a.reading), kana(b.reading));
+        return english
+          ? a.english.localeCompare(b.english, "en")
+          : collator.compare(kana(a.reading), kana(b.reading));
       const x = state[a.uid],
         y = state[b.uid];
       if (order.value === "seen")
@@ -218,11 +222,21 @@ export function gallery(
       const title = document.createElement("strong"),
         reading = document.createElement("span"),
         meaning = document.createElement("span");
-      title.lang = reading.lang = "ja";
-      title.textContent = (state[r.uid].favorite ? "★ " : "") + r.name;
-      reading.textContent = r.reading !== r.name ? r.reading : "";
-      meaning.textContent =
-        locale === "zh" && usageBySense[r.uid]?.zh
+      title.lang = english ? "en" : "ja";
+      reading.lang = "ja";
+      title.textContent = (state[r.uid].favorite ? "★ " : "") + label(r);
+      reading.textContent = english
+        ? r.name
+        : r.reading !== r.name
+          ? r.reading
+          : "";
+      meaning.textContent = english
+        ? locale === "zh"
+          ? usageBySense[r.uid].zh
+          : r.reading === r.name
+            ? ""
+            : r.reading
+        : locale === "zh" && usageBySense[r.uid]?.zh
           ? usageBySense[r.uid].zh
           : r.meaning.split(/,| \(/)[0];
       meaning.className = "gloss";
@@ -239,21 +253,25 @@ export function gallery(
       if (list) {
         const hear = document.createElement("button");
         hear.className = "hear";
-        hear.setAttribute("aria-label", t("Listen to") + " " + r.name);
+        hear.setAttribute("aria-label", t("Listen to") + " " + label(r));
         hear.innerHTML =
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
-        hear.onclick = () => playWord(r);
+        press(
+          hear,
+          (slow) => playWord(r, slow),
+          () => playWord(r, !hasKey(), hasKey()),
+        );
         item.append(hear);
       } else if (toggle.checked) {
         const picture = document.createElement("div");
         picture.className = "picture";
-        picture.textContent = r.name.slice(0, 4);
+        picture.textContent = english ? r.english : r.name.slice(0, 4);
         picture.setAttribute("aria-hidden", "true");
         tile.prepend(picture);
         savedPhoto(db, r)
           .then((p) => {
             if (p && toggle.checked && tile.isConnected)
-              picture.replaceChildren(thumbnail(p, r.name));
+              picture.replaceChildren(thumbnail(p, label(r)));
           })
           .catch(fail);
       }
@@ -300,6 +318,13 @@ export function gallery(
       dt.textContent = label;
       dd.textContent = value;
       info.append(dt, dd);
+    }
+    if (english && r.englishRank) {
+      const term = document.createElement("dt"),
+        rank = document.createElement("dd");
+      term.textContent = t("English frequency rank");
+      rank.textContent = r.englishRank.toLocaleString(locale);
+      info.append(term, rank);
     }
     panel.append(info);
     if (!toggle.checked) return;
@@ -388,7 +413,7 @@ export function gallery(
     if (!saved?.signature || !different(saved.signature, latest)) return true;
     pip.replaceChildren(
       thumbnail(saved, r.name),
-      document.createTextNode(t("Earlier") + " · " + r.name),
+      document.createTextNode(t("Earlier") + " · " + label(r)),
     );
     pip.hidden = false;
     pip.onclick = () => {

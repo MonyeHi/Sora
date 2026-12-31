@@ -646,7 +646,7 @@ for (const r of kg) {
     for (const part of parts) if (full || part !== r.reading) sounds.add(part);
     return [
       text,
-      en.replaceAll("#", gloss).replace(/ a ([aeiou])/i, " an $1"),
+      en.replaceAll("#", r.english || gloss).replace(/ a ([aeiou])/i, " an $1"),
       cn?.replaceAll("%", zh) ?? "",
       parts,
     ];

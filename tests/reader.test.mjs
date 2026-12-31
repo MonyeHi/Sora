@@ -49,3 +49,26 @@ test("Half tempo doubles duration without transposing a voice-frequency tone", (
   const crossings = output.filter((v, i) => v > 0 && output[i - 1] <= 0).length;
   assert.ok(Math.abs(crossings / 2 - 220) < 3);
 });
+test("English labels preserve every recognition offset and have no broken glossary fragments", () => {
+  assert.equal(kg.length, 5000);
+  for (const [index, r] of kg.entries()) {
+    assert.equal(r.offset, index * 768);
+    assert.ok(
+      r.english && r.english.length <= 36 && !/[一-鿿()]|  /.test(r.english),
+      r.name,
+    );
+    if (r.englishRank)
+      assert.ok(Number.isInteger(r.englishRank) && r.englishRank > 0);
+  }
+  for (const [name, en] of [
+    ["一匹", "small animal"],
+    ["豆汁", "soybean paste"],
+    ["書房", "study room"],
+    ["猫", "cat"],
+    ["犬", "dog"],
+  ]) {
+    const r = kg.find((x) => x.name === name);
+    assert.equal(r.english, en);
+    assert.equal(semanticSearch(kg, usage, related)(en).get(r.uid), 4);
+  }
+});

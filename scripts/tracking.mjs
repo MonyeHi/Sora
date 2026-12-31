@@ -108,7 +108,7 @@ try {
   });
   await click("#settings");
   await loc("#remember").check();
-  await click("#prefs form button");
+  await click("#prefs .pageBar button");
   await click("#start");
   await loc("#choices").waitFor();
   let calls = 0;
@@ -178,7 +178,7 @@ try {
   await click("#accept");
   await page.waitForFunction(() => window.saved === 0);
   await loc("#remember").uncheck();
-  await click("#prefs form button");
+  await click("#prefs .pageBar button");
   await page.evaluate(() => {
     window.uncertain = false;
     window.count = 0;

@@ -3,8 +3,8 @@ import type { Concept } from "./knowledge.ts";
 export function snapshots(state: State, kg: Concept[]) {
   const byID = new Map(kg.map((r) => [r.uid, r]));
   const lines = [
-    "Sora · Japanese word list",
-    "Word · Reading · Meaning · Status · Encounters · Sense",
+    "Sora · Japanese / English word list",
+    "Word · Reading · Meaning · Status · Encounters · Sense · English",
   ];
   for (const [uid, m] of Object.entries(state).sort()) {
     const r = byID.get(uid);
@@ -16,6 +16,7 @@ export function snapshots(state: State, kg: Concept[]) {
         statusOf(m) + (m.favorite ? " ★" : ""),
         m.encounters,
         uid,
+        r?.english,
       ].join(" · "),
     );
   }

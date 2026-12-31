@@ -3,6 +3,8 @@ export type Concept = {
   id: string;
   uid: string;
   name: string;
+  english: string;
+  englishRank?: number;
   reading: string;
   meaning: string;
   level: string | null;
