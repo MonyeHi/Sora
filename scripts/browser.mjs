@@ -92,11 +92,18 @@ try {
   await page.locator("#cards img").first().waitFor();
   assert.match(await page.locator("#progress").innerText(), /1 of [0-9]+/);
   await page.locator("#cards button").first().click();
-  await page.locator("#photoPanel img").first().waitFor();
-  await page.locator("#photoPanel .composition").waitFor();
+  await page.locator("#photoPreview img").first().waitFor();
+  await page.locator("#photoPreview .composition").waitFor();
+  await page.click("#foldPhoto");
+  assert.equal(await page.isVisible(".composition"), false);
+  await page.click("#foldPhoto");
+  await page.click("#removePhoto");
+  await page.click("#cancel");
+  await page.waitForSelector(".composition");
+  await page.click("#more summary");
   await page.getByText("Forget visual example", { exact: true }).click();
-  page.once("dialog", (d) => d.accept());
   await page.getByText("Remember this photo", { exact: true }).click();
+  await page.click("#accept");
   await page.getByText("Forget visual example", { exact: true }).waitFor();
   await page.locator("#known").click();
   await page.locator("#album form button").click();
@@ -169,17 +176,36 @@ try {
   await page.locator("#listMode").click();
   await page.locator("#search").fill("unknown result");
   assert.equal(await page.locator("#cards article").count(), 0);
+  await page.locator("#search").fill("pets");
+  assert.equal(await page.locator("#cards article").count(), 1);
   await page.locator("#search").fill("ネコ");
   await page.locator("#cards .hear").click();
   await page.waitForFunction(() => window.playbacks.length === 1);
   await page.locator("#cards strong").click();
   await page.locator("#listen").click();
   await page.waitForFunction(() => window.playbacks.length === 2);
-  page.once("dialog", (d) => d.dismiss());
+  const examples = page.locator("#sentences button");
+  assert.equal(await examples.count(), 3);
+  await examples.first().click();
+  await page.waitForFunction(() => window.playbacks.length === 3);
+  await examples.last().click({ delay: 650 });
+  await page.waitForTimeout(400);
+  assert.deepEqual(
+    await page.evaluate(() =>
+      window.playbacks.slice(2).map((a) => Number(a[1].toFixed(2))),
+    ),
+    [0.8, 0.5],
+  );
+  await page.click("#removePhoto");
+  await page.click("#accept");
+  await page.waitForSelector("#photoFrame", { state: "detached" });
+  assert.equal(await page.locator("#cards article").count(), 1);
+  await page.click("#more summary");
+  await page.click("#deleteScan");
+  await page.click("#cancel");
   await page.locator("#deleteScan").click();
   assert.equal(await page.locator("#cards article").count(), 1);
-  page.once("dialog", (d) => d.accept());
-  await page.locator("#deleteScan").click();
+  await page.click("#accept");
   await page.locator("#deleteScan").waitFor({ state: "hidden" });
   assert.equal(await page.locator("#cards article").count(), 0);
   assert.match(await page.locator("#memoryStatus").textContent(), /^0 saved/);

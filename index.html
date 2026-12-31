@@ -6,12 +6,13 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#fafaf9" />
+    <meta name="theme-color" content="#faf8f4" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="icon" href="icon.svg" />
     <title>Sora · Japanese in view</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="brand.css" />
   </head>
   <body>
     <video playsinline muted autoplay></video>
@@ -29,11 +30,11 @@
             d="M8 3H5Q3 3 3 5V8M16 3H19Q21 3 21 5V8M3 16V19Q3 21 5 21H8M16 21H19Q21 21 21 19V16M16.5 12a4.5 4.5 0 1 0-9 0a4.5 4.5 0 1 0 9 0"
           /></svg
         >Sora</b
-      ><button id="gallery">
+      ><button id="gallery" disabled>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
         >Gallery</button
-      ><button id="settings" aria-label="Settings" title="Settings">
+      ><button id="settings" disabled aria-label="Settings" title="Settings">
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path
             d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
@@ -73,10 +74,11 @@
           </button>
         </div>
         <input type="file" accept="image/*,video/*" hidden />
-        <div id="download" hidden>
-          <progress id="bar" max="100" value="0"></progress>
+        <div id="download">
+          <progress id="bar" max="100" aria-labelledby="install"></progress>
           <div class="availability">
-            <p id="install">Preparing…</p>
+            <p id="install" role="status">Preparing…</p>
+            <button hidden id="refresh">Refresh</button>
             <button id="installApp" hidden>
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
@@ -92,7 +94,7 @@
         <div>Which one fits?</div>
         <div id="candidates"></div>
       </section>
-      <output aria-live="polite">Loading vision model…</output
+      <output aria-live="polite"></output
       ><button id="again" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" /></svg
@@ -104,37 +106,69 @@
         </svg>
       </button>
     </footer>
-    <dialog>
+    <dialog id="wordCard" aria-labelledby="headword">
       <div class="sheetHead">
-        <form method="dialog"><button aria-label="Close">×</button></form>
         <small id="kind"></small>
-      </div>
-      <div class="wordHeading">
-        <h2 lang="ja"></h2>
-        <button id="listen" aria-label="Listen to word">
+        <button id="favorite" aria-label="Favorite" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+            <path
+              d="m12 3 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 10l6.5-1z"
+            />
           </svg>
         </button>
+        <form method="dialog">
+          <button aria-label="Close">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6" /></svg>
+          </button>
+        </form>
       </div>
-      <p id="reading" lang="ja"></p>
+      <h2 id="headword" lang="ja">
+        <button id="listen" aria-label="Listen to word">
+          <span id="surface"></span><span id="reading"></span>
+        </button>
+      </h2>
       <p id="meaning"></p>
-      <div id="photoPanel"></div>
-      <button id="example" lang="ja" title="Listen to example"></button>
-      <div id="quiz" hidden></div>
-      <div id="extra"></div>
-      <div class="actions wrap">
-        <button id="confirm">Correct</button
-        ><button id="wrong">Incorrect</button
-        ><button id="favorite">☆ Save</button
-        ><button id="quizbtn">Quiz me</button><button id="hide">Hide 7d</button>
+      <div id="photoPreview"></div>
+      <div class="exampleTitle">
+        <h3>Examples</h3>
+        <small>Tap to hear · Hold for ½ speed</small>
       </div>
-      <div class="actions">
-        <button id="new">New to me</button
-        ><button id="known">I know this</button>
-      </div>
-      <button id="deleteScan" class="remove" hidden>Delete scan record</button>
-      <small role="status" id="speechStatus"></small>
+      <div id="sentences"></div>
+      <small id="speechStatus" role="status"></small>
+
+      <details id="more">
+        <summary>Scan details &amp; options</summary>
+        <div class="actions familiarity">
+          <button id="new">New to me</button
+          ><button id="known">I know this</button>
+        </div>
+        <div id="photoPanel"></div>
+        <div id="extra"></div>
+        <div class="actions wrap">
+          <div id="recognitionFeedback">
+            <button id="confirm">Correct</button
+            ><button id="wrong">Incorrect</button>
+          </div>
+          <button id="quizbtn">Quiz me</button
+          ><button id="hide">Hide 7d</button>
+        </div>
+        <div id="quiz" hidden></div>
+        <button id="deleteScan" class="remove" hidden>
+          Delete scan record
+        </button>
+      </details>
+    </dialog>
+    <dialog
+      id="confirmation"
+      aria-labelledby="approvalTitle"
+      aria-describedby="approvalBody"
+    >
+      <h2 id="approvalTitle"></h2>
+      <p id="approvalBody"></p>
+      <form method="dialog">
+        <button id="cancel" autofocus value="cancel">Cancel</button
+        ><button id="accept" value="accept"></button>
+      </form>
     </dialog>
     <dialog id="installGuide" aria-labelledby="guideTitle">
       <div class="sheetHead">
@@ -172,6 +206,16 @@
         <h2 id="prefsTitle">Settings</h2>
       </div>
       <div class="pageBody">
+        <h3>Language</h3>
+        <div class="group">
+          <label
+            >Interface<select id="language">
+              <option value="en">English</option>
+              <option value="zh">简体中文</option>
+              <option value="ja">日本語</option>
+            </select></label
+          ><label>Study language<span>日本語</span></label>
+        </div>
         <h3>Gallery &amp; privacy</h3>
         <div class="group">
           <label

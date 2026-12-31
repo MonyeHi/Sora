@@ -1,3 +1,4 @@
+import { asset, studyPack } from "./pack.ts";
 export type Concept = {
   id: string;
   uid: string;
@@ -16,7 +17,7 @@ export type Concept = {
   phrase?: string;
 };
 export const knowledge = async (): Promise<Concept[]> =>
-  (await fetch(import.meta.env.BASE_URL + "kg.json")).json();
+  (await fetch(asset(studyPack.vocabulary))).json();
 export function expand(row: Concept, kg: Concept[]) {
   return row.links
     .slice(0, 5)

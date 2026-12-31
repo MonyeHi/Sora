@@ -1,3 +1,5 @@
+import type { Ask } from "./confirm.ts";
+import { t } from "./locale.ts";
 import { readLocal, storeLocal } from "./evidence.ts";
 import type { Example } from "./recognition.ts";
 import type { Concept } from "./knowledge.ts";
@@ -5,6 +7,7 @@ import type { Concept } from "./knowledge.ts";
 export async function visualMemory(
   db: IDBDatabase,
   fail: (e: unknown) => void,
+  ask: Ask,
 ) {
   const key = "visual-examples:siglip2-w8a8-v1";
   const enabled = document.querySelector<HTMLInputElement>("#remember")!;
@@ -24,12 +27,14 @@ export async function visualMemory(
   function sync() {
     enabled.parentElement!.hidden = !photos.checked;
     status.hidden = !active();
-    status.textContent =
-      rows.length +
-      " saved · New photos are remembered on this device. About 3 KB per word.";
+    status.textContent = t(
+      "{0} saved · New photos are remembered on this device. About 3 KB per word.",
+      rows.length,
+    );
     clear.hidden = !rows.length;
     worker?.postMessage({ examples: active() ? rows : [] });
   }
+  window.addEventListener("sora-language", sync);
   async function save(next: Example[]) {
     const prev = rows;
     rows = next;
@@ -61,10 +66,13 @@ export async function visualMemory(
     generation++;
     sync();
   });
-  clear.onclick = () => {
+  clear.onclick = async () => {
     if (
-      confirm(
-        "Clear visual examples? Your Gallery and learning history will stay.",
+      await ask(
+        "Clear visual examples",
+        t(
+          "Clear visual examples? Your Gallery and learning history will stay.",
+        ),
       )
     ) {
       localStorage["sora.indexed"] = "done";
@@ -98,8 +106,8 @@ export async function visualMemory(
     const known = () => rows.some((e) => e.uid === r.uid);
     const label = () => {
       btn.textContent = known()
-        ? "Forget visual example"
-        : "Remember this photo";
+        ? t("Forget visual example")
+        : t("Remember this photo");
     };
     label();
     btn.onclick = async () => {
@@ -109,11 +117,14 @@ export async function visualMemory(
         if (known()) await remove(r.uid);
         else {
           if (
-            !confirm(
-              "Confirm this photo shows " +
-                r.name +
-                " and use it for recognition on this device?",
-            )
+            !(await ask(
+              "Remember this photo",
+              t(
+                "Confirm this photo shows {0} and use it for recognition on this device?",
+                r.name,
+              ),
+              false,
+            ))
           )
             return;
           await encode(r.uid, img, () => btn.isConnected);
@@ -121,7 +132,7 @@ export async function visualMemory(
         label();
       } catch (e) {
         fail(e);
-        btn.textContent = "Couldn’t update · Retry";
+        btn.textContent = t("Couldn’t update · Retry");
       } finally {
         btn.disabled = false;
       }

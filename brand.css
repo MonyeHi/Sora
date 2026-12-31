@@ -1,0 +1,511 @@
+@font-face {
+  font-family: DM Sans;
+  src: url(/dm-sans.woff2) format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+:root {
+  --paper: #faf8f4;
+  --surface: #fffefa;
+  --wash: #f2efe9;
+  --ink: #202729;
+  --muted: #62686a;
+  --accent: #de502c;
+  --rust: #a9381e;
+  --edge: #e4e0d8;
+  --danger: #ab372c;
+  --ui:
+    "DM Sans", system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP",
+    sans-serif;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --space: clamp(16px, 5vw, 24px);
+  --radius: 18px;
+  --quick: 140ms;
+  --enter: 240ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font: 15px/1.52 var(--ui);
+  color: var(--ink);
+  background: var(--paper);
+}
+:root:lang(zh) {
+  --ui: "DM Sans", system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+:lang(ja) {
+  font-family:
+    "DM Sans", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+header b {
+  font-family: system-ui, sans-serif;
+  color: #19191b;
+}
+header b svg {
+  color: #e75734;
+}
+header button,
+.pageBar button,
+#cards button.hear,
+#search,
+#prefs .group,
+#prefs details,
+#cards article button,
+#cards.wordList:has(article),
+.views button[aria-pressed="true"],
+#choose {
+  background: var(--surface);
+  border-color: var(--edge);
+}
+.pageBar,
+.page {
+  background: var(--paper);
+}
+.pageBar {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+}
+.pageBar h2,
+h1 {
+  letter-spacing: -0.045em;
+  font-weight: 730;
+}
+:lang(zh) h1,
+:lang(ja) h1 {
+  letter-spacing: 0;
+  font-size: 26px;
+}
+.pageBody {
+  padding-top: var(--space);
+}
+#prefs .group,
+#prefs details,
+#cards article > button:first-child {
+  border-radius: var(--radius);
+}
+#prefs h3 {
+  font-size: 15px;
+}
+#prefs select,
+#prefs button:not(.pageBar button),
+.views,
+.sheetHead button,
+dialog button {
+  background: var(--wash);
+  color: var(--ink);
+}
+#start,
+#known,
+#accept,
+:is(#photos, #tags, #remember):checked {
+  background: var(--ink);
+  color: white;
+}
+:is(#photos, #tags, #remember):checked:before {
+  color: white;
+}
+#start,
+#choose {
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 650;
+}
+button,
+select,
+input,
+summary {
+  transition:
+    background var(--quick),
+    color var(--quick),
+    box-shadow var(--quick),
+    scale var(--quick) var(--ease);
+}
+#bar {
+  height: 6px;
+  display: block;
+  margin: 0 auto 10px;
+  max-width: 300px;
+}
+#bar::-webkit-progress-value {
+  transition: width var(--enter) var(--ease);
+}
+#install {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+#bar[hidden] + .availability #install:before {
+  display: inline-block;
+}
+#refresh {
+  font-size: 13px;
+  min-height: 36px;
+  color: var(--rust);
+}
+#cards.wordList article > button:first-child {
+  border-radius: 0;
+}
+#cards .related {
+  color: var(--rust);
+  margin: 2px 12px 0;
+  font-size: 12px;
+  grid-column: 1/-1;
+}
+#cards .gloss {
+  color: var(--muted);
+}
+#cards strong {
+  color: var(--ink);
+}
+#cards.wordList article {
+  border-color: var(--edge);
+}
+#cards .picture {
+  background: var(--wash);
+  color: var(--muted);
+}
+#cards .picture:has(img) {
+  background: var(--edge);
+}
+#labels .tag button {
+  color: var(--ink);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 90px #1b232933;
+  border-radius: 24px;
+  --pad: var(--space);
+  overscroll-behavior: contain;
+  scroll-padding-block: 68px 24px;
+  max-height: calc(100dvh - 40px);
+}
+dialog::backdrop {
+  background: #14202266;
+  backdrop-filter: blur(7px);
+}
+.sheetHead {
+  background: var(--surface);
+  border-color: var(--edge);
+}
+#wordCard {
+  width: min(460px, calc(100vw - 28px));
+  padding: 0 var(--pad) max(8px, env(safe-area-inset-bottom));
+  max-height: min(880px, 90dvh);
+  overflow-y: auto;
+}
+#wordCard .sheetHead {
+  padding-block: 10px 6px;
+  border: 0;
+  margin-bottom: 0;
+  gap: 6px;
+  z-index: 4;
+}
+#wordCard .sheetHead button {
+  height: 40px;
+  min-height: 40px;
+  width: 40px;
+  padding: 0;
+  box-shadow: none;
+  border: none;
+}
+#wordCard .sheetHead svg {
+  width: 20px;
+  height: 20px;
+}
+#wordCard #favorite {
+  background: none;
+  color: var(--muted);
+}
+#favorite[aria-pressed="true"] svg {
+  fill: var(--accent);
+  color: var(--accent);
+}
+#kind {
+  margin-right: auto;
+  line-height: 1.4;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.045em;
+  background: #f9e7db;
+  color: var(--rust);
+  padding: 5px 10px;
+}
+#headword {
+  margin: 0;
+}
+#wordCard #listen {
+  padding: 0;
+  min-height: 0;
+  height: auto;
+  width: auto;
+  max-width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: start;
+  align-items: baseline;
+  gap: 4px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#surface {
+  font-family: var(--mincho);
+  font-size: clamp(32px, 10vw, 46px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+#reading {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 450;
+  letter-spacing: 0.035em;
+}
+#meaning {
+  font-size: 17px;
+  margin: 5px 0 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#photoPreview:empty {
+  display: none;
+}
+#photoPreview {
+  position: relative;
+  margin: 12px 0 16px;
+}
+#photoFrame {
+  position: relative;
+}
+.composition {
+  display: block;
+  width: 100%;
+  height: clamp(116px, 23dvh, 255px);
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+#wordCard #removePhoto,
+#wordCard #foldPhoto[aria-expanded="true"] {
+  position: absolute;
+  z-index: 1;
+  background: #182022aa;
+  color: white;
+  backdrop-filter: blur(10px);
+  border: none;
+  min-height: 40px;
+  box-shadow: none;
+}
+#wordCard #removePhoto {
+  top: 9px;
+  right: 9px;
+  border-radius: 50%;
+  width: 40px;
+  padding: 0;
+}
+#wordCard #foldPhoto {
+  border: none;
+  box-shadow: none;
+  font-size: 13px;
+  border-radius: 99px;
+  padding: 8px 14px;
+  min-height: 40px;
+}
+#wordCard #foldPhoto[aria-expanded="true"] {
+  bottom: 9px;
+  left: 9px;
+}
+#foldPhoto:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 135deg;
+}
+#foldPhoto[aria-expanded="true"]:before {
+  rotate: -45deg;
+}
+.exampleTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  margin: 20px 0 6px;
+}
+.exampleTitle h3 {
+  font-size: 14px;
+  font-weight: 720;
+}
+.exampleTitle small {
+  font-size: 12px;
+}
+#sentences button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  line-height: 1.55;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 10px 0;
+}
+#sentences button + button,
+#more {
+  border-top: 1px solid var(--edge);
+}
+#sentences button span {
+  font-size: 17px;
+  font-weight: 520;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+#sentences button small {
+  display: block;
+  font-weight: 420;
+  font-size: 14px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+#sentences button,
+#listen {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+#sentences button:active,
+#sentences button.slow,
+#listen.slow {
+  color: var(--rust);
+}
+#more {
+  margin-top: 6px;
+  padding: 0 0 6px;
+}
+#more summary {
+  font-size: 14px;
+  list-style: none;
+  padding: 16px 6px 12px 0;
+  color: var(--muted);
+}
+#more .wrap {
+  grid-template-columns: 1fr 1fr;
+}
+#recognitionFeedback {
+  display: contents;
+}
+#more #deleteScan {
+  border: none;
+  color: var(--danger);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 550;
+  margin: 10px 0;
+}
+#photoPanel {
+  margin-top: 10px;
+  gap: 6px;
+}
+#photoPanel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  font-size: 13px;
+  margin: 6px 0;
+}
+#photoPanel dt {
+  color: var(--muted);
+}
+#photoPanel dd {
+  text-align: right;
+  margin: 0;
+}
+#confirmation {
+  width: min(380px, calc(100vw - 40px));
+  padding: 24px;
+}
+#confirmation h2 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+#confirmation p {
+  margin: 10px 0 20px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#confirmation form {
+  display: flex;
+  gap: 10px;
+  float: none;
+  flex-wrap: wrap;
+}
+#confirmation button {
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 14px;
+  flex: 1 1 110px;
+  min-height: 46px;
+  padding: 10px;
+}
+#confirmation button.danger {
+  background: var(--danger);
+  color: white;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes showPage {
+  from {
+    opacity: 0.35;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  #more[open] > div,
+  #photoFrame:not([hidden]) {
+    animation: rise var(--enter) var(--ease);
+  }
+  .page:not([hidden]) .pageBody {
+    animation: showPage var(--enter) var(--ease);
+  }
+}
+@media (max-height: 570px) {
+  #wordCard {
+    max-height: 95dvh;
+  }
+  .composition {
+    height: 125px;
+  }
+}
+@media (max-width: 365px) {
+  #wordCard {
+    --pad: 16px;
+  }
+  .exampleTitle small {
+    font-size: 11px;
+  }
+  .views button {
+    font-size: 12px;
+  }
+}

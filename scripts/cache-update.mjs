@@ -19,7 +19,7 @@ const server = createServer(({ url }, res) => {
       worker.replace(/sora-app-[a-f0-9]{16}/, "sora-app-test-" + version),
     );
   }
-  if (version && assets.includes(path)) {
+  if (version === 2 || (version && assets.includes(path))) {
     blocked++;
     res.writeHead(503);
     return res.end();
@@ -44,6 +44,10 @@ try {
   await page.goto("http://127.0.0.1:" + server.address().port + "/Sora/");
   assert.ok(assets.includes("image.onnx"));
   await page.evaluate(async (paths) => {
+    window.progress = [];
+    navigator.serviceWorker.addEventListener("message", (e) =>
+      window.progress.push(e.data),
+    );
     const old = await caches.open("sora-app-legacy");
     await old.addAll(paths);
   }, assets);
@@ -65,6 +69,15 @@ try {
       { timeout: 60000 },
     );
     assert.equal(blocked, 0);
+    await page.waitForFunction(
+      () => window.progress.at(-1)?.pct === 100,
+      null,
+      { timeout: 5000 },
+    );
+    const progress = await page.evaluate(() => window.progress.splice(0));
+    assert.equal(progress.at(-1).pct, 100);
+    assert.equal(progress.at(-1).update, version === 2);
+    if (version === 2) assert.equal(progress.at(-1).total, 0);
     const keys = await page.evaluate(() => caches.keys());
     assert.equal(
       keys.filter((k) => k.startsWith("sora-model-")).length,

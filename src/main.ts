@@ -1,4 +1,9 @@
-import { pronunciation } from "./speech.ts";
+import { confirmations } from "./confirm.ts";
+import { asset, studyPack, usage } from "./pack.ts";
+import { startup } from "./startup.ts";
+import { t, locale, localize } from "./locale.ts";
+
+import { pronunciation, speakOnPress } from "./speech.ts";
 import { visualMemory } from "./examples.ts";
 import { vocabulary, type Choice } from "./recognition.ts";
 import type { Box } from "./grounding.ts";
@@ -41,39 +46,14 @@ const installer = installApp(
   el<HTMLButtonElement>("#installApp"),
   el<HTMLDialogElement>("#installGuide"),
 );
-let installation: Promise<unknown> = Promise.resolve();
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.addEventListener("message", (e) => {
-    if (e.data?.type !== "sora-download") return;
-    el("#download").hidden = e.data.pct >= 100;
-    el<HTMLProgressElement>("#bar").value = e.data.pct;
-    el("#install").textContent = `Offline setup · ${e.data.pct}%`;
-  });
-  installation = navigator.serviceWorker
-    .register(import.meta.env.BASE_URL + "sw.js")
-    .then(async (registration) => {
-      if (!registration.active && registration.installing)
-        await new Promise<void>((ok, fail) => {
-          const worker = registration.installing!;
-          worker.onstatechange = () => {
-            if (worker.state === "activated") ok();
-            if (worker.state === "redundant") fail();
-          };
-        });
-      return navigator.serviceWorker.ready;
-    })
-    .then(() => {
-      el("#download").hidden = false;
-      el<HTMLProgressElement>("#bar").hidden = true;
-      el("#install").textContent = "Available offline";
-      installer.ready();
-    })
-    .catch(() => (el("#install").textContent = "Offline installation failed"));
-} else el("#install").textContent = "Use HTTPS for camera and offline access";
+localize();
+const boot = startup(installer.ready);
 async function run() {
+  await boot.installation;
   const db = await openStore(),
     state = await load(db),
-    kg = await knowledge();
+    kg = await knowledge(),
+    usageBySense = await usage();
   const policy = {
     profiles: await (
       await fetch(import.meta.env.BASE_URL + "profiles.json")
@@ -91,8 +71,10 @@ async function run() {
     token = el<HTMLInputElement>("#token"),
     pull = el<HTMLButtonElement>("#pull");
   const passphrase = el<HTMLInputElement>("#pass");
+  let lastReport = "";
   const report = (text: string) => {
-    el("#backup").textContent = text;
+    lastReport = text;
+    el("#backup").textContent = t(text);
   };
   const persist = () =>
     save(db, state, kg, report).catch((e) => {
@@ -102,16 +84,21 @@ async function run() {
   const vaultStatus = async () => {
     const saved = await readLocal<Vault>(db, "vault");
     el("#vault").textContent = saved
-      ? "Encrypted token saved for " + saved.repo
-      : "No token saved.";
+      ? t("Encrypted token saved for {0}", saved.repo)
+      : t("No token saved.");
     el("#forget").hidden = !saved;
   };
+  window.addEventListener("sora-language", () => {
+    vaultStatus();
+    if (lastReport) report(lastReport);
+  });
   await vaultStatus();
   el("#forget").onclick = async () => {
     if (
-      !confirm(
+      !(await ask(
+        "Forget saved token",
         "Remove the encrypted GitHub token from this device? Learning records will stay.",
-      )
+      ))
     )
       return;
     await storeLocal(db, "vault");
@@ -181,6 +168,7 @@ async function run() {
   };
   const exit = el<HTMLButtonElement>("#exit");
   const nav = navigation(video, exit);
+  const ask = confirmations(nav.show);
   installer.connect(nav.show);
   el("#settings").onclick = () => nav.showPage(settings);
   settings.addEventListener("pageclose", () => {
@@ -194,7 +182,7 @@ async function run() {
     passphrase.value = "";
     token.value = "";
     pull.disabled = true;
-    el("#sync").textContent = "Reading learning records…";
+    el("#sync").textContent = t("Reading learning records…");
     try {
       const encrypted = entered
         ? await seal(repository, entered, password)
@@ -215,8 +203,11 @@ async function run() {
       await persist();
       localStorage["sora.repo"] = repository;
 
-      el("#sync").textContent =
-        "Matched " + n + " of " + pack.rows.length + " learning records.";
+      el("#sync").textContent = t(
+        "Matched {0} of {1} learning records.",
+        n,
+        pack.rows.length,
+      );
     } catch (e) {
       el("#sync").textContent = String(e);
     } finally {
@@ -257,7 +248,7 @@ async function run() {
           : importYomu(state, kg, data);
       await persist();
 
-      el("#sync").textContent = `Imported ${n} records`;
+      el("#sync").textContent = t("Imported {0} records", n);
     } catch (err) {
       el("#sync").textContent = String(err);
     }
@@ -269,7 +260,7 @@ async function run() {
       el(dialog.open ? "#speechStatus" : "#galleryStatus"),
       r,
     );
-  const memory = await visualMemory(db, fail);
+  const memory = await visualMemory(db, fail, ask);
   const lexicon = vocabulary(kg);
   const album = gallery(
     db,
@@ -280,6 +271,9 @@ async function run() {
     nav.showPage,
     memory,
     playWord,
+    usageBySense,
+    await (await fetch(asset(studyPack.related))).json(),
+    ask,
   );
   const snapshot = document.createElement("canvas");
   let openedAt = 0;
@@ -288,11 +282,13 @@ async function run() {
   remove.onclick = async () => {
     if (
       album.sheet.hidden ||
-      !confirm(
-        "Delete the scan record for " +
-          current.name +
-          "? Its sightings, saved photo and visual example will be removed. Study progress will stay.",
-      )
+      !(await ask(
+        "Delete scan record",
+        t(
+          "Delete the scan record for {0}? Its sightings, saved photo and visual example will be removed. Study progress will stay.",
+          current.name,
+        ),
+      ))
     )
       return;
     const uid = current.uid;
@@ -313,8 +309,9 @@ async function run() {
         dialog.close();
       }
     } catch {
-      el("#speechStatus").textContent =
-        "Could not delete this scan. Please retry.";
+      el("#speechStatus").textContent = t(
+        "Could not delete this scan. Please retry.",
+      );
     } finally {
       remove.disabled = false;
     }
@@ -324,25 +321,49 @@ async function run() {
     if (!album.sheet.hidden) album.render();
     if (performance.now() - openedAt >= 3000) record("study").catch(fail);
   };
+  const markFavorite = () => {
+    el("#favorite").setAttribute(
+      "aria-pressed",
+      String(!!state[current.uid]?.favorite),
+    );
+  };
+  speakOnPress(el<HTMLButtonElement>("#listen"), (slow) =>
+    voice.play(current.reading, el("#speechStatus"), current, undefined, slow),
+  );
   function show(r: Concept) {
     openedAt = performance.now();
     remove.hidden = album.sheet.hidden;
+    el("#recognitionFeedback").hidden = !album.sheet.hidden;
     el("#speechStatus").textContent = "";
     current = r;
-    el("#confirm").textContent = "Correct";
+    el("#confirm").textContent = t("Correct");
     album.details(r).catch(fail);
     const index = kg.indexOf(r);
-    el("#kind").textContent = [r.kind, r.level, lexicon.tier[index]]
-      .filter(Boolean)
-      .join(" · ");
-    el("h2").textContent = r.name;
+    el<HTMLDetailsElement>("#more").open = false;
+    const entry = usageBySense[r.uid];
+    el("#kind").textContent = r.level || "日本語";
+    el("#surface").textContent = r.name;
     el("#reading").textContent = r.reading === r.name ? "" : r.reading;
-    el("#meaning").textContent = r.meaning;
-    el("#example").textContent = r.phrase || "";
+    el("#meaning").textContent =
+      locale === "zh" && entry?.zh ? entry.zh : r.meaning;
+    const list = el("#sentences");
+    list.replaceChildren();
+    for (const [ja, en, zh, parts] of entry.examples) {
+      const button = document.createElement("button");
+      const line = document.createElement("span"),
+        translation = document.createElement("small");
+      line.lang = "ja";
+      line.textContent = ja;
+      translation.lang = locale === "zh" && zh ? "zh" : "en";
+      translation.textContent = locale === "zh" && zh ? zh : en;
+      button.append(line, translation);
+      speakOnPress(button, (slow) =>
+        voice.play(ja, el("#speechStatus"), r, parts, slow),
+      );
+      list.append(button);
+    }
     el("#quiz").hidden = true;
-    el("#favorite").textContent = state[r.uid]?.favorite
-      ? "★ Favorite"
-      : "☆ Favorite";
+    markFavorite();
     const more = expand(r, kg).map(
       (l) => l.name + (l.detail ? " · " + l.detail.meaning : ""),
     );
@@ -354,9 +375,10 @@ async function run() {
         more.push(kg[i].name + " · " + kg[i].meaning);
     }
     el("#extra").textContent = more.length
-      ? "Related language · not observed\n" + more.join("\n")
+      ? t("Related language · not observed") + "\n" + more.join("\n")
       : "";
     nav.show(dialog);
+    dialog.scrollTop = 0;
     record("open").catch(fail);
   }
   const act = (id: string, event: Action, close = false) =>
@@ -373,15 +395,12 @@ async function run() {
       ) {
         memory
           .remember(current.uid, track.vector)
-          ?.then(() => (el("#confirm").textContent = "Remembered"))
+          ?.then(() => (el("#confirm").textContent = t("Remembered")))
           .catch(fail);
       }
-      if (event === "favorite")
-        el("#favorite").textContent = state[current.uid]?.favorite
-          ? "★ Favorite"
-          : "☆ Favorite";
+      if (event === "favorite") markFavorite();
       if (close) {
-        if (locked) status.textContent = "Ready for the next scan";
+        if (locked) status.textContent = t("Ready for the next scan");
         dialog.close();
         paint();
       }
@@ -392,17 +411,12 @@ async function run() {
   act("wrong", "wrong", true);
   act("favorite", "favorite");
   act("hide", "hide", true);
-  el("#listen").onclick = () => {
-    playWord(current);
-  };
-  el("#example").onclick = () =>
-    voice.play(current.phrase || "", el("#speechStatus"), current);
   el("#quizbtn").onclick = () => {
     const box = el("#quiz");
     box.hidden = false;
     box.replaceChildren();
     const q = document.createElement("p");
-    q.textContent = `「${current.name}」 means?`;
+    q.textContent = t("What does {0} mean?", current.name);
     box.append(q);
     for (const c of quizChoices(current, kg)) {
       const b = document.createElement("button");
@@ -410,7 +424,7 @@ async function run() {
       b.onclick = () => {
         const right = c.uid === current.uid;
         record(right ? "quiz-right" : "quiz-wrong").catch(fail);
-        q.textContent = right ? "✓ Correct" : `✗ It is: ${current.meaning}`;
+        q.textContent = right ? "✓ " + t("Correct") : "✗ " + current.meaning;
         box.querySelectorAll("button").forEach((x) => (x.disabled = true));
       };
       box.append(b);
@@ -455,7 +469,10 @@ async function run() {
         subtitle = document.createElement("small");
       title.lang = "ja";
       title.textContent = r.name;
-      subtitle.textContent = r.meaning.split(",")[0].split(" (")[0];
+      subtitle.textContent =
+        locale === "zh" && usageBySense[r.uid]?.zh
+          ? usageBySense[r.uid].zh
+          : r.meaning.split(",")[0].split(" (")[0];
       btn.append(title, subtitle);
       btn.onclick = () => {
         if (locked || !btn.isConnected) return;
@@ -472,7 +489,7 @@ async function run() {
     }
     if (candidates.childElementCount) {
       choices.hidden = false;
-      status.textContent = "Choose a word or retry";
+      status.textContent = t("Choose a word or retry");
       again.hidden = false;
     }
   }
@@ -494,7 +511,7 @@ async function run() {
     tap = { x, y };
     aim.style.left = e.clientX + "px";
     aim.style.top = e.clientY + "px";
-    status.textContent = "Checking this spot…";
+    status.textContent = t("Checking this spot…");
   };
   let previousItem: Uint8Array | undefined;
   const advance = el<HTMLButtonElement>("#next");
@@ -503,7 +520,7 @@ async function run() {
     locked = true;
     again.hidden = false;
     document.body.classList.add("paused");
-    status.textContent = message;
+    status.textContent = t(message);
   }
   const still = el<HTMLCanvasElement>("#still");
   let misses = 0;
@@ -525,10 +542,10 @@ async function run() {
     status.textContent = album.toggle.checked
       ? album.tags.checked
         ? source === video
-          ? "Drag to position · Next saves"
-          : "Drag to position · × saves"
-        : "Save without a tag"
-      : "Drag to position · Photos off";
+          ? t("Drag to position · Next saves")
+          : t("Drag to position · × saves")
+        : t("Save without a tag")
+      : t("Drag to position · Photos off");
     paint();
   }
   stop.onclick = freeze;
@@ -557,12 +574,15 @@ async function run() {
       reset();
       previousItem = baseline;
       again.hidden = false;
-      status.textContent = "Saved · Point at the next item";
+      status.textContent = t("Saved · Point at the next item");
     } catch {
-      status.textContent = "Couldn’t save · Try again";
+      status.textContent = t("Couldn’t save · Try again");
       if (
         !continueScanning &&
-        confirm("Save failed. Close without saving this view?")
+        (await ask(
+          "Close without saving",
+          t("Save failed. Close without saving this view?"),
+        ))
       )
         close();
     } finally {
@@ -575,9 +595,11 @@ async function run() {
   });
   again.onclick = () => {
     reset();
-    status.textContent = "Hold steady · Tap an object to focus";
+    status.textContent = t("Hold steady · Tap an object to focus");
   };
-  await installation;
+  for (const id of ["#gallery", "#settings"])
+    el<HTMLButtonElement>(id).disabled = false;
+  boot.stage(18);
   const worker = new Worker(new URL("./perception.ts", import.meta.url), {
     type: "module",
   });
@@ -760,8 +782,8 @@ async function run() {
     if (lost !== !point) {
       lost = !point;
       status.textContent = lost
-        ? "Out of view · Retry or move back"
-        : "Tap for details · Drag to place";
+        ? t("Out of view · Retry or move back")
+        : t("Tap for details · Drag to place");
     }
     if (point) {
       tracks[0].x = (point.x * view.width) / tiny.width;
@@ -837,7 +859,7 @@ async function run() {
       previousItem = undefined;
       again.hidden = true;
       prev = p;
-      status.textContent = "Hold steady · Tap an object to focus";
+      status.textContent = t("Hold steady · Tap an object to focus");
       return;
     }
     if (delta > 32) reset();
@@ -894,16 +916,22 @@ async function run() {
         });
     }
   }
-  worker.onerror = (e) => fail(e.message);
+  worker.onerror = (e) => {
+    boot.failed();
+    fail(e.message);
+  };
   worker.onmessage = ({ data }) => {
+    if (data.stage) return boot.stage(data.stage);
     if (data.request) return memory.receive(data);
     busy = false;
     if (data.epoch !== undefined && data.epoch !== epoch) return;
     if (data.error) {
+      boot.failed();
       next = Infinity;
       return fail(data.error);
     }
     if (data.ready) {
+      boot.stage(100);
       album.indexExisting(() => !!source || document.hidden).catch(fail);
       status.textContent = "";
       for (const b of Array.from(main.querySelectorAll("button")))
@@ -943,7 +971,7 @@ async function run() {
     }
     delay = Math.min(2200, Math.max(100, data.ms * 0.1, pass > 3 ? 500 : 80));
     next = performance.now() + delay;
-    status.textContent = "Hold steady · Tap an object to focus";
+    status.textContent = t("Hold steady · Tap an object to focus");
     paint();
     if (!locked && data.choices?.length)
       suggest(data.choices, data.boxes[0], data.proposalVector);
@@ -974,7 +1002,7 @@ async function run() {
       document.body.classList.add("scanning");
       main.hidden = true;
 
-      status.textContent = "Starting…";
+      status.textContent = t("Starting…");
       const stamp = epoch;
       if (file) url = URL.createObjectURL(file);
       if (file?.type.startsWith("image/")) {
@@ -1003,7 +1031,7 @@ async function run() {
         if (stamp !== epoch) return;
         source = video;
       }
-      status.textContent = "Tap an object to focus";
+      status.textContent = t("Tap an object to focus");
       requestAnimationFrame(frame);
     } catch (e) {
       if (main.hidden) {
@@ -1018,4 +1046,7 @@ async function run() {
     if (input.files?.[0]) start(input.files[0]);
   };
 }
-run().catch(fail);
+run().catch((e) => {
+  boot.failed();
+  fail(e);
+});

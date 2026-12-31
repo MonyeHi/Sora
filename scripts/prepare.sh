@@ -15,6 +15,8 @@ get "$sig/onnx/text_model_static.onnx" /tmp/text_model_static.onnx e7ea948fb8cd3
 get "$sig/tokenizer.json" /tmp/tokenizer.json cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322
 curl -fLsS https://www.apache.org/licenses/LICENSE-2.0.txt -o public/APACHE-2.0.txt
 curl -fLsS https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/LICENSE -o public/ORT-LICENSE.txt
+get "https://cdn.jsdelivr.net/npm/@fontsource-variable/dm-sans@5.2.8/files/dm-sans-latin-wght-normal.woff2" public/dm-sans.woff2 9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543
+get "https://cdn.jsdelivr.net/npm/@fontsource-variable/dm-sans@5.2.8/LICENSE" public/DM-Sans.txt 6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7
 voice_dir=$(mktemp -d)
 trap 'rm -rf "$voice_dir"' EXIT
 get "https://anchpop.github.io/lexide/pizza/v37/runtime.js" "$voice_dir/runtime.js" c1f77546cea65db44efe54f2b2fe050b98769fa9b151175d2e29375d6431e695
@@ -30,7 +32,12 @@ voice_pid=$!
 python3 scripts/policy.py
 python3 scripts/model.py
 python3 scripts/embed.py
+OPENBLAS_NUM_THREADS=1 python3 scripts/neighbors.py
 npm ci
 wait "$voice_pid"
+mkdir "$voice_dir/examples"
+cp "$voice_dir"/*.js "$voice_dir"/*.wasm "$voice_dir/jp.bin" "$voice_dir/examples/"
+node scripts/examples.mjs "$voice_dir/examples"
+python3 scripts/voice.py "$voice_dir/examples" sentences
 npm run build
 npm test

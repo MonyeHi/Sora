@@ -1,3 +1,7 @@
+import { semanticSearch, kana } from "./search.ts";
+import type { Ask } from "./confirm.ts";
+import { locale, t } from "./locale.ts";
+import type { Usage } from "./pack.ts";
 import type { Concept } from "./knowledge.ts";
 import type { State } from "./learning.ts";
 import { readLocal } from "./evidence.ts";
@@ -60,6 +64,9 @@ export function gallery(
   present: (page: HTMLElement) => void,
   memory: Awaited<ReturnType<typeof import("./examples.ts").visualMemory>>,
   playWord: (r: Concept) => void,
+  usageBySense: Record<string, Usage>,
+  neighbors: number[][],
+  ask: Ask,
 ) {
   const sheet = el("album"),
     grid = el("cards"),
@@ -128,11 +135,7 @@ export function gallery(
     limit = 48;
     render();
   };
-  const kana = (text: string) =>
-    text
-      .normalize("NFKC")
-      .toLowerCase()
-      .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
+  const match = semanticSearch(kg, usageBySense, neighbors);
   function render() {
     grid.replaceChildren();
     listMode.setAttribute("aria-pressed", String(list));
@@ -143,28 +146,30 @@ export function gallery(
         state[r.uid]?.firstSeen !== undefined ||
         state[r.uid]?.seenDay !== undefined,
     );
-    el("progress").textContent =
-      found.length +
-      " of " +
-      pool.length.toLocaleString("en-US") +
-      " collected";
+    el("progress").textContent = t(
+      "{0} of {1} collected",
+      found.length,
+      pool.length.toLocaleString(locale),
+    );
     el<HTMLProgressElement>("meter").max = pool.length;
     el<HTMLProgressElement>("meter").value = found.length;
     const favorites = found.filter((r) => state[r.uid].favorite).length;
-    el("stats").textContent =
-      favorites +
-      (favorites === 1 ? " favorite  ·  " : " favorites  ·  ") +
-      found.filter((r) => state[r.uid].mastery >= 0.9).length +
-      " known";
+    el("stats").textContent = t(
+      "{0} favorites · {1} known",
+      favorites,
+      found.filter((r) => state[r.uid].mastery >= 0.9).length,
+    ).replace(/^1 favorites/, "1 favorite");
     const query = kana(search.value.trim());
+    const matches = match(query);
     const rows = found.filter(
       (r) =>
         (order.value !== "favorite" || state[r.uid].favorite) &&
-        (!query ||
-          kana([r.name, r.reading, r.meaning].join(" ")).includes(query)),
+        (!query || matches.has(r.uid)),
     );
     const collator = new Intl.Collator("ja");
     rows.sort((a, b) => {
+      const relevance = (matches.get(b.uid) ?? 0) - (matches.get(a.uid) ?? 0);
+      if (relevance) return relevance;
       if (order.value === "kana")
         return collator.compare(kana(a.reading), kana(b.reading));
       const x = state[a.uid],
@@ -175,7 +180,7 @@ export function gallery(
     });
     result.textContent =
       rows.length && rows.length !== found.length
-        ? rows.length + (rows.length === 1 ? " result" : " results")
+        ? t("{0} results", rows.length).replace(/^1 results/, "1 result")
         : "";
     if (!rows.length) {
       const msg = document.createElement("p");
@@ -184,6 +189,7 @@ export function gallery(
         : query
           ? "No matching words. Try another search."
           : "Tap the star in a word’s details to add a favorite.";
+      msg.textContent = t(msg.textContent);
       grid.append(msg);
     }
     for (const r of rows.slice(0, limit)) {
@@ -195,17 +201,27 @@ export function gallery(
       title.lang = reading.lang = "ja";
       title.textContent = (state[r.uid].favorite ? "★ " : "") + r.name;
       reading.textContent = r.reading !== r.name ? r.reading : "";
-      meaning.textContent = r.meaning.split(/,| \(/)[0];
+      meaning.textContent =
+        locale === "zh" && usageBySense[r.uid]?.zh
+          ? usageBySense[r.uid].zh
+          : r.meaning.split(/,| \(/)[0];
       meaning.className = "gloss";
       tile.append(title, reading, meaning);
       tile.onclick = () => show(r);
+      if (matches.get(r.uid) === 1) {
+        const badge = document.createElement("small");
+        badge.textContent = t("Related");
+        badge.className = "related";
+        tile.append(badge);
+      }
       item.append(tile);
       grid.append(item);
       if (list) {
         const hear = document.createElement("button");
         hear.className = "hear";
-        hear.setAttribute("aria-label", "Listen to " + r.name);
-        hear.append(el("listen").querySelector("svg")!.cloneNode(true));
+        hear.setAttribute("aria-label", t("Listen to") + " " + r.name);
+        hear.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
         hear.onclick = () => playWord(r);
         item.append(hear);
       } else if (toggle.checked) {
@@ -240,19 +256,29 @@ export function gallery(
   async function details(r: Concept) {
     detailID = r.uid;
     const panel = el("photoPanel");
+    const preview = el("photoPreview");
+    preview.replaceChildren();
     panel.replaceChildren();
     const m = state[r.uid];
     if (!m || (m.firstSeen === undefined && m.seenDay === undefined)) return;
-    const info = document.createElement("small");
-    info.textContent =
-      "First seen " +
-      new Date((m.firstSeen ?? m.seenDay!) * 86400000).toLocaleString() +
-      " · " +
-      (m.sightings ?? 1) +
-      " sightings" +
-      (m.lastSeen
-        ? " · Last " + new Date(m.lastSeen * 86400000).toLocaleString()
-        : "");
+    const info = document.createElement("dl");
+    const date = (when: number) =>
+      new Date(when * 86400000).toLocaleDateString(locale, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    for (const [label, value] of [
+      [t("First seen"), date(m.firstSeen ?? m.seenDay!)],
+      [t("Last seen"), date(m.lastSeen ?? m.firstSeen ?? m.seenDay!)],
+      [t("Sightings"), String(m.sightings ?? 1)],
+    ]) {
+      const dt = document.createElement("dt"),
+        dd = document.createElement("dd");
+      dt.textContent = label;
+      dd.textContent = value;
+      info.append(dt, dd);
+    }
     panel.append(info);
     if (!toggle.checked) return;
     const photo = await savedPhoto(db, r);
@@ -260,18 +286,41 @@ export function gallery(
     if (photo) {
       const image = thumbnail(photo, r.name);
       image.className = "composition";
-      panel.append(image);
+      image.loading = "eager";
+      const fold = document.createElement("button");
+      fold.id = "foldPhoto";
+      const frame = document.createElement("div");
+      frame.id = "photoFrame";
+      frame.append(image);
+      function collapse(value: boolean) {
+        frame.hidden = value;
+        fold.setAttribute("aria-expanded", String(!value));
+        fold.setAttribute("aria-controls", "photoFrame");
+        fold.textContent = t(value ? "Show photo" : "Hide photo");
+      }
+      collapse(localStorage["sora.collapse"] === "yes");
+      fold.onclick = () => {
+        localStorage["sora.collapse"] = frame.hidden ? "no" : "yes";
+        collapse(!frame.hidden);
+      };
+      preview.append(fold, frame);
       const caption = document.createElement("small");
       caption.textContent =
-        "Saved photo · " + new Date(photo.at).toLocaleString();
+        t("Saved photo") + " · " + new Date(photo.at).toLocaleString(locale);
       panel.append(caption);
       memory.controls(r, image, panel);
       const remove = document.createElement("button");
       remove.className = "remove";
-      remove.textContent = "Delete photo";
+      remove.id = "removePhoto";
+      remove.setAttribute("aria-label", t("Delete photo"));
+      remove.innerHTML =
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg>';
       remove.onclick = async () => {
         if (
-          confirm("Delete this photo? The word and learning history will stay.")
+          await ask(
+            "Delete photo",
+            t("Delete this photo? The word and learning history will stay."),
+          )
         ) {
           try {
             await memory.remove(r.uid);
@@ -286,7 +335,7 @@ export function gallery(
           if (!sheet.hidden) render();
         }
       };
-      panel.append(remove);
+      frame.append(remove);
     }
   }
   async function observe(r: Concept, box: Box, frame: HTMLCanvasElement) {
@@ -317,7 +366,7 @@ export function gallery(
     if (!saved?.signature || !different(saved.signature, latest)) return true;
     pip.replaceChildren(
       thumbnail(saved, r.name),
-      document.createTextNode("Earlier · " + r.name),
+      document.createTextNode(t("Earlier") + " · " + r.name),
     );
     pip.hidden = false;
     pip.onclick = () => {

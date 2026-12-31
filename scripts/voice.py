@@ -9,6 +9,10 @@ import numpy as np
 root = Path(sys.argv[1])
 kg = json.loads(Path('public/kg.json').read_text())
 lines = list(dict.fromkeys(s for r in kg for s in (r['reading'], r.get('phrase')) if s))
+pack = "japanese"
+if len(sys.argv)>2:
+    pack = "sentences"
+    lines = json.loads((root / "sentences.json").read_text())
 source = json.dumps(lines, ensure_ascii=False)
 manifest = root / 'lines.json'
 if manifest.exists() and manifest.read_text() != source:
@@ -18,7 +22,7 @@ workers = [subprocess.Popen(['node','scripts/voice.mjs',str(root),str(i),'2']) f
 if any([worker.wait() for worker in workers]):
     raise RuntimeError('Japanese voice generation failed')
 index = {}
-with open('public/japanese.bin','wb') as out:
+with open(f'public/{pack}.bin','wb') as out:
     for i, line in enumerate(lines):
         pcm = np.fromfile(root / f'{i}.raw', dtype='<f4')
         active = np.flatnonzero(np.abs(pcm) > 0.008)
@@ -34,5 +38,5 @@ with open('public/japanese.bin','wb') as out:
         data = encoder.encode(pcm.tobytes()) + encoder.flush()
         index[line] = (out.tell(),len(data))
         out.write(data)
-Path('public/japanese.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':')))
+Path(f'public/{pack}.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':')))
 print(len(index),'Japanese clips')

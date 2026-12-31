@@ -2,19 +2,34 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 const files = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile() && f.name !== "sw.js")
-  .map((f) => (f.parentPath + "/" + f.name).slice(5));
+  .map((f) => (f.parentPath + "/" + f.name).slice(5))
+  .filter((path) => !path.startsWith("packs/") || path.startsWith("packs/ja/"));
 const sizes = Object.fromEntries(
   files.map((p) => [p, statSync("dist/" + p).size]),
 );
 const assets = Object.fromEntries(
   files
-    .filter((p) => p === "japanese.bin" || /\.(onnx|wasm)$/.test(p))
+    .filter(
+      (p) =>
+        p === "japanese.bin" ||
+        p === "sentences.bin" ||
+        /\.(onnx|wasm)$/.test(p),
+    )
     .map((p) => [
       p,
       createHash("sha256")
         .update(readFileSync("dist/" + p))
         .digest("hex"),
     ]),
+);
+const integrity = Object.fromEntries(
+  files.map((p) => [
+    p,
+    assets[p] ??
+      createHash("sha256")
+        .update(readFileSync("dist/" + p))
+        .digest("hex"),
+  ]),
 );
 const hash = createHash("sha256");
 for (const path of files)
@@ -25,6 +40,7 @@ writeFileSync(
   `
 const id='${id}',files=${JSON.stringify(files)},sizes=${JSON.stringify(sizes)}
 const assets=${JSON.stringify(assets)}
+const integrity=${JSON.stringify(integrity)}
 const prefix='sora-model-'+new URL(self.registration.scope).pathname+'-'
 const bucket=path=>assets[path]?prefix+assets[path]:id
 let total=Object.values(sizes).reduce((a,b)=>a+b,0)
@@ -35,24 +51,25 @@ async function verified(bytes,hash){
 // Import the previous release's offline files once, without a network request.
 async function reuse(path){
  const target=await caches.open(bucket(path))
- if(await target.match(path))return true
+ if(assets[path]&&await target.match(path))return true
  for(const name of await caches.keys()){
-   if(!name.startsWith('sora-app-'))continue
+   if(name===id||!name.startsWith('sora-app-'))continue
    const old=await caches.open(name)
    const candidate=await old.match(path)
-   if(candidate&&await verified(await candidate.arrayBuffer(),assets[path])){
+   if(candidate&&await verified(await candidate.arrayBuffer(),integrity[path])){
      await target.put(path,await old.match(path))
      return true
    }
  }
  return false
 }
-async function report(loaded){for(const c of await clients.matchAll({includeUncontrolled:true}))c.postMessage({type:'sora-download',loaded,total,pct:total?Math.round(loaded/total*100):100})}
+const update=!!self.registration.active
+async function report(loaded){for(const c of await clients.matchAll({includeUncontrolled:true}))if(c.url.startsWith(self.registration.scope))c.postMessage({type:'sora-download',update,loaded,total,pct:total?Math.min(100,Math.floor(loaded/total*100)):100})}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
 const remaining=[]
 total=0
 for(const path of files){
- if(assets[path]&&await reuse(path))continue
+ if(await reuse(path))continue
  remaining.push(path)
  total+=sizes[path]
 }
@@ -65,15 +82,15 @@ async function download(){
  const res=await fetch(path,{cache:"reload"});if(!res.ok)throw Error(path+' '+res.status)
  const stream=res.body.pipeThrough(new TransformStream({transform(chunk,controller){
  loaded+=chunk.byteLength
- if(loaded-last>=1048576){last=loaded;report(loaded)}
+ if(loaded-last>=Math.max(16384,total/120)){last=loaded;report(loaded)}
  controller.enqueue(chunk)
  }}))
  const headers=new Headers(res.headers)
  headers.delete('content-encoding');headers.delete('content-length')
  let response=new Response(stream,{headers})
- if(assets[path]){
+ if(assets[path]||sizes[path]>100000){
    const bytes=await response.arrayBuffer()
-   if(!await verified(bytes,assets[path]))throw Error('Invalid model or runtime: '+path)
+   if(!await verified(bytes,integrity[path]))throw Error('Invalid model or runtime: '+path)
    response=new Response(bytes,{headers})
  }
 await (await caches.open(bucket(path))).put(path,response)

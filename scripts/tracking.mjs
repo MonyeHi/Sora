@@ -147,8 +147,8 @@ try {
   await page.waitForFunction(() => window.saved === 1);
   await click("#exit");
   await click("#settings");
-  page.once("dialog", (d) => d.accept());
   await click("#forgetExamples");
+  await click("#accept");
   await page.waitForFunction(() => window.saved === 0);
   await loc("#remember").uncheck();
   await click("#prefs form button");
@@ -256,7 +256,7 @@ try {
   }, pin);
   assert.ok(color[0] - color[1] > 70, "pin saved at drag location");
   assert.ok(background[0] > 210, "frozen camera target preserved");
-  assert.equal(await loc("#photoPanel img").count(), 1);
+  assert.equal(await loc("#photoPreview img").count(), 1);
   assert.equal(
     await photo.evaluate((i) => Math.max(i.naturalWidth, i.naturalHeight)),
     640,

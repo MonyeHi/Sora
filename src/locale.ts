@@ -1,0 +1,210 @@
+// Authored interface copy only. Never translate a user string or a KG identifier.
+const messages = new Map(
+  `
+Encrypted token saved for {0}|已为 {0} 保存加密令牌|{0} のトークンを暗号化して保存済み
+Imported {0} records|已导入 {0} 条记录|{0} 件の記録を読み込みました
+Reading learning records…|正在读取学习记录…|学習記録を読み込み中…
+Matched {0} of {1} learning records.|已匹配 {0} / {1} 条学习记录。|学習記録 {1} 件のうち {0} 件が一致しました。
+No backup available.|没有可用的备份。|バックアップがありません。
+Cancel|取消|キャンセル
+Close without saving|不保存并关闭|保存せず閉じる
+Related|相关|関連
+Show photo|展开照片|写真を表示
+Hide photo|收起照片|写真を隠す
+Remove the encrypted GitHub token from this device? Learning records will stay.|从本机移除加密的 GitHub 令牌？学习记录会保留。|端末の暗号化された GitHub トークンを削除しますか？学習履歴は残ります。
+Gallery|图鉴|ギャラリー
+Settings|设置|設定
+Japanese in view|镜头里的日语|カメラで学ぶ日本語
+Camera|相机|カメラ
+Import|导入|読み込む
+Install app|安装应用|インストール
+Preparing…|准备中…|準備中…
+Close camera|关闭相机|カメラを閉じる
+Preparing offline files|正在准备离线文件|オフラインデータを準備中
+Starting recognition|正在启动识别|認識を起動中
+Updating Sora|正在更新 Sora|Sora を更新中
+Update ready|更新就绪|更新準備完了
+Refresh|刷新|再読み込み
+Update failed · Using saved version|更新失败，继续使用已安装版本|更新できなかったため以前の版を使用します
+Recognition failed · Reload to retry|识别启动失败，请刷新|認識を開始できません。再読み込みしてください
+Available offline|离线可用|オフラインで利用可能
+Offline setup unavailable|无法完成离线安装|オフライン設定ができません
+HTTPS required for offline use|离线使用需要 HTTPS|オフライン利用には HTTPS が必要です
+Which one fits?|哪一个更合适？|どれが合いますか？
+Possible matches|可能的匹配|候補
+Retry|重试|再試行
+Next|下一个|次へ
+Done|完成|完了
+Save and scan the next item|保存并扫描下一件物品|保存して次をスキャン
+Starting…|启动中…|起動中…
+Ready for the next scan|可以继续扫描|次のスキャンができます
+Tap an object to focus|点按物体进行识别|対象をタップしてください
+Hold steady · Tap an object to focus|保持稳定，点按物体进行识别|カメラを固定し、対象をタップ
+Checking this spot…|正在识别这里…|ここを確認中…
+No clear match|没有明确匹配|はっきり認識できません
+Choose a word or retry|选择一个词或重试|単語を選ぶか再試行
+Tap for details · Drag to place|点按查看详情，拖动调整位置|タップで詳細、ドラッグで移動
+Out of view · Retry or move back|已离开画面，请移回或重试|画面外です。戻すか再試行してください
+Drag to position · Next saves|拖动调整位置，点“下一个”保存|ドラッグで移動し「次へ」で保存
+Drag to position · × saves|拖动调整位置，点 × 保存|ドラッグで移動し × で保存
+Drag to position · Photos off|拖动调整位置，照片保存已关闭|ドラッグで移動・写真保存オフ
+Save without a tag|保存时不加标签|タグなしで保存
+Saved · Point at the next item|已保存，请对准下一件物品|保存しました。次の対象に向けてください
+Couldn’t save · Try again|保存失败，请重试|保存できません。もう一度お試しください
+Save failed. Close without saving this view?|保存失败。不保存就关闭吗？|保存できませんでした。保存せずに閉じますか？
+Close|关闭|閉じる
+Back to home|返回主页|ホームに戻る
+Favorite|收藏|お気に入り
+Listen to word|播放单词发音|単語を再生
+Listen to|播放发音|発音を聞く
+Examples|例句|例文
+Tap to hear · Hold for ½ speed|点按朗读 · 长按半速|タップで再生・長押しで半速
+New to me|还不熟悉|まだ知らない
+I know this|已经掌握|知っている
+Scan details & options|扫描详情与操作|スキャンの詳細と操作
+Correct|识别正确|認識は正しい
+Incorrect|识别有误|認識が違う
+Remembered|已记住|記憶しました
+Quiz me|小测验|クイズ
+What does {0} mean?|「{0}」是什么意思？|「{0}」の意味は？
+Hide 7d|隐藏 7 天|7日間非表示
+Delete scan record|删除扫描记录|スキャン記録を削除
+Delete the scan record for {0}? Its sightings, saved photo and visual example will be removed. Study progress will stay.|删除「{0}」的扫描记录、照片和视觉记忆？学习进度将保留。|「{0}」のスキャン記録、写真、視覚記憶を削除しますか？学習の進み具合は残ります。
+Could not delete this scan. Please retry.|无法删除，请重试。|削除できません。もう一度お試しください。
+Audio unavailable. Reopen Sora online.|音频不可用，请联网重新打开 Sora。|音声が使えません。オンラインで開き直してください。
+Related language · not observed|关联词汇 · 未在画面中确认|関連語・画像での確認なし
+First seen|首次发现|初回
+Last seen|上次发现|前回
+Sightings|发现次数|発見回数
+Saved photo|已保存的照片|保存した写真
+Delete photo|删除照片|写真を削除
+Delete this photo? The word and learning history will stay.|删除这张照片？单词和学习记录将保留。|写真を削除しますか？単語と学習履歴は残ります。
+Earlier|上次|以前
+Forget visual example|忘记此视觉记忆|この視覚記憶を削除
+Remember this photo|记住这张照片|この写真を記憶
+Confirm this photo shows {0} and use it for recognition on this device?|确认这张照片中有「{0}」，并在此设备上用于识别？|「{0}」の写真としてこの端末での認識に使いますか？
+Couldn’t update · Retry|更新失败，请重试|更新できません。再試行してください
+Language|语言|言語
+Interface|界面语言|表示言語
+Study language|学习语言|学習言語
+Gallery & privacy|图鉴与隐私|ギャラリーとプライバシー
+Save photos locally|在本机保存照片|端末に写真を保存
+Keep one photo per word. Turn off for a text-only Gallery.|每个词保留一张照片。关闭后图鉴只显示文字。|単語ごとに写真を1枚保存します。オフにすると文字だけ表示します。
+Include word tag|在照片上添加单词标签|単語タグを入れる
+Personal visual memory|个人视觉记忆|自分の視覚記憶
+Clear visual examples|清空视觉记忆|視覚記憶を消去
+Clear visual examples? Your Gallery and learning history will stay.|清空视觉记忆？图鉴和学习记录将保留。|視覚記憶を消去しますか？ギャラリーと学習履歴は残ります。
+{0} saved · New photos are remembered on this device. About 3 KB per word.|已保存 {0} 条。新照片会在本机自动记忆，每个词约 3 KB。|{0}件保存済み。新しい写真は端末に記憶されます。単語ごとに約3 KBです。
+Learning & camera|学习与相机|学習とカメラ
+Japanese level|日语水平|日本語レベル
+Beginner|初级|初級
+Intermediate|中级|中級
+Advanced|高级|上級
+Scan mode|扫描模式|スキャン範囲
+Full view|全画面|全体
+Center only|仅中心|中央のみ
+Bubble readings|标签读音|ふりがな
+Always|始终显示|常に表示
+After a pause|稍后显示|少し後に表示
+On tap only|点按时显示|タップ時のみ
+Pronunciation speed|朗读速度|読み上げ速度
+Slow|慢速|ゆっくり
+Normal|正常|標準
+Fast|快速|速い
+Play sample · 眼鏡|试听 · 眼鏡|試聴 · 眼鏡
+Data & backups|数据与备份|データとバックアップ
+GitHub & Yomu|GitHub 与 Yomu|GitHub と Yomu
+Import from a private GitHub repository on demand. Only the learning records are merged. No uploads. Use a fine-grained token with Contents read permission for this repository only.|从私有 GitHub 仓库导入并合并学习记录，不会上传数据。请使用仅可读取该仓库内容的细粒度令牌。|非公開の GitHub リポジトリから学習記録だけを取り込みます。アップロードはしません。対象のリポジトリの Contents 読み取り権限だけを持つトークンを使用してください。
+Repository|仓库|リポジトリ
+GitHub token|GitHub 令牌|GitHub トークン
+Local passphrase|本机密码|端末用パスフレーズ
+Leave blank to use encrypted token|留空以使用已加密的令牌|空欄で保存済みトークンを使用
+At least 12 characters|至少 12 个字符|12文字以上
+No token saved.|未保存令牌。|トークンは保存されていません。
+After a successful import, the token is encrypted on this device. Enter your passphrase each time to unlock it. Keep it separate from the token.|导入成功后，令牌会加密保存在本机。每次解锁都需要密码，请与令牌分开保管。|取り込み後、トークンは端末に暗号化して保存されます。毎回パスフレーズで解除します。トークンとは別に保管してください。
+Forget saved token|移除已保存的令牌|保存したトークンを削除
+Import from GitHub|从 GitHub 导入|GitHub から取り込む
+Export to Yomu|导出到 Yomu|Yomu へ書き出す
+Import JSON|导入 JSON|JSON を取り込む
+Learning backups|学习备份|学習のバックアップ
+Download a copy before clearing browser data.|清除浏览器数据前请先下载备份。|ブラウザのデータを消す前にバックアップをダウンロードしてください。
+JSON and word list saved in this browser.|JSON 和单词表已保存在此浏览器中。|JSON と単語リストをこのブラウザに保存しました。
+Word list|单词表|単語リスト
+Choose backup folder|选择备份文件夹|保存先を選ぶ
+Stop folder copies|停止文件夹备份|フォルダへの保存を停止
+Import JSON to restore missing records without replacing current ones.|导入 JSON 可恢复缺失记录，不会覆盖现有记录。|現在の記録を上書きせずに、JSON から不足した記録を復元します。
+Search words, readings or meanings|搜索单词、读音或释义|単語・読み・意味で検索
+Search gallery|搜索图鉴|ギャラリーを検索
+Gallery view|图鉴视图|ギャラリー表示
+Grid|网格|グリッド
+Recent|最近|新着順
+Reading|读音|五十音順
+Favorites|收藏|お気に入り
+Most seen|最多发现|回数順
+Sort or filter Gallery|图鉴排序或筛选|並べ替え・絞り込み
+Show more|显示更多|もっと見る
+Scan an object or import a photo to collect your first word.|扫描物体或导入照片，收集第一个单词。|カメラか写真で最初の単語を見つけましょう。
+No matching words. Try another search.|没有找到匹配的单词，请换个关键词。|一致する単語がありません。別の語で検索してください。
+Tap the star in a word’s details to add a favorite.|轻点单词详情中的星号即可收藏。|単語の詳細で星をタップして登録します。
+{0} of {1} collected|已收集 {0} / {1}|{1}語中 {0}語を発見
+{0} favorites · {1} known|收藏 {0} · 已掌握 {1}|お気に入り {0} · 習得済み {1}
+{0} results|{0} 条结果|{0}件
+Install Sora|安装 Sora|Sora をインストール
+Close install guide|关闭安装指南|インストールガイドを閉じる
+In Chrome, open ⋮ and choose Add to Home screen, then Install.|在 Chrome 中打开 ⋮，选择“添加到主屏幕”，然后选择“安装”。|Chrome の ⋮ から「ホーム画面に追加」→「インストール」を選びます。
+In Safari, tap Share and choose Add to Home Screen. Turn on Open as Web App if shown, then tap Add.|在 Safari 中轻点“分享”，选择“添加到主屏幕”。如有“作为网页 App 打开”选项，请开启后轻点“添加”。|Safari の共有から「ホーム画面に追加」を選び、「Web アプリとして開く」があればオンにして追加します。
+Desktop|电脑|パソコン
+In Chrome or Edge, choose Install Sora from the address bar or browser menu.|在 Chrome 或 Edge 中，从地址栏或浏览器菜单选择安装 Sora。|Chrome または Edge のアドレスバーかメニューから Sora をインストールします。
+Open Sora from its icon once while online. Wait for “Available offline” before disconnecting.|联网时从图标打开 Sora，等到出现“离线可用”再断网。|オンラインでアイコンから一度開き、「オフラインで利用可能」と表示されるまで待ってください。
+`
+    .trim()
+    .split("\n")
+    .map((row) => {
+      const [key, zh, ja] = row.split("|");
+      return [key, { zh, ja }] as const;
+    }),
+);
+export type Locale = "zh" | "ja" | "en";
+export let locale: Locale = "en";
+export function t(key: string, ...args: (string | number)[]) {
+  const template = locale === "en" ? key : (messages.get(key)?.[locale] ?? key);
+  return template.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
+}
+export function localize() {
+  const select = document.querySelector<HTMLSelectElement>("#language")!;
+  const choice = localStorage["sora.locale"] || navigator.language;
+  locale = choice.startsWith("zh")
+    ? "zh"
+    : choice.startsWith("ja")
+      ? "ja"
+      : "en";
+  select.value = locale;
+  const bindings: Array<() => void> = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const target = node;
+    const key = target.textContent!.trim().replace(/\s+/g, " ");
+    if (messages.has(key)) bindings.push(() => (target.textContent = t(key)));
+  }
+  document
+    .querySelectorAll<HTMLElement>("[aria-label],[placeholder],[title]")
+    .forEach((node) => {
+      for (const attr of ["aria-label", "placeholder", "title"]) {
+        const key = node.getAttribute(attr);
+        if (key && messages.has(key))
+          bindings.push(() => node.setAttribute(attr, t(key)));
+      }
+    });
+  const apply = () => {
+    document.documentElement.lang = locale === "zh" ? "zh-Hans" : locale;
+    document.title = "Sora · " + t("Japanese in view");
+    for (const bind of bindings) bind();
+  };
+  apply();
+  select.onchange = () => {
+    locale = select.value as Locale;
+    localStorage["sora.locale"] = locale;
+    apply();
+    window.dispatchEvent(new Event("sora-language"));
+  };
+}

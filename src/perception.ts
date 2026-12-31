@@ -1,3 +1,4 @@
+import { asset, studyPack } from "./pack.ts";
 import { locate, tensor, region, type Point } from "./detector.ts";
 import { vocabulary, type Example, type Choice } from "./recognition.ts";
 import * as ort from "onnxruntime-web/webgpu";
@@ -12,10 +13,11 @@ async function init() {
   const kg = await knowledge();
   const bank = decode(
     new Int8Array(
-      await (await fetch(import.meta.env.BASE_URL + "text.bin")).arrayBuffer(),
+      await (await fetch(asset(studyPack.embeddings))).arrayBuffer(),
     ),
   );
   if (bank.length !== 768 * kg.length) throw Error("Invalid vocabulary");
+  self.postMessage({ stage: 38 });
   const model = new Uint8Array(
     await (
       await fetch(
@@ -24,6 +26,7 @@ async function init() {
       )
     ).arrayBuffer(),
   );
+  self.postMessage({ stage: 68 });
   async function create(ep: string) {
     provider = ep;
     return ort.InferenceSession.create(model, { executionProviders: [ep] });
