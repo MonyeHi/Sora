@@ -26,10 +26,35 @@ export function navigation(camera: HTMLElement, exit: HTMLButtonElement) {
       if (!sheet.open) leave(sheet);
     }).observe(sheet, { attributes: true, attributeFilter: ["open"] });
   }
+  let opener: HTMLElement | null;
+  function showPage(page: HTMLElement) {
+    opener = document.activeElement as HTMLElement;
+    page.hidden = false;
+    enter(page);
+    window.scrollTo(0, 0);
+    page.querySelector("button")?.focus({ preventScroll: true });
+  }
+  function closePage(page: HTMLElement) {
+    page.hidden = true;
+    leave(page);
+    page.dispatchEvent(new Event("pageclose"));
+    opener?.focus({ preventScroll: true });
+  }
+  for (const page of Array.from(
+    document.querySelectorAll<HTMLElement>(".page"),
+  )) {
+    page
+      .querySelector("form button")!
+      .addEventListener("click", () => closePage(page));
+  }
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && stack.at(-1)?.classList.contains("page")) back();
+  });
   function back() {
     const layer = stack.at(-1);
     if (layer instanceof HTMLDialogElement) layer.close();
     else if (layer === camera) exit.click();
+    else if (layer) closePage(layer);
   }
   addEventListener("popstate", () => {
     if (depth() < stack.length) back();
@@ -71,6 +96,7 @@ export function navigation(camera: HTMLElement, exit: HTMLButtonElement) {
   );
   return {
     show,
+    showPage,
     enterCamera: () => enter(camera),
     leaveCamera: () => leave(camera),
     restore: () => {

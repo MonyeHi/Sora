@@ -57,10 +57,11 @@ export function gallery(
   state: State,
   show: (r: Concept) => void,
   fail: (e: unknown) => void,
-  present: (dialog: HTMLDialogElement) => void,
+  present: (page: HTMLElement) => void,
   memory: Awaited<ReturnType<typeof import("./examples.ts").visualMemory>>,
+  playWord: (r: Concept) => void,
 ) {
-  const sheet = el<HTMLDialogElement>("album"),
+  const sheet = el("album"),
     grid = el("cards"),
     toggle = el<HTMLInputElement>("photos"),
     pip = el("pip");
@@ -109,46 +110,133 @@ export function gallery(
     img.loading = "lazy";
     return img;
   }
+  const search = el<HTMLInputElement>("search");
+  const order = el<HTMLSelectElement>("order");
+  const listMode = el("listMode"),
+    gridMode = el("gridMode");
+  const result = el("galleryStatus");
+  let list = localStorage["sora.galleryView"] === "list";
+  let limit = 48;
+  function changeView(useList: boolean) {
+    list = useList;
+    localStorage["sora.galleryView"] = list ? "list" : "grid";
+    render();
+  }
+  listMode.onclick = () => changeView(true);
+  gridMode.onclick = () => changeView(false);
+  search.oninput = order.onchange = () => {
+    limit = 48;
+    render();
+  };
+  const kana = (text: string) =>
+    text
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
   function render() {
     grid.replaceChildren();
+    listMode.setAttribute("aria-pressed", String(list));
+    gridMode.setAttribute("aria-pressed", String(!list));
+    grid.classList.toggle("wordList", list);
     const found = pool.filter(
       (r) =>
         state[r.uid]?.firstSeen !== undefined ||
         state[r.uid]?.seenDay !== undefined,
     );
-    found.sort(
-      (a, b) => (state[b.uid].lastSeen ?? 0) - (state[a.uid].lastSeen ?? 0),
-    );
     el("progress").textContent =
-      found.length + " of " + pool.length + " discoverable senses";
+      found.length +
+      " of " +
+      pool.length.toLocaleString("en-US") +
+      " collected";
     el<HTMLProgressElement>("meter").max = pool.length;
     el<HTMLProgressElement>("meter").value = found.length;
-    if (!found.length)
-      grid.textContent =
-        "Explore with the camera or a photo to collect your first word.";
-    for (const r of found) {
+    const favorites = found.filter((r) => state[r.uid].favorite).length;
+    el("stats").textContent =
+      favorites +
+      (favorites === 1 ? " favorite  ·  " : " favorites  ·  ") +
+      found.filter((r) => state[r.uid].mastery >= 0.9).length +
+      " known";
+    const query = kana(search.value.trim());
+    const rows = found.filter(
+      (r) =>
+        (order.value !== "favorite" || state[r.uid].favorite) &&
+        (!query ||
+          kana([r.name, r.reading, r.meaning].join(" ")).includes(query)),
+    );
+    const collator = new Intl.Collator("ja");
+    rows.sort((a, b) => {
+      if (order.value === "kana")
+        return collator.compare(kana(a.reading), kana(b.reading));
+      const x = state[a.uid],
+        y = state[b.uid];
+      if (order.value === "seen")
+        return (y.sightings ?? 1) - (x.sightings ?? 1);
+      return (y.lastSeen ?? y.seenDay ?? 0) - (x.lastSeen ?? x.seenDay ?? 0);
+    });
+    result.textContent =
+      rows.length && rows.length !== found.length
+        ? rows.length + (rows.length === 1 ? " result" : " results")
+        : "";
+    if (!rows.length) {
+      const msg = document.createElement("p");
+      msg.textContent = !found.length
+        ? "Scan an object or import a photo to collect your first word."
+        : query
+          ? "No matching words. Try another search."
+          : "Tap the star in a word’s details to add a favorite.";
+      grid.append(msg);
+    }
+    for (const r of rows.slice(0, limit)) {
+      const item = document.createElement("article");
       const tile = document.createElement("button");
       const title = document.createElement("strong"),
-        sub = document.createElement("span");
+        reading = document.createElement("span"),
+        meaning = document.createElement("span");
+      title.lang = reading.lang = "ja";
       title.textContent = (state[r.uid].favorite ? "★ " : "") + r.name;
-      sub.textContent = r.reading + " · " + r.meaning.split(",")[0];
-      tile.append(title, sub);
+      reading.textContent = r.reading !== r.name ? r.reading : "";
+      meaning.textContent = r.meaning.split(/,| \(/)[0];
+      meaning.className = "gloss";
+      tile.append(title, reading, meaning);
       tile.onclick = () => show(r);
-      grid.append(tile);
-      if (toggle.checked)
+      item.append(tile);
+      grid.append(item);
+      if (list) {
+        const hear = document.createElement("button");
+        hear.className = "hear";
+        hear.setAttribute("aria-label", "Listen to " + r.name);
+        hear.append(el("listen").querySelector("svg")!.cloneNode(true));
+        hear.onclick = () => playWord(r);
+        item.append(hear);
+      } else if (toggle.checked) {
+        const picture = document.createElement("div");
+        picture.className = "picture";
+        picture.textContent = r.name.slice(0, 4);
+        picture.setAttribute("aria-hidden", "true");
+        tile.prepend(picture);
         savedPhoto(db, r)
           .then((p) => {
             if (p && toggle.checked && tile.isConnected)
-              tile.prepend(thumbnail(p, r.name));
+              picture.replaceChildren(thumbnail(p, r.name));
           })
           .catch(fail);
+      }
     }
+    const more = el<HTMLButtonElement>("moreWords");
+    more.hidden = rows.length <= limit;
+    more.onclick = () => {
+      limit += 48;
+      render();
+    };
   }
   el("gallery").onclick = () => {
+    search.value = "";
+    order.value = "recent";
+    limit = 48;
     render();
     present(sheet);
   };
-  sheet.onclose = () => grid.replaceChildren();
+  sheet.addEventListener("pageclose", () => grid.replaceChildren());
   async function details(r: Concept) {
     detailID = r.uid;
     const panel = el("photoPanel");
@@ -195,7 +283,7 @@ export function gallery(
           recent.delete(r.uid);
           pip.hidden = true;
           await details(r);
-          if (sheet.open) render();
+          if (!sheet.hidden) render();
         }
       };
       panel.append(remove);

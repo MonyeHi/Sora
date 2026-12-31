@@ -19,7 +19,7 @@ const server = createServer(({ url }, res) => {
       worker.replace(/sora-app-[a-f0-9]{16}/, "sora-app-test-" + version),
     );
   }
-  if (version && /\.(wasm|onnx)$/.test(path)) {
+  if (version && assets.includes(path)) {
     blocked++;
     res.writeHead(503);
     return res.end();

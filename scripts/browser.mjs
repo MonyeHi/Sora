@@ -18,6 +18,12 @@ try {
     if (!r.ok()) console.log(r.status(), r.url());
   });
   await page.addInitScript(() => {
+    window.playbacks = [];
+    const startAudio = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.playbacks.push([this.buffer.duration, this.playbackRate.value]);
+      return startAudio.apply(this, args);
+    };
     const Original = window.Worker;
     window.Worker = class extends Original {
       constructor(...args) {
@@ -49,6 +55,12 @@ try {
   await page.waitForFunction(() => !document.querySelector("#start").disabled);
   await page.locator("#settings").click();
   assert.equal(await page.locator("#remember").isChecked(), true);
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  await page.locator("#speed").selectOption("0.8");
+  await page.locator("#previewVoice").click();
+  await page.waitForFunction(() => window.playbacks.length === 1);
+  const [duration, rate] = await page.evaluate(() => window.playbacks[0]);
+  assert.ok(duration > 0.25 && Math.abs(rate - 0.8) < 0.01);
   await page.locator("#scan").selectOption("focus");
   await page.locator("#scan").selectOption("auto");
   await page.locator("#prefs form button").click();
@@ -153,6 +165,54 @@ try {
   );
   assert.match(await page.locator("#memoryStatus").textContent(), /^1 saved/);
   console.log("Offline Gallery migration and 3072-byte embedding passed");
+  await page.locator("#gallery").click();
+  await page.locator("#listMode").click();
+  await page.locator("#search").fill("unknown result");
+  assert.equal(await page.locator("#cards article").count(), 0);
+  await page.locator("#search").fill("ネコ");
+  await page.locator("#cards .hear").click();
+  await page.waitForFunction(() => window.playbacks.length === 1);
+  await page.locator("#cards strong").click();
+  await page.locator("#listen").click();
+  await page.waitForFunction(() => window.playbacks.length === 2);
+  page.once("dialog", (d) => d.dismiss());
+  await page.locator("#deleteScan").click();
+  assert.equal(await page.locator("#cards article").count(), 1);
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#deleteScan").click();
+  await page.locator("#deleteScan").waitFor({ state: "hidden" });
+  assert.equal(await page.locator("#cards article").count(), 0);
+  assert.match(await page.locator("#memoryStatus").textContent(), /^0 saved/);
+  await page.reload();
+  await page.locator("#gallery").click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#listMode").getAttribute("aria-pressed") ===
+      "true",
+  );
+  assert.equal(await page.locator("#cards article").count(), 0);
+  const remaining = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open("sora");
+        open.onsuccess = () => {
+          const tx = open.result.transaction("memory"),
+            store = tx.objectStore("memory");
+          const uid = "word:1467640:sense:1",
+            photo = store.get("picture:" + uid),
+            state = store.get("sora-learning.json");
+          tx.oncomplete = () =>
+            resolve([
+              !!photo.result,
+              JSON.parse(state.result).state[uid].mastery,
+            ]);
+        };
+      }),
+  );
+  assert.deepEqual(remaining, [false, 0.95]);
+  console.log(
+    "Pages, Japanese audio, kana search, view preference and confirmed deletion passed",
+  );
 } catch (e) {
   console.log(
     await browser.contexts()[0].pages()[0].locator("body").innerText(),

@@ -47,7 +47,11 @@
     </header>
     <main>
       <section class="welcome">
-        <div class="scene" aria-hidden="true">
+        <div
+          class="scene"
+          role="img"
+          aria-label="Red Fuji by Katsushika Hokusai"
+        >
           <i></i><i></i><i></i><i></i
           ><span class="sample">山 <span>やま</span></span>
         </div>
@@ -105,23 +109,32 @@
         <form method="dialog"><button aria-label="Close">×</button></form>
         <small id="kind"></small>
       </div>
-      <h2 lang="ja"></h2>
+      <div class="wordHeading">
+        <h2 lang="ja"></h2>
+        <button id="listen" aria-label="Listen to word">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+          </svg>
+        </button>
+      </div>
       <p id="reading" lang="ja"></p>
       <p id="meaning"></p>
       <div id="photoPanel"></div>
-      <p id="example" lang="ja"></p>
+      <button id="example" lang="ja" title="Listen to example"></button>
       <div id="quiz" hidden></div>
       <div id="extra"></div>
       <div class="actions wrap">
         <button id="confirm">Correct</button
         ><button id="wrong">Incorrect</button
-        ><button id="favorite">☆ Save</button><button id="listen">Listen</button
+        ><button id="favorite">☆ Save</button
         ><button id="quizbtn">Quiz me</button><button id="hide">Hide 7d</button>
       </div>
       <div class="actions">
         <button id="new">New to me</button
         ><button id="known">I know this</button>
       </div>
+      <button id="deleteScan" class="remove" hidden>Delete scan record</button>
+      <small role="status" id="speechStatus"></small>
     </dialog>
     <dialog id="installGuide" aria-labelledby="guideTitle">
       <div class="sheetHead">
@@ -147,115 +160,184 @@
         before disconnecting.</small
       >
     </dialog>
-    <dialog id="prefs">
-      <div class="sheetHead">
-        <form method="dialog">
-          <button aria-label="Close settings">×</button>
+    <section class="page" id="prefs" hidden aria-labelledby="prefsTitle">
+      <div class="pageBar">
+        <form>
+          <button type="button" aria-label="Back to home">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H4m7-7-7 7 7 7" />
+            </svg>
+          </button>
         </form>
-        <h2>Settings</h2>
+        <h2 id="prefsTitle">Settings</h2>
       </div>
-      <label
-        ><input id="photos" type="checkbox" checked /> Save photos
-        locally</label
-      >
-      <p>Keep one photo per word. Turn off for a text-only Gallery.</p>
-      <label><input id="tags" type="checkbox" checked />Include word tag</label>
-      <label
-        ><input id="remember" type="checkbox" />Personal visual memory</label
-      >
-      <p id="memoryStatus" hidden></p>
-      <button hidden id="forgetExamples">Clear visual examples</button>
-      <label id="difficulty">Japanese level </label>
-      <label
-        >Scan mode
-        <select id="scan">
-          <option value="auto">Full view</option>
-          <option value="focus">Center only</option>
-        </select></label
-      >
-      <label
-        >Bubble readings
-        <select id="ruby">
-          <option value="always">Always</option>
-          <option value="later">After a pause</option>
-          <option value="never">On tap only</option>
-        </select></label
-      >
-      <details>
-        <summary>GitHub &amp; Yomu</summary>
-        <p>
-          Import from a private GitHub repository on demand. Only the learning
-          records are merged. No uploads. Use a fine-grained token with Contents
-          read permission for this repository only.
-        </p>
-        <label
-          >Repository<input
-            id="repo"
-            placeholder="owner/yomu-data"
-            autocapitalize="off"
-            spellcheck="false"
-        /></label>
-        <label
-          >GitHub token<input
-            id="token"
-            type="password"
-            autocomplete="off"
-            placeholder="Leave blank to use encrypted token"
-        /></label>
-        <label
-          >Local passphrase<input
-            id="pass"
-            type="password"
-            autocomplete="off"
-            placeholder="At least 12 characters"
-        /></label>
-        <p id="vault"></p>
-        <p>
-          After a successful import, the token is encrypted on this device.
-          Enter your passphrase each time to unlock it. Keep it separate from
-          the token.
-        </p>
-        <button id="forget">Forget saved token</button>
-        <button id="pull">Import from GitHub</button>
-        <p id="sync" role="status"></p>
-        <div class="row">
-          <button id="export">Export to Yomu</button
-          ><button id="import">Import JSON</button
-          ><input
-            id="importfile"
-            type="file"
-            accept="application/json"
-            hidden
-          />
+      <div class="pageBody">
+        <h3>Gallery &amp; privacy</h3>
+        <div class="group">
+          <label
+            ><input id="photos" type="checkbox" checked /> Save photos
+            locally</label
+          >
+          <p>Keep one photo per word. Turn off for a text-only Gallery.</p>
+          <label
+            ><input id="tags" type="checkbox" checked />Include word tag</label
+          >
+          <label
+            ><input id="remember" type="checkbox" />Personal visual
+            memory</label
+          >
+          <p id="memoryStatus" hidden></p>
+          <button hidden id="forgetExamples">Clear visual examples</button>
         </div>
-      </details>
-      <details>
-        <summary>Learning backups</summary>
-        <p id="backup" role="status"></p>
-        <p>Download a copy before clearing browser data.</p>
-        <div class="row">
-          <button id="json">JSON</button><button id="words">Word list</button>
+        <h3>Learning &amp; camera</h3>
+        <div class="group">
+          <label id="difficulty">Japanese level </label>
+          <label
+            >Scan mode
+            <select id="scan">
+              <option value="auto">Full view</option>
+              <option value="focus">Center only</option>
+            </select></label
+          >
+          <label
+            >Bubble readings
+            <select id="ruby">
+              <option value="always">Always</option>
+              <option value="later">After a pause</option>
+              <option value="never">On tap only</option>
+            </select></label
+          >
+          <label
+            >Pronunciation speed<select id="speed">
+              <option value="0.8">Slow</option>
+              <option value="1" selected>Normal</option>
+              <option value="1.15">Fast</option>
+            </select></label
+          >
+          <button id="previewVoice">Play sample · 眼鏡</button
+          ><small id="voiceInfo" role="status"></small>
         </div>
-        <button id="folder">Choose backup folder</button>
-        <button id="disconnect" hidden>Stop folder copies</button>
-        <p>
-          Import JSON to restore missing records without replacing current ones.
-        </p>
-      </details>
-    </dialog>
+        <h3>Data &amp; backups</h3>
+        <details>
+          <summary>GitHub &amp; Yomu</summary>
+          <p>
+            Import from a private GitHub repository on demand. Only the learning
+            records are merged. No uploads. Use a fine-grained token with
+            Contents read permission for this repository only.
+          </p>
+          <label
+            >Repository<input
+              id="repo"
+              placeholder="owner/yomu-data"
+              autocapitalize="off"
+              spellcheck="false"
+          /></label>
+          <label
+            >GitHub token<input
+              id="token"
+              type="password"
+              autocomplete="off"
+              placeholder="Leave blank to use encrypted token"
+          /></label>
+          <label
+            >Local passphrase<input
+              id="pass"
+              type="password"
+              autocomplete="off"
+              placeholder="At least 12 characters"
+          /></label>
+          <p id="vault"></p>
+          <p>
+            After a successful import, the token is encrypted on this device.
+            Enter your passphrase each time to unlock it. Keep it separate from
+            the token.
+          </p>
+          <button id="forget">Forget saved token</button>
+          <button id="pull">Import from GitHub</button>
+          <p id="sync" role="status"></p>
+          <div class="row">
+            <button id="export">Export to Yomu</button
+            ><button id="import">Import JSON</button
+            ><input
+              id="importfile"
+              type="file"
+              accept="application/json"
+              hidden
+            />
+          </div>
+        </details>
+        <details>
+          <summary>Learning backups</summary>
+          <p id="backup" role="status"></p>
+          <p>Download a copy before clearing browser data.</p>
+          <div class="row">
+            <button id="json">JSON</button><button id="words">Word list</button>
+          </div>
+          <button id="folder">Choose backup folder</button>
+          <button id="disconnect" hidden>Stop folder copies</button>
+          <p>
+            Import JSON to restore missing records without replacing current
+            ones.
+          </p>
+        </details>
+      </div>
+    </section>
     <button id="pip" hidden></button>
-    <dialog id="album">
-      <div class="sheetHead">
-        <form method="dialog">
-          <button aria-label="Close gallery">×</button>
+    <section class="page" id="album" hidden aria-labelledby="albumTitle">
+      <div class="pageBar">
+        <form>
+          <button type="button" aria-label="Back to home">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H4m7-7-7 7 7 7" />
+            </svg>
+          </button>
         </form>
-        <h2>Gallery</h2>
+        <h2 id="albumTitle">Gallery</h2>
       </div>
-      <p id="progress"></p>
-      <progress id="meter"></progress>
-      <p id="stats"></p>
-      <div id="cards"></div>
-    </dialog>
+      <div class="pageBody">
+        <div class="overview">
+          <p id="progress"></p>
+          <progress id="meter"></progress>
+          <p id="stats"></p>
+        </div>
+        <div class="toolbar">
+          <input
+            id="search"
+            type="search"
+            placeholder="Search words, readings or meanings"
+            aria-label="Search gallery"
+            autocomplete="off"
+          />
+          <div class="viewRow">
+            <div class="views" role="group" aria-label="Gallery view">
+              <button id="gridMode" aria-pressed="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+                  /></svg
+                >Grid
+              </button>
+              <button id="listMode" aria-pressed="false">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M4 6h.5M4 12h.5M4 18h.5M9 6h11M9 12h11M9 18h11"
+                  /></svg
+                >Word list
+              </button>
+            </div>
+            <select id="order" aria-label="Sort or filter Gallery">
+              <option value="recent">Recent</option>
+              <option value="kana">Reading</option>
+              <option value="favorite">Favorites</option>
+              <option value="seen">Most seen</option>
+            </select>
+          </div>
+        </div>
+        <small id="galleryStatus" role="status"></small>
+        <div id="cards"></div>
+        <button id="moreWords" hidden>Show more</button>
+      </div>
+    </section>
     <script type="module" src="src/main.ts"></script>
   </body>
 </html>

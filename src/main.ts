@@ -1,3 +1,4 @@
+import { pronunciation } from "./speech.ts";
 import { visualMemory } from "./examples.ts";
 import { vocabulary, type Choice } from "./recognition.ts";
 import type { Box } from "./grounding.ts";
@@ -22,7 +23,6 @@ import {
   exportYomu,
   importYomu,
   quizChoices,
-  stats,
   type Action,
 } from "./evidence.ts";
 import { merge, flow, anchor, type Track } from "./tracking.ts";
@@ -84,7 +84,7 @@ async function run() {
       ).arrayBuffer(),
     ),
   };
-  const settings = el<HTMLDialogElement>("#prefs"),
+  const settings = el("#prefs"),
     scan = el<HTMLSelectElement>("#scan"),
     ruby = el<HTMLSelectElement>("#ruby"),
     repo = el<HTMLInputElement>("#repo"),
@@ -182,10 +182,11 @@ async function run() {
   const exit = el<HTMLButtonElement>("#exit");
   const nav = navigation(video, exit);
   installer.connect(nav.show);
-  el("#settings").onclick = () => nav.show(settings);
-  settings.onclose = () => {
+  el("#settings").onclick = () => nav.showPage(settings);
+  settings.addEventListener("pageclose", () => {
+    voice.stop();
     passphrase.value = token.value = "";
-  };
+  });
   pull.onclick = async () => {
     const repository = repo.value.trim(),
       entered = token.value.trim(),
@@ -213,7 +214,7 @@ async function run() {
       const n = importYomu(state, kg, pack);
       await persist();
       localStorage["sora.repo"] = repository;
-      paintStats();
+
       el("#sync").textContent =
         "Matched " + n + " of " + pack.rows.length + " learning records.";
     } catch (e) {
@@ -228,17 +229,12 @@ async function run() {
     paint();
   };
   let current: Concept;
-  const paintStats = () => {
-    const s = stats(state);
-    el("#stats").textContent =
-      `Recognized ${s.recognized} · ★ ${s.favorite} · ✓ ${s.confirmed} · Known ${s.known}`;
-  };
+
   async function record(event: Action, r = current) {
     state[r.uid] = update(state[r.uid], event);
     await persist();
-    paintStats();
   }
-  paintStats();
+
   el("#export").onclick = () => {
     const blob = new Blob([JSON.stringify(exportYomu(state, kg), null, 2)], {
       type: "application/json",
@@ -260,34 +256,78 @@ async function run() {
           ? restoreMissing(state, data)
           : importYomu(state, kg, data);
       await persist();
-      paintStats();
+
       el("#sync").textContent = `Imported ${n} records`;
     } catch (err) {
       el("#sync").textContent = String(err);
     }
   };
-  function speak(text: string) {
-    const voice = window.speechSynthesis
-      ?.getVoices()
-      .find((v) => v.localService && v.lang.startsWith("ja"));
-    if (!voice) return false;
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice;
-    u.lang = "ja-JP";
-    speechSynthesis.speak(u);
-    return true;
-  }
+  const voice = pronunciation((r) => record("listen", r).catch(fail));
+  const playWord = (r: Concept) =>
+    voice.play(
+      r.reading,
+      el(dialog.open ? "#speechStatus" : "#galleryStatus"),
+      r,
+    );
   const memory = await visualMemory(db, fail);
   const lexicon = vocabulary(kg);
-  const album = gallery(db, kg, state, show, fail, nav.show, memory);
+  const album = gallery(
+    db,
+    kg,
+    state,
+    show,
+    fail,
+    nav.showPage,
+    memory,
+    playWord,
+  );
   const snapshot = document.createElement("canvas");
   let openedAt = 0;
+  album.sheet.addEventListener("pageclose", voice.stop);
+  const remove = el<HTMLButtonElement>("#deleteScan");
+  remove.onclick = async () => {
+    if (
+      album.sheet.hidden ||
+      !confirm(
+        "Delete the scan record for " +
+          current.name +
+          "? Its sightings, saved photo and visual example will be removed. Study progress will stay.",
+      )
+    )
+      return;
+    const uid = current.uid;
+    const prior = state[uid];
+    const clean = { ...prior };
+    delete clean.firstSeen;
+    delete clean.seenDay;
+    delete clean.sightings;
+    delete clean.lastSeen;
+    remove.disabled = true;
+    try {
+      await memory.remove(uid);
+      await save(db, { ...state, [uid]: clean }, kg, report, uid);
+      state[uid] = clean;
+      album.render();
+      if (dialog.open && current.uid === uid) {
+        openedAt = Infinity;
+        dialog.close();
+      }
+    } catch {
+      el("#speechStatus").textContent =
+        "Could not delete this scan. Please retry.";
+    } finally {
+      remove.disabled = false;
+    }
+  };
   dialog.onclose = () => {
-    if (album.sheet.open) album.render();
+    voice.stop();
+    if (!album.sheet.hidden) album.render();
     if (performance.now() - openedAt >= 3000) record("study").catch(fail);
   };
   function show(r: Concept) {
     openedAt = performance.now();
+    remove.hidden = album.sheet.hidden;
+    el("#speechStatus").textContent = "";
     current = r;
     el("#confirm").textContent = "Correct";
     album.details(r).catch(fail);
@@ -353,9 +393,10 @@ async function run() {
   act("favorite", "favorite");
   act("hide", "hide", true);
   el("#listen").onclick = () => {
-    if (speak(current.reading)) record("listen").catch(fail);
+    playWord(current);
   };
-  el("#example").onclick = () => speak(el("#example").textContent || "");
+  el("#example").onclick = () =>
+    voice.play(current.phrase || "", el("#speechStatus"), current);
   el("#quizbtn").onclick = () => {
     const box = el("#quiz");
     box.hidden = false;
@@ -735,8 +776,8 @@ async function run() {
       placement ||
       now - last < (locked ? 28 : 65) ||
       document.hidden ||
-      settings.open ||
-      album.sheet.open ||
+      !settings.hidden ||
+      !album.sheet.hidden ||
       dialog.open
     )
       return;
@@ -872,7 +913,12 @@ async function run() {
     if (locked || data.epoch !== epoch) return;
     tracks = merge(tracks, data.hits, performance.now(), data.boxes);
     // Revisit previously collected senses even if the ranker hides known words.
-    if (snapshot.width && !settings.open && !album.sheet.open && !dialog.open) {
+    if (
+      snapshot.width &&
+      settings.hidden &&
+      album.sheet.hidden &&
+      !dialog.open
+    ) {
       for (const hit of data.hits) {
         const r = kg[hit.index],
           m = state[r.uid];

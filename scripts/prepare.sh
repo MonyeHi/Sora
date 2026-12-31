@@ -15,10 +15,22 @@ get "$sig/onnx/text_model_static.onnx" /tmp/text_model_static.onnx e7ea948fb8cd3
 get "$sig/tokenizer.json" /tmp/tokenizer.json cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322
 curl -fLsS https://www.apache.org/licenses/LICENSE-2.0.txt -o public/APACHE-2.0.txt
 curl -fLsS https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/LICENSE -o public/ORT-LICENSE.txt
+voice_dir=$(mktemp -d)
+trap 'rm -rf "$voice_dir"' EXIT
+get "https://anchpop.github.io/lexide/pizza/v37/runtime.js" "$voice_dir/runtime.js" c1f77546cea65db44efe54f2b2fe050b98769fa9b151175d2e29375d6431e695
+get "https://anchpop.github.io/lexide/pizza/v37/runtime_bg.wasm" "$voice_dir/runtime_bg.wasm" 660a2a1ee443884795252a1adec3786ced97ac04e191704e19a5b56d783e419f
+get "https://anchpop.github.io/lexide/pizza/v37/frontend-jpn.js" "$voice_dir/frontend-jpn.js" 127a56f78f5b7e3ef8523bb62f5fdb953d7b90d3525c8223043cedac7fb44332
+get "https://anchpop.github.io/lexide/pizza/v37/frontend-jpn_bg.wasm" "$voice_dir/frontend-jpn_bg.wasm" 98c1f0c262a26879f5ef42ca5e36f76c0a20ed12c8b60117ea9893dd26065e1c
+get "https://anchpop.github.io/lexide/pizza/v37/frontend-notices.txt" "public/frontend-notices.txt" 45a32942c8d3cbfe8aa186d138785e63a079888a4e55264799309dcd070147a6
+get "https://voices.yap.town/148c8ba70d4d262c769c505a8e9784bc530539e6863bbf6d94d5efb3bb6826e4.safetensors" "$voice_dir/jp.bin" 148c8ba70d4d262c769c505a8e9784bc530539e6863bbf6d94d5efb3bb6826e4
+get "https://images.metmuseum.org/CRDImages/as/web-large/DP141062.jpg" "public/fuji.jpg" ee04fb1878bf135a31cd5afaf58c0c7ca67fca03c58ab60a7494b175a804c297
 python3 scripts/project.py
+python3 scripts/voice.py "$voice_dir" &
+voice_pid=$!
 python3 scripts/policy.py
 python3 scripts/model.py
 python3 scripts/embed.py
 npm ci
+wait "$voice_pid"
 npm run build
 npm test

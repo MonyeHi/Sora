@@ -88,7 +88,17 @@ After building, place the scikit-image Chelsea photo at /tmp/photos/chelsea.png 
     ln -sfn ../../dist fixtures/site/Sora
     python3 -m http.server 4181 --bind 127.0.0.1 --directory fixtures/site
 
+## Japanese pronunciation
+
+Tap the speaker in word details or Word list. Tap a Japanese example to hear the phrase. Settings includes a speed selector and sample. Sora uses Memory Palace’s Pizza TTS v37 Japanese voice at build time. The build deduplicates readings, phonemizes the KG kana and example text, and packs the generated mono MP3 clips into an indexed file. The service worker caches it by content hash. Playback uses Web Audio with a local Japanese system voice as fallback. Listening records a voluntary interaction without raising mastery. Synthesized accents and readings may be inaccurate.
+
+The home artwork is Hokusai’s *South Wind, Clear Sky* from The Met’s public-domain collection. See `scripts/NOTICE.txt` for source credits. The build verifies the image, speech weights and synthesizer downloads by SHA-256.
+
 ## Gallery and backups
+
+Gallery and Settings use full pages. Use the back arrow, browser Back or a left swipe to return. Switch between Grid and Word list, search by Japanese, kana or meaning, and select Recent, Reading, Favorites or Most seen. The view preference stays on this device.
+
+Open a word from Gallery and select **Delete scan record** to remove all sightings for that sense, its photo and its visual example after confirmation. This keeps study progress, favorites and prior learning interactions. The local backup files are updated. Previously downloaded files are unchanged. A new scan can collect the word again.
 
 Gallery counts only discovered senses. The total comes from the eligible senses in the installed knowledge graph. Recognition quality varies by scene and has not been individually validated for every addition.
 

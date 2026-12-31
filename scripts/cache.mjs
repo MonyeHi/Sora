@@ -8,7 +8,7 @@ const sizes = Object.fromEntries(
 );
 const assets = Object.fromEntries(
   files
-    .filter((p) => /\.(onnx|wasm)$/.test(p))
+    .filter((p) => p === "japanese.bin" || /\.(onnx|wasm)$/.test(p))
     .map((p) => [
       p,
       createHash("sha256")

@@ -277,7 +277,7 @@ try {
   }
   await swipe();
   await depth(1);
-  assert.equal(await loc("dialog[open]").count(), 1);
+  assert.equal(await loc("#album").isVisible(), true);
   await page.goBack();
   await depth(0);
   assert.equal(await loc("dialog[open]").count(), 0);

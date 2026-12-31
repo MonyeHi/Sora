@@ -40,11 +40,16 @@ export function save(
   state: State,
   kg: Concept[],
   report: (msg: string) => void,
+  removeScan?: string,
 ) {
   const pending = structuredClone(state);
   return new Promise<void>((resolve, reject) => {
     const tx = db.transaction("memory", "readwrite", { durability: "strict" });
     const store = tx.objectStore("memory");
+    if (removeScan) {
+      store.delete("picture:" + removeScan);
+      store.delete("labeled:" + removeScan);
+    }
     const prior = store.get("state");
     let files: ReturnType<typeof snapshots>;
     prior.onsuccess = () => {
