@@ -1,4 +1,4 @@
-import { press, hasKey } from "./retry.ts";
+import { press } from "./retry.ts";
 import { english, label } from "./study.ts";
 import { semanticSearch, kana } from "./search.ts";
 import type { Ask } from "./confirm.ts";
@@ -511,7 +511,7 @@ export function gallery(
       press(
         hear,
         (slow) => playWord(r, slow),
-        () => playWord(r, !hasKey(), hasKey()),
+        () => playWord(r, true),
       );
       item.append(hear);
       return item;
@@ -673,8 +673,6 @@ export function gallery(
       m.trash[language] = { at: day(), scans: [...scans] };
       if (m.langScans) {
         delete m.langScans[language];
-        if (!Object.values(m.langScans).some((x) => x?.length))
-          delete m.langScans;
       }
     }
     try {
@@ -765,7 +763,7 @@ export function gallery(
       const frame = document.createElement("div");
       frame.id = "photoFrame";
       frame.append(image);
-      frame.append(bubbleOverlay(r, photo.bubble ?? photo.focus));
+      if (photo.bubble) frame.append(bubbleOverlay(r, photo.bubble));
       function collapse(value: boolean) {
         frame.hidden = value;
         fold.setAttribute("aria-expanded", String(!value));
@@ -788,7 +786,7 @@ export function gallery(
       remove.id = "removePhoto";
       remove.setAttribute("aria-label", t("Delete photo"));
       remove.innerHTML =
-        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg>';
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></svg>';
       remove.onclick = async () => {
         if (
           await ask(
@@ -900,7 +898,7 @@ export function gallery(
     // and keeps the existing photo — never a duplicate.
     const existing = await savedPhoto(db, r);
     if (existing) {
-      if (bubble && existing.clean)
+      if (existing.clean && (bubble || existing.bubble))
         await replacePhoto(db, r, { ...existing, bubble, focus });
       return;
     }

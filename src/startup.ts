@@ -1,3 +1,4 @@
+import { hasKey } from "./retry.ts";
 import { t } from "./locale.ts";
 // Network progress counts only transferred bytes. Local startup uses worker milestones.
 export function startup(ready: () => void) {
@@ -31,22 +32,32 @@ export function startup(ready: () => void) {
     updating = false;
     updated = true;
     local();
+    // Only refresh a visible, idle Home. A reload would discard a session key.
+    let idleSince = performance.now();
+    const activity = () => {
+      idleSince = performance.now();
+    };
+    for (const type of ["pointerdown", "keydown", "visibilitychange"])
+      document.addEventListener(type, activity, true);
+    const timer = window.setInterval(() => {
+      if (
+        document.hidden ||
+        hasKey() ||
+        document.querySelector(
+          "body.scanning,dialog[open],.page:not([hidden]),.speaking,.generating",
+        ) ||
+        history.state?.soraDepth
+      )
+        return activity();
+      if (performance.now() - idleSince < 1800) return;
+      clearInterval(timer);
+      location.reload();
+    }, 500);
   }
   async function install() {
     if (!("serviceWorker" in navigator)) return local();
     const sw = navigator.serviceWorker;
     const existing = !!sw.controller;
-    // One reload after the service worker takes control so its COOP/COEP
-    // headers make the page cross-origin isolated (multithread WASM).
-    if (
-      existing &&
-      !window.crossOriginIsolated &&
-      !sessionStorage["sora.coiReload"]
-    ) {
-      sessionStorage["sora.coiReload"] = "1";
-      location.reload();
-      return;
-    }
     if (existing) local();
     else paint("Preparing offline files", 0);
     sw.addEventListener("message", (e) => {
@@ -54,9 +65,25 @@ export function startup(ready: () => void) {
       updating = !!e.data.update || existing;
       paint(updating ? "Updating Sora" : "Preparing offline files", e.data.pct);
     });
-    sw.addEventListener("controllerchange", finishUpdate);
+    sw.addEventListener("controllerchange", () => {
+      if (existing && !updated) updating = true;
+      finishUpdate();
+    });
     try {
       const reg = await sw.register(import.meta.env.BASE_URL + "sw.js");
+      let checked = Date.now();
+      document.addEventListener("visibilitychange", () => {
+        if (
+          !document.hidden &&
+          navigator.onLine &&
+          !updated &&
+          !updating &&
+          Date.now() - checked > 300_000
+        ) {
+          checked = Date.now();
+          reg.update?.().catch(() => {});
+        }
+      });
       const watch = () => {
         const worker = reg.installing;
         if (!worker || !reg.active) return;

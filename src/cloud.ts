@@ -9,7 +9,7 @@ export function cloudReader(
   open: (d: HTMLDialogElement) => void,
   kg: Concept[],
   study: (word: Concept) => void,
-  speak: (text: string, lang: string, cloud: boolean) => void,
+  speak: (text: string, lang: string, slow: boolean) => void,
   stop: () => void,
 ) {
   const get = <T extends HTMLElement>(id: string) =>
@@ -31,8 +31,8 @@ export function cloudReader(
       : /[一-鿿]/.test(result.textContent || "")
         ? "zh"
         : "en";
-  const read = (cloud = false) => {
-    if (!retry.hidden) speak(result.textContent || "", language(), cloud);
+  const read = (slow = false) => {
+    if (!retry.hidden) speak(result.textContent || "", language(), slow);
   };
   const redo = () => {
     if (!retry.hidden)

@@ -54,18 +54,29 @@ export function restoreMissing(state: State, pack: any) {
       !Number.isSafeInteger(m.encounters) ||
       m.encounters < 0 ||
       Object.entries(m).some(([k, v]) =>
-        k === "langScans"
+        k === "trash"
           ? !v ||
             typeof v !== "object" ||
-            Object.entries(v as object).some(
-              ([lang, times]) =>
-                !["ja", "en"].includes(lang) ||
-                !Array.isArray(times) ||
-                times.some((x) => !Number.isFinite(x)),
+            Array.isArray(v) ||
+            Object.entries(v).some(
+              ([language, item]) =>
+                !["ja", "en"].includes(language) ||
+                !Number.isFinite(item?.at) ||
+                !Array.isArray(item?.scans) ||
+                item.scans.some((x: unknown) => !Number.isFinite(x)),
             )
-          : typeof v !== "boolean" &&
-            typeof v !== "string" &&
-            !Number.isFinite(v),
+          : k === "langScans"
+            ? !v ||
+              typeof v !== "object" ||
+              Object.entries(v as object).some(
+                ([lang, times]) =>
+                  !["ja", "en"].includes(lang) ||
+                  !Array.isArray(times) ||
+                  times.some((x) => !Number.isFinite(x)),
+              )
+            : typeof v !== "boolean" &&
+              typeof v !== "string" &&
+              !Number.isFinite(v),
       )
     )
       throw Error("Invalid learning record in backup");

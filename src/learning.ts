@@ -53,6 +53,13 @@ export function migrateScans(state: State): boolean {
   let changed = false;
   for (const m of Object.values(state)) {
     if (m.langScans) continue;
+    // A recycled record already used language-specific scans. An empty
+    // index prevents legacy dates from recreating it after trash expires.
+    if (m.trash) {
+      m.langScans = {};
+      changed = true;
+      continue;
+    }
     const first = m.firstSeen ?? m.seenDay;
     if (first === undefined) continue;
     const times = [...new Set([first, m.lastSeen ?? first])].sort(

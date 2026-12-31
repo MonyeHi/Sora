@@ -323,7 +323,6 @@ async function run() {
     const scans = prior?.langScans?.[lang] ?? [];
     const clean: typeof prior = { ...prior, langScans: { ...prior?.langScans }, trash: { ...prior?.trash } };
     delete clean.langScans![lang];
-    if (!Object.values(clean.langScans!).some((x) => x?.length)) delete clean.langScans;
     clean.trash![lang] = { at: day(), scans: [...scans] };
     remove.disabled = true;
     try {
@@ -351,9 +350,9 @@ async function run() {
   press(
     el("#listen"),
     (slow) => playWord(current, slow),
-    () => playWord(current, !hasKey(), hasKey()),
+    () => playWord(current, true),
   );
-  const secondary = () => (locale === "zh" ? "zh" : english ? "en" : "en");
+  const secondary = () => (locale === "zh" ? "zh" : english ? "ja" : "en");
   const retryTranslation = (
     source: string,
     lang: string,
@@ -388,7 +387,7 @@ async function run() {
       english || r.reading === r.name ? "" : r.reading;
     el("#meaning").lang = secondary();
     el("#meaning").textContent =
-      locale === "zh" && entry?.zh ? entry.zh : english ? r.meaning : r.meaning;
+      locale === "zh" && entry?.zh ? entry.zh : english ? japanese(r) : r.meaning;
     const list = el("#sentences");
     list.replaceChildren();
     for (const [ja, en, zh, parts] of entry.examples) {
@@ -411,8 +410,8 @@ async function run() {
         }
       } else annotate(line, ja, r.name, r.reading);
       translation.hidden = !english && locale === "ja";
-      translation.lang = locale === "zh" ? "zh" : "en";
-      translation.textContent = locale === "zh" ? zh : english ? en : en;
+      translation.lang = secondary();
+      translation.textContent = locale === "zh" ? zh : english ? ja : en;
       button.append(line, translation);
       const read = (slow: boolean, cloud = false) => {
         cancelCloud();
@@ -431,7 +430,7 @@ async function run() {
         if (!hasKey()) return read(true);
         if (translation.contains(target))
           retryTranslation(text, translation.lang, translation);
-        else read(false, true);
+        else read(true);
       });
       list.append(button);
     }
@@ -544,16 +543,15 @@ async function run() {
       show(r);
       el("#recognitionFeedback").hidden = true;
     },
-    (text, lang, cloud) =>
+    (text, lang, slow) =>
       voice.play(
         text,
         el("#cloudStatus"),
         undefined,
         undefined,
-        false,
+        slow,
         undefined,
         lang,
-        cloud,
       ),
     voice.stop,
   );
@@ -835,7 +833,7 @@ async function run() {
           placement = {
             x: Math.max(pad, Math.min(innerWidth - pad, ox + dx)) / innerWidth,
             y: tag!.classList.contains("below")
-              ? Math.max(20, Math.min(innerHeight - 160, oy + dy))
+              ? Math.max(20, Math.min(innerHeight - 160, oy + dy)) / innerHeight
               : Math.max(
                   btn.offsetHeight + 38,
                   Math.min(innerHeight - 100, oy + dy),

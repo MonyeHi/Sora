@@ -13,6 +13,7 @@ pack = "japanese"
 if len(sys.argv)>2:
     pack = "sentences"
     lines = json.loads((root / "sentences.json").read_text())
+    lines.append("ソラへようこそ。日本語の世界です")
 source = json.dumps(lines, ensure_ascii=False)
 manifest = root / 'lines.json'
 if manifest.exists() and manifest.read_text() != source:

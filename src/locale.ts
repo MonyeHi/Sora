@@ -28,18 +28,17 @@ Remove the encrypted GitHub token from this device? Learning records will stay.|
 Gallery|图鉴|ギャラリー
 Settings|设置|設定
 English frequency rank|英语词频排名|英語の頻度順位
-Hold text to retry with DeepSeek and Qwen3-TTS.|长按文字可使用 DeepSeek 和 Qwen3-TTS 重试。|文字を長押しすると DeepSeek と Qwen3-TTS で再試行できます。
 English in view|镜头里的英语|カメラで学ぶ英語
 Play sample · Welcome to Sora, your world of English.|试听 · Welcome to Sora, your world of English.|試聴 · Welcome to Sora, your world of English.
 Alphabetical|字母顺序|アルファベット順
-Hold a translation to translate again, text to hear a new reading, or Retry to read the camera frame. DeepInfra processes text with DeepSeek and Qwen3-TTS. Confirm each photo before sending. Charges may apply.|长按译文重新翻译，长按原文重新朗读，长按重试识别当前画面。DeepInfra 通过 DeepSeek 和 Qwen3-TTS 处理文字。每次发送照片前都需确认。可能产生费用。|訳文を長押しで再翻訳、原文を長押しで再読み上げ、再試行を長押しで画像の文字を抽出します。DeepInfra の DeepSeek と Qwen3-TTS を使用します。画像の送信前に毎回確認します。料金がかかる場合があります。
+Tap to listen or hold for half speed. After playback starts, choose Cloud voice for DeepSeek and Qwen3-TTS. Hold a translation to translate again or Retry for OCR. DeepInfra may charge for requests.|点按朗读，长按半速。播放后可选云端朗读，使用 DeepSeek 和 Qwen3-TTS。长按译文重新翻译，长按重试识别文字。DeepInfra 可能收费。|タップで再生、長押しで半速。再生後にクラウド音声を選ぶと DeepSeek と Qwen3-TTS を使います。訳文を長押しで再翻訳、再試行を長押しで文字認識。DeepInfra の料金がかかる場合があります。
 Use for this session|仅本次使用|今回のみ使用
 Forget session key|清除临时密钥|一時キーを削除
-Tap to hear · Hold for cloud retry|点按朗读 · 长按云端重试|タップで再生・長押しで再試行
+Cloud voice|云端朗读|クラウド音声
 Translate|翻译|翻訳
 Translating…|翻译中…|翻訳中…
 Preparing speech…|正在生成语音…|音声を作成中…
-Cloud retry failed. Hold to try again.|云端重试失败，请再次长按。|クラウド処理に失敗しました。長押しで再試行してください。
+Cloud retry failed. Please try again.|云端请求失败，请重试。|クラウド処理に失敗しました。再試行してください。
 Japanese in view|镜头里的日语|カメラで学ぶ日本語
 Camera|相机|カメラ
 Import|导入|読み込む

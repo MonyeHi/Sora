@@ -8,16 +8,13 @@
 import * as ort from "onnxruntime-web/webgpu";
 import { asset } from "./pack.ts";
 import { parseLexicon, phonemize, kokoroIds, splitChunks, type Lexicon } from "./english-phonemes.ts";
-// Threaded WASM needs cross-origin isolation (SharedArrayBuffer), which
-// GitHub Pages does not provide; asking for threads there can make session
-// creation fail outright, so fall back to a single thread.
-ort.env.wasm.numThreads = (self as unknown as { crossOriginIsolated?: boolean }).crossOriginIsolated
-  ? Math.min(4, navigator.hardwareConcurrency || 1)
-  : 1;
+// Use one WASM thread to avoid nested workers stalling on isolated offline pages.
+ort.env.wasm.numThreads = 1;
 type Voice = { session: ort.InferenceSession; lexicon: Lexicon; vocab: Record<string, number>; style: Float32Array; provider: string };
 const SAMPLE_RATE = 24000;
 let voice: Promise<Voice> | undefined;
 const cancelled = new Set<number>();
+const scheduled = new Set<number>();
 async function load(preferred = "webgpu"): Promise<Voice> {
   if (voice) {
     const loaded = await voice.catch(() => undefined);
@@ -124,19 +121,17 @@ async function synthesize(id: number, text: string, rate: number, preferred = "w
 }
 let queue = Promise.resolve();
 self.onmessage = ({ data }) => {
-  if (data.cancel !== undefined) { cancelled.add(data.cancel); return; }
+  if (data.cancel !== undefined) { if (scheduled.has(data.cancel)) cancelled.add(data.cancel); return; }
   const { id, text, rate, provider } = data;
+  scheduled.add(id);
   queue = queue.then(async () => {
     try {
       if (text === undefined) {
         const loaded = await load(provider);
-        // Warm up inference (shader compile / WASM kernels) during
-        // preload so the first tap does not pay it.
-        try { await synthesize(-1, "Sora.", 1, provider); } catch {}
         self.postMessage({ id, ready: true, provider: loaded.provider });
       }
       else await synthesize(id, text, rate ?? 1, provider);
     } catch (error) { self.postMessage({ id, error: String(error) }); }
-    finally { cancelled.delete(id); }
+    finally { scheduled.delete(id); cancelled.delete(id); }
   });
 };

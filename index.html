@@ -40,7 +40,6 @@
             d="M8 3H5Q3 3 3 5V8M16 3H19Q21 3 21 5V8M3 16V19Q3 21 5 21H8M16 21H19Q21 21 21 19V16M16.5 12a4.5 4.5 0 1 0-9 0a4.5 4.5 0 1 0 9 0"
           /></svg
         >Sora</b
-      ><button id="studyToggle" aria-label="Study language">JA</button
       ><button id="gallery" disabled>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
@@ -199,7 +198,7 @@
             spellcheck="false"
         /></label>
         <small>Kept in memory until reload.</small
-        ><small>Hold text to retry with DeepSeek and Qwen3-TTS.</small>
+        ><small>Tap to hear · Hold for ½ speed</small>
         <button id="sendImage">Send frame</button>
       </form>
       <p id="ocrText" role="status"></p>
@@ -319,7 +318,9 @@
                 <option value="0.65">Slow</option>
                 <option value="1" selected>Normal</option>
                 <option value="1.35">Fast</option></select
-              ><button id="previewVoice" type="button">Play sample</button></span
+              ><button id="previewVoice" type="button">
+                Play sample
+              </button></span
             >
           </div>
           <small id="previewText"></small
@@ -328,10 +329,9 @@
         <details id="cloudSettings">
           <summary>DeepSeek</summary>
           <p>
-            Hold a translation to translate again, text to hear a new reading,
-            or Retry to read the camera frame. DeepInfra processes text with
-            DeepSeek and Qwen3-TTS. Confirm each photo before sending. Charges
-            may apply.
+            Tap to listen or hold for half speed. After playback starts, choose
+            Cloud voice for DeepSeek and Qwen3-TTS. Hold a translation to
+            translate again or Retry for OCR. DeepInfra may charge for requests.
           </p>
           <form id="apiSettings" autocomplete="off">
             <label
@@ -481,7 +481,9 @@
           <button id="selectionCancel" type="button">Cancel</button>
           <strong id="selectionCount" role="status"></strong>
           <button id="selectionAll" type="button">Select all</button>
-          <button id="selectionDelete" type="button">Move to recycle bin</button>
+          <button id="selectionDelete" type="button">
+            Move to recycle bin
+          </button>
         </div>
         <div class="overview" id="progressDock">
           <p id="progress"></p>

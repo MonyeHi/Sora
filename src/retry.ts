@@ -5,17 +5,13 @@ export const hasKey = () => !!key;
 export const sessionKey = () => key;
 const node = (id: string) => document.getElementById(id)!;
 function paint() {
-  node("pressHint").textContent = t(
-    key
-      ? "Tap to hear · Hold for cloud retry"
-      : "Tap to hear · Hold for ½ speed",
-  );
   node("clearApi").hidden = !key;
   node("apiStatus").textContent = key ? t("Kept in memory until reload.") : "";
 }
 export function setKey(value: string) {
   cancelCloud();
   key = value.trim();
+  window.dispatchEvent(new Event("sora-key"));
   paint();
 }
 export function settings() {
@@ -87,7 +83,7 @@ export function cloudError(error: unknown) {
   return t(
     error instanceof Error && ["401", "403"].includes(error.message)
       ? "Check your DeepInfra key."
-      : "Cloud retry failed. Hold to try again.",
+      : "Cloud retry failed. Please try again.",
   );
 }
 export async function translate(

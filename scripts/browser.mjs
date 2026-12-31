@@ -56,7 +56,7 @@ try {
   await page.locator("#settings").click();
   assert.equal(await page.locator("#remember").isChecked(), true);
   assert.equal(await page.locator("dialog[open]").count(), 0);
-  await page.locator("#speed").selectOption("0.8");
+  await page.locator("#speed").selectOption("0.65");
   await page.locator("#previewVoice").click();
   await page.waitForFunction(() => window.playbacks.length === 1);
   const [duration, rate] = await page.evaluate(() => window.playbacks[0]);

@@ -728,20 +728,6 @@ dialog::backdrop {
   position: relative;
   isolation: isolate;
 }
-#sentences button::before {
-  content: "";
-  position: absolute;
-  inset: 3px -10px;
-  pointer-events: none;
-  opacity: 0;
-  z-index: -1;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-  transition: opacity 0.22s var(--ease);
-}
-#sentences button.speaking::before {
-  opacity: 1;
-}
 #wordCard .sheetHead {
   touch-action: pan-x;
 }
@@ -882,21 +868,11 @@ footer:has(#choices[hidden]) #cloud {
   background: var(--wash);
   color: var(--ink);
 }
-[data-theme="dark"] :is(#start, #known):hover {
-  background: var(--ink);
-  color: var(--paper);
-}
 [data-theme="dark"] #prefs button:not(.pageBar button) {
   border-color: var(--edge);
 }
 [data-theme="dark"] #ocr #sendImage {
   color: var(--paper);
-}
-#studyToggle {
-  min-width: 44px;
-  font-size: 13px;
-  letter-spacing: 0.05em;
-  padding: 6px 10px;
 }
 [data-study="en"] #surface {
   font-family: var(--ui);
@@ -1047,4 +1023,93 @@ footer:has(#choices[hidden]) #cloud {
 }
 #detailBottomActions #deleteScan[hidden] {
   display: none;
+}
+
+html[lang="en"] .scene {
+  background-image: url("./art/rockies.webp");
+  background-size: cover;
+}
+html[lang="zh-Hans"] .scene {
+  background-image: url("./art/tai.webp");
+  background-size: cover;
+  background-position: center top;
+}
+.scene .sample {
+  white-space: nowrap;
+}
+#prefs select,
+#order {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23828b8a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 18px;
+  background-position: right 13px center;
+}
+#order {
+  padding-right: 30px;
+  background-position: right 6px center;
+  max-width: 140px;
+}
+[data-theme="dark"] :focus-visible {
+  outline-color: #c88168;
+}
+[data-theme="dark"] :is(#start, #accept, #known, #ocr #sendImage) {
+  background: #713e31;
+  color: #ffede6;
+  border-color: #92533f;
+}
+[data-theme="dark"]
+  :is(#start, #accept, #known, #ocr #sendImage):is(
+    :hover,
+    :active,
+    :focus-visible
+  ) {
+  background: #854734;
+}
+[data-theme="dark"]
+  :is(header button, .pageBar button, .views button, #choose):is(
+    :hover,
+    :active,
+    :focus-visible
+  ) {
+  background: #303839;
+  color: var(--ink);
+}
+[data-theme="dark"] :is(input, select) {
+  caret-color: var(--accent);
+}
+#wordCard #sentences button {
+  scale: 1;
+}
+#wordCard #sentences .unit.now {
+  background: transparent;
+  color: var(--rust);
+}
+#wordCard #sentences .now rt {
+  color: inherit;
+}
+#voiceReady:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  color: var(--muted);
+}
+#voiceReady:empty {
+  display: none;
+}
+:is(#prefs, #wordCard, #album, #ocr) button.cloudVoice {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 550;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 8px 14px;
+  min-height: 42px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--wash);
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }

@@ -281,7 +281,14 @@ try {
       [180, 370],
     ].map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data));
   }, pin);
-  assert.ok(color[0] - color[1] > 70, "pin saved at drag location");
+  assert.ok(color[0] - color[1] <= 70, "no tag burned into the photo");
+  const saved = await loc("#photoFrame .bubbleOverlay").evaluate(
+    (el) => parseFloat(el.style.top) / 100,
+  );
+  assert.ok(
+    Math.abs(saved * 740 - pin.y) < 10,
+    "live tag saved at drag location",
+  );
   assert.ok(background[0] > 210, "frozen camera target preserved");
   assert.equal(await loc("#photoPreview img").count(), 1);
   assert.equal(
@@ -342,6 +349,7 @@ try {
     return false;
   });
   assert.equal(orange, false);
+  assert.equal(await loc("#photoFrame .bubbleOverlay").count(), 0);
   const savedKeys = await page.evaluate(
     () =>
       new Promise((resolve) => {
@@ -368,7 +376,7 @@ try {
   console.log(
     "Back, swipe, bubble drag, single 640px photo and optional tags passed",
   );
-  console.log("tracking, lock, drag and annotated photo passed");
+  console.log("tracking, lock, drag and live photo tag passed");
 } finally {
   await browser.close();
 }

@@ -48,3 +48,20 @@ test("change detector ignores uniform brightness and notices changed layout", ()
   assert.equal(different([10, 40, 20], [20, 50, 30]), false);
   assert.equal(different([10, 180, 20], [200, 20, 170]), true);
 });
+test("recycled scan backups stay out of both collections after reload", () => {
+  const id = "word:1:sense:1",
+    state = {};
+  const item = {
+    ...update(undefined, "seen", 10),
+    firstSeen: 10,
+    trash: { ja: { at: 11, scans: [10] } },
+  };
+  const backup = JSON.parse(
+    snapshots({ [id]: item }, [])["sora-learning.json"],
+  );
+  restoreMissing(state, backup);
+  assert.deepEqual(state[id].langScans, {});
+  assert.deepEqual(state[id].trash.ja.scans, [10]);
+  backup.state[id].trash.ja.scans = ["bad"];
+  assert.throws(() => restoreMissing({}, backup));
+});

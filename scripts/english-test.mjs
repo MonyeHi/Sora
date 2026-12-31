@@ -8,6 +8,7 @@ try {
   const p = await b.newPage({
     viewport: { width: 390, height: 780 },
     hasTouch: true,
+    colorScheme: "dark",
     serviceWorkers: "block",
   });
   p.setDefaultTimeout(15000);
@@ -74,14 +75,17 @@ try {
     };
   });
   await p.goto(process.env.SORA_URL);
-  await tap("#studyToggle");
+  assert.equal(await loc("#studyToggle").count(), 0);
+  await tap("#settings");
+  await loc("#study").selectOption("en");
+  await tap("#prefs .pageBar button");
   await p.reload();
   await p.waitForFunction(
     () => !document.querySelector("#start").disabled,
     null,
     { timeout: 120000 },
   );
-  assert.equal(await loc("#studyToggle").textContent(), "EN");
+  assert.equal(await loc("#study").inputValue(), "en");
   await shot("home");
   await tap("#settings");
   assert.equal(await loc("#export").isVisible(), false);
@@ -110,6 +114,7 @@ try {
   assert.match(await loc("#meaning").textContent(), /猫.*ねこ/);
   await shot("card");
   await tap("#listen");
+  await shot("cloud");
   assert.deepEqual(await p.evaluate(() => window.spoken[0]), [
     "cat",
     "en-US",
@@ -122,6 +127,9 @@ try {
   assert.equal(await loc("#sentences small").first().textContent(), "新しい訳");
   await p.evaluate(() => (window.failCloud = false));
   await hold("#sentences button > span");
+  assert.equal(await p.evaluate(() => window.spoken.at(-1)[2]), 0.5);
+  assert.ok(await p.evaluate(() => window.calls.every((c) => !c.voice)));
+  await tap("#wordCard .cloudVoice");
   await loc("#sentences button.speaking").waitFor();
   assert.equal(await p.evaluate(() => window.calls.at(-1).voice), "Ryan");
   await tap("#more summary");
@@ -130,13 +138,20 @@ try {
   await tap("#wordCard form button");
   await tap("#exit");
   await tap("#gallery");
+  await tap("#listMode");
   await loc("#cards strong").first().waitFor();
   assert.equal(await loc("#cards strong").first().textContent(), "cat");
   await shot("gallery");
+  await tap("#cards strong");
+  await loc("#removePhoto").waitFor();
+  await shot("record");
+  await tap("#wordCard form button");
   await tap("#album form button");
-  await tap("#studyToggle");
+  await tap("#settings");
+  await loc("#study").selectOption("ja");
+  await tap("#prefs .pageBar button");
   await tap("#gallery");
-  assert.equal(await loc("#cards strong").first().textContent(), "猫");
+  assert.equal(await loc("#cards article").count(), 0);
   assert.equal(
     await p.evaluate(() =>
       JSON.stringify(localStorage).includes("fixture-only"),
@@ -144,7 +159,7 @@ try {
     false,
   );
   console.log(
-    "EN real image, shared JA gallery, simulated local speech, hold retries, OCR consent and cloud failure recovery passed",
+    "EN real image, separate JA gallery, simulated local speech, hold retries, OCR consent and cloud failure recovery passed",
   );
 } finally {
   await b.close();

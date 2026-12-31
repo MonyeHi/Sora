@@ -10,7 +10,6 @@ import {
   synthesizeEnglish,
   cancelEnglishTts,
   hasLocalEnglishVoice,
-  hasEnglishVoice,
 } from "./english-tts.ts";
 type Pack = { index: Record<string, [number, number]>; audio: ArrayBuffer };
 const packs = new Map<string, Promise<Pack>>();
@@ -39,6 +38,11 @@ function load(name: string) {
 export function pronunciation(onPlay: (r: Concept) => void) {
   const speed = document.querySelector<HTMLSelectElement>("#speed")!;
   speed.value = localStorage["sora.speed"] || "1";
+  // Migrate saved rates from older releases before reading the select as a number.
+  if (!speed.value) {
+    speed.value = Number(localStorage["sora.speed"]) < 1 ? "0.65" : "1";
+    localStorage["sora.speed"] = speed.value;
+  }
   speed.onchange = () => {
     localStorage["sora.speed"] = speed.value;
   };
@@ -58,12 +62,19 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     );
     el.classList.add("generating");
   };
+  const cloudAction = document.createElement("button");
+  cloudAction.type = "button";
+  cloudAction.className = "cloudVoice";
   function stop() {
+    cloudAction.remove();
+    cloudAction.onclick = null;
     cancelEnglishTts();
     remote?.abort();
     remote = undefined;
     clear();
-    document.querySelectorAll('.generating').forEach((n)=>n.classList.remove('generating'));
+    document
+      .querySelectorAll(".generating")
+      .forEach((n) => n.classList.remove("generating"));
     serial++;
     for (const node of playing) node.stop();
     playing.clear();
@@ -83,12 +94,24 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     const id = serial;
     status.textContent = "";
     if (!text) return;
+    if (lang === "en" && !cloud && status.id === "voiceInfo") preload();
+    if (hasKey()) {
+      const source =
+        word && !parts && lang === "ja"
+          ? word.name
+          : text.replaceAll("\u0001", "");
+      const excerpt = source.length > 22 ? source.slice(0, 22) + "…" : source;
+      cloudAction.textContent = t("Cloud voice") + " · " + excerpt;
+      cloudAction.title = source;
+      cloudAction.onclick = () => {
+        if (hasKey())
+          void play(source, status, word, parts, false, button, lang, true);
+      };
+      status.after(cloudAction);
+    }
     const rate = slow ? 0.5 : Number(speed.value);
-    // English prefers a system voice when one exists; without one, the
-    // bundled offline Kitten model speaks instead of asking for an
-    // install. (Preload below still keys on localService, so the model
-    // is ready offline even when the system voice is network-backed.)
-    const modelEnglish = lang === "en" && !cloud && !hasEnglishVoice();
+    // Network-backed system voices may stall or send text off-device.
+    const modelEnglish = lang === "en" && !cloud && !hasLocalEnglishVoice();
     ctx ??= new AudioContext();
     const context = ctx;
     const download = async () => {
@@ -112,8 +135,13 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       let nextAt = 0;
       let streamed = false;
       try {
+        await preloadEnglishTts();
+        if (id !== serial) return [];
         for (const segment of text.split("\u0001").filter(Boolean)) {
-          const { samples, sampleRate } = await synthesizeEnglish(segment, rate);
+          const { samples, sampleRate } = await synthesizeEnglish(
+            segment,
+            rate,
+          );
           if (serial !== id) return buffers;
           const buffer = context.createBuffer(1, samples.length, sampleRate);
           buffer.getChannelData(0).set(samples);
@@ -122,6 +150,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           // still synthesizing; waiting for all of them was most of the
           // perceived model latency on multi-segment sentences.
           if (stream) {
+            button?.classList.remove("generating");
             streamed = true;
             const node = context.createBufferSource();
             node.buffer = buffer;
@@ -134,6 +163,10 @@ export function pronunciation(onPlay: (r: Concept) => void) {
             const at = Math.max(context.currentTime + 0.035, nextAt);
             node.start(at);
             nextAt = at + buffer.duration;
+            if (button && !text.includes("\u0001"))
+              clear = follow(button, () => context.currentTime - at, [
+                buffer.duration,
+              ]);
           }
         }
         if (streamed && word) onPlay(word);
@@ -210,13 +243,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       );
     };
     try {
-      if (
-        !cloud &&
-        !modelEnglish &&
-        (lang !== "ja" || text.includes("\u0001"))
-      ) {
-        // Segmented preview text (e.g. Japanese welcome with Sora apart)
-        // is not in the recorded packs; speak it with a Japanese device
+      if (!cloud && !modelEnglish && lang !== "ja") {
         // voice instead of failing on a missing pack entry.
         throw Error("device voice");
       }
@@ -247,9 +274,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       const allVoices = window.speechSynthesis
         ?.getVoices()
         .filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === lang);
-      const voices = allVoices?.filter((v) => v.localService).length
-        ? allVoices.filter((v) => v.localService)
-        : allVoices;
+      const voices = allVoices?.filter((v) => v.localService);
       const voice =
         voices?.find((v) => v.lang === "en-US") ??
         voices?.find((v) => v.default) ??
@@ -294,7 +319,9 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           };
         if (i === 0)
           u.onstart = () => {
-            if (button && id === serial) {
+            if (id !== serial || fellBack) return;
+            clearTimeout(watchdog);
+            if (button) {
               const start = performance.now();
               clear = follow(button, () => (performance.now() - start) / 1000, [
                 (text.length * 0.18) / rate,
@@ -303,7 +330,8 @@ export function pronunciation(onPlay: (r: Concept) => void) {
             if (word && id === serial) onPlay(word);
           };
         u.onerror = () => {
-          if (id !== serial) return;
+          if (id !== serial || fellBack) return;
+          clearTimeout(watchdog);
           clear();
           if (lang === "en" && !modelEnglish && !fellBack) {
             fellBack = true;
@@ -322,50 +350,48 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     const lang = english ? "en" : "ja";
     const text = english
       ? "Welcome to \u0001Sora\u0001, your world of English."
-      : "\u0001Sora\u0001へようこそ。日本語の世界です。";
-    return play(text, document.querySelector("#voiceInfo")!, undefined, undefined, slow, document.querySelector("#previewText") as HTMLElement, lang, cloud);
+      : "ソラへようこそ。日本語の世界です";
+    return play(
+      text,
+      document.querySelector("#voiceInfo")!,
+      undefined,
+      english ? undefined : [text],
+      slow,
+      document.querySelector("#previewText") as HTMLElement,
+      lang,
+      cloud,
+    );
   };
-  press(document.querySelector("#previewVoice")!, sample, () =>
-    sample(!hasKey(), hasKey()),
-  );
-  // Auto-load the offline English model on app open when English study
-  // may need it (no local English system voice). Voice lists can arrive
-  // late, so wait briefly for them before deciding. Status is shown in
-  // Settings instead of failing silently at first tap.
-  const voiceInfo = document.querySelector("#voiceInfo")!;
+  press(document.querySelector("#previewVoice")!, sample, () => sample(true));
+  // Keep background readiness independent of playback feedback.
+  const info = document.createElement("small");
+  info.id = "voiceReady";
+  info.setAttribute("role", "status");
+  document.querySelector("#voiceInfo")!.before(info);
+  let revision = 0;
   const preload = () => {
+    const token = ++revision;
+    info.textContent = "";
     if (!english || hasLocalEnglishVoice()) return;
-    voiceInfo.textContent = t("Preparing offline voice…");
+    const delayed = setTimeout(() => {
+      if (revision === token) info.textContent = t("Preparing offline voice…");
+    }, 350);
     preloadEnglishTts()
       .then(() => {
-        voiceInfo.textContent = t("Offline voice ready");
+        if (revision === token) info.textContent = t("Offline voice ready");
       })
-      .catch((error) => {
-        voiceInfo.textContent = t(
-          /Missing/.test(String(error?.message ?? error)) && !navigator.onLine
-            ? "Offline voice is not downloaded yet. Connect once to finish downloading it."
-            : "Offline voice could not start. Tap to try again.",
-        );
-      });
+      .catch(() => {
+        if (revision === token)
+          info.textContent = t(
+            "Offline voice could not start. Tap to try again.",
+          );
+      })
+      .finally(() => clearTimeout(delayed));
   };
-  if (english) {
-    if (window.speechSynthesis?.getVoices().length) preload();
-    else {
-      let decided = false;
-      const decide = () => {
-        if (decided) return;
-        decided = true;
-        preload();
-      };
-      window.speechSynthesis?.addEventListener?.("voiceschanged", decide, {
-        once: true,
-      });
-      setTimeout(decide, 2000);
-    }
-  }
+  preload();
+  window.speechSynthesis?.addEventListener?.("voiceschanged", preload);
   window.addEventListener("sora-study", preload);
-  window.addEventListener("sora-language", () => {
-    if (english && !hasLocalEnglishVoice()) preload();
-  });
+  window.addEventListener("sora-language", preload);
+  window.addEventListener("sora-key", stop);
   return { play, stop };
 }
