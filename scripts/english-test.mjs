@@ -22,6 +22,32 @@ try {
       await p.screenshot({ path: process.env.SHOTS + "/" + name + ".png" });
     }
   };
+  async function checkLabel(selector) {
+    const ratio = await loc(selector)
+      .first()
+      .evaluate((el) => {
+        const rgba = (value) => value.match(/[\d.]+/g).map(Number);
+        const lum = (rgb) =>
+          rgb.slice(0, 3).reduce((v, c, i) => {
+            const s = c / 255;
+            return (
+              v +
+              [0.2126, 0.7152, 0.0722][i] *
+                (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4)
+            );
+          }, 0);
+        const style = getComputedStyle(el);
+        const bg = rgba(style.backgroundColor),
+          alpha = bg[3] ?? 1;
+        // Worst case for light text is white beneath the translucent tag.
+        return (
+          (lum(rgba(style.color)) + 0.05) /
+          (lum(bg.map((c) => c * alpha + 255 * (1 - alpha))) + 0.05)
+        );
+      });
+    console.log(selector, ratio.toFixed(1));
+    assert.ok(ratio >= 4.5);
+  }
   await p.addInitScript(() => {
     Object.defineProperty(navigator, "serviceWorker", {
       value: {
@@ -89,6 +115,10 @@ try {
   await shot("home");
   await tap("#settings");
   assert.equal(await loc("#export").isVisible(), false);
+  await tap("#previewVoice");
+  assert.deepEqual(await p.evaluate(() => window.spoken.splice(0)), [
+    ["Welcome to Sora, your world of English.", "en-US", 1],
+  ]);
   await tap("#cloudSettings summary");
   await loc("#apiKey").fill("fixture-only");
   await tap("#apiSettings button");
@@ -99,6 +129,7 @@ try {
   await loc("#labels button").waitFor({ timeout: 90000 });
   assert.equal(await loc("#labels .name").textContent(), "cat");
   await shot("camera");
+  await checkLabel("#labels button");
   await hold("#again");
   await loc("#ocr").waitFor();
   assert.equal(await p.evaluate(() => window.calls.length), 0);
@@ -138,6 +169,9 @@ try {
   await tap("#wordCard form button");
   await tap("#exit");
   await tap("#gallery");
+  await loc("#cards img").first().waitFor();
+  await checkLabel("#cards .bubbleOverlay");
+  await shot("grid");
   await tap("#listMode");
   await loc("#cards strong").first().waitFor();
   assert.equal(await loc("#cards strong").first().textContent(), "cat");
@@ -145,9 +179,12 @@ try {
   await tap("#cards strong");
   await loc("#removePhoto").waitFor();
   await shot("record");
+  await checkLabel("#photoFrame .bubbleOverlay");
   await tap("#wordCard form button");
   await tap("#album form button");
   await tap("#settings");
+  await loc("#forgetExamples").scrollIntoViewIfNeeded();
+  await shot("data");
   await loc("#study").selectOption("ja");
   await tap("#prefs .pageBar button");
   await tap("#gallery");

@@ -25,20 +25,17 @@ try {
   };
   let anchor;
   for (const [lang, study, image] of [
-    ["en", "ja", "rockies"],
+    ["en", "ja", "fuji"],
     ["ja", "ja", "fuji"],
-    ["zh", "en", "tai"],
+    ["zh", "ja", "fuji"],
+    ["en", "en", "rockies"],
+    ["ja", "en", "rockies"],
+    ["zh", "en", "rockies"],
   ]) {
     await page.click("#settings");
     await page.selectOption("#language", lang);
     await page.selectOption("#study", study);
-    if (lang === "zh") {
-      await page.waitForFunction(
-        () =>
-          !document
-            .querySelector("#voiceReady")
-            .textContent.includes("准备离线语音"),
-      );
+    if (lang === "ja" && study === "en") {
       await page
         .locator("#scan")
         .evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -63,7 +60,16 @@ try {
     if (anchor)
       assert.ok(Math.abs(x - anchor[0]) < 1 && Math.abs(y - anchor[1]) < 1);
     anchor = [x, y];
-    await shot(lang);
+    const hint = await page.locator(".sample span").allTextContents();
+    assert.deepEqual(
+      hint,
+      study === "en"
+        ? lang === "en"
+          ? []
+          : ["山"]
+        : [lang === "ja" ? "やま" : lang === "zh" ? "山峰" : "mountain"],
+    );
+    await shot(lang + "-" + study);
   }
   await page.click("#settings");
   await page.evaluate(() =>

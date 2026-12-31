@@ -94,12 +94,8 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     const id = serial;
     status.textContent = "";
     if (!text) return;
-    if (lang === "en" && !cloud && status.id === "voiceInfo") preload();
     if (hasKey()) {
-      const source =
-        word && !parts && lang === "ja"
-          ? word.name
-          : text.replaceAll("\u0001", "");
+      const source = word && !parts && lang === "ja" ? word.name : text;
       const excerpt = source.length > 22 ? source.slice(0, 22) + "…" : source;
       cloudAction.textContent = t("Cloud voice") + " · " + excerpt;
       cloudAction.title = source;
@@ -129,50 +125,18 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         }
       }
     };
-    const englishBuffer = async (stream = false) => {
+    const englishBuffer = async () => {
       markGenerating(button, rate);
-      const buffers: AudioBuffer[] = [];
-      let nextAt = 0;
-      let streamed = false;
       try {
         await preloadEnglishTts();
         if (id !== serial) return [];
-        for (const segment of text.split("\u0001").filter(Boolean)) {
-          const { samples, sampleRate } = await synthesizeEnglish(
-            segment,
-            rate,
-          );
-          if (serial !== id) return buffers;
-          const buffer = context.createBuffer(1, samples.length, sampleRate);
-          buffer.getChannelData(0).set(samples);
-          buffers.push(buffer);
-          // Start speaking the first segment while later segments are
-          // still synthesizing; waiting for all of them was most of the
-          // perceived model latency on multi-segment sentences.
-          if (stream) {
-            button?.classList.remove("generating");
-            streamed = true;
-            const node = context.createBufferSource();
-            node.buffer = buffer;
-            node.connect(context.destination);
-            playing.add(node);
-            node.onended = () => {
-              playing.delete(node);
-              if (id === serial && !playing.size) clear();
-            };
-            const at = Math.max(context.currentTime + 0.035, nextAt);
-            node.start(at);
-            nextAt = at + buffer.duration;
-            if (button && !text.includes("\u0001"))
-              clear = follow(button, () => context.currentTime - at, [
-                buffer.duration,
-              ]);
-          }
-        }
-        if (streamed && word) onPlay(word);
-        return buffers;
+        const { samples, sampleRate } = await synthesizeEnglish(text, rate);
+        if (id !== serial) return [];
+        const buffer = context.createBuffer(1, samples.length, sampleRate);
+        buffer.getChannelData(0).set(samples);
+        return [buffer];
       } finally {
-        if (serial === id) button?.classList.remove("generating");
+        if (id === serial) button?.classList.remove("generating");
       }
     };
     const speakBuffers = (buffers: AudioBuffer[], viaModel: boolean) => {
@@ -244,14 +208,13 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     };
     try {
       if (!cloud && !modelEnglish && lang !== "ja") {
-        // voice instead of failing on a missing pack entry.
         throw Error("device voice");
       }
       await context.resume();
       const buffers = cloud
         ? await download()
         : modelEnglish
-          ? await englishBuffer(true)
+          ? await englishBuffer()
           : await Promise.all(
               (parts ?? [text]).map(async (token) => {
                 const { index, audio } = await load(
@@ -263,7 +226,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
                 return context.decodeAudioData(audio.slice(start, start + len));
               }),
             );
-      if (!modelEnglish) speakBuffers(buffers, false);
+      speakBuffers(buffers, modelEnglish);
     } catch (e) {
       if (id !== serial || String((e as Error)?.message) === "cancelled")
         return;
@@ -285,7 +248,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       const modelFallback = async () => {
         try {
           await context.resume();
-          await englishBuffer(true);
+          speakBuffers(await englishBuffer(), true);
         } catch (error) {
           failure(error);
         }
@@ -295,9 +258,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         return failure(e);
       }
       let fellBack = false;
-      const segments = text.split("\u0001").filter(Boolean);
-      // A network-backed system voice can silently never start offline;
-      // if nothing has started in 3s, fall back to the bundled model.
+      // Fall back if a device voice accepts the request but never starts.
       const watchdog =
         lang === "en" && !modelEnglish
           ? setTimeout(() => {
@@ -308,39 +269,35 @@ export function pronunciation(onPlay: (r: Concept) => void) {
               }
             }, 3000)
           : undefined;
-      segments.forEach((segment, i) => {
-        const u = new SpeechSynthesisUtterance(segment);
-        u.lang = voice.lang;
-        u.voice = voice;
-        u.rate = rate;
-        if (i === segments.length - 1)
-          u.onend = () => {
-            if (id === serial) clear();
-          };
-        if (i === 0)
-          u.onstart = () => {
-            if (id !== serial || fellBack) return;
-            clearTimeout(watchdog);
-            if (button) {
-              const start = performance.now();
-              clear = follow(button, () => (performance.now() - start) / 1000, [
-                (text.length * 0.18) / rate,
-              ]);
-            }
-            if (word && id === serial) onPlay(word);
-          };
-        u.onerror = () => {
-          if (id !== serial || fellBack) return;
-          clearTimeout(watchdog);
-          clear();
-          if (lang === "en" && !modelEnglish && !fellBack) {
-            fellBack = true;
-            speechSynthesis.cancel();
-            void modelFallback();
-          } else failure(e);
-        };
-        speechSynthesis.speak(u);
-      });
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = voice.lang;
+      u.voice = voice;
+      u.rate = rate;
+      u.onend = () => {
+        if (id === serial) clear();
+      };
+      u.onstart = () => {
+        if (id !== serial || fellBack) return;
+        clearTimeout(watchdog);
+        if (button) {
+          const start = performance.now();
+          clear = follow(button, () => (performance.now() - start) / 1000, [
+            (text.length * 0.18) / rate,
+          ]);
+        }
+        if (word && id === serial) onPlay(word);
+      };
+      u.onerror = () => {
+        if (id !== serial || fellBack) return;
+        clearTimeout(watchdog);
+        clear();
+        if (lang === "en" && !modelEnglish && !fellBack) {
+          fellBack = true;
+          speechSynthesis.cancel();
+          void modelFallback();
+        } else failure(e);
+      };
+      speechSynthesis.speak(u);
     }
   }
   // Preview sentence follows the study language.
@@ -349,7 +306,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     // Japanese even when the interface locale is Chinese.
     const lang = english ? "en" : "ja";
     const text = english
-      ? "Welcome to \u0001Sora\u0001, your world of English."
+      ? "Welcome to Sora, your world of English."
       : "ソラへようこそ。日本語の世界です";
     return play(
       text,
@@ -363,35 +320,15 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     );
   };
   press(document.querySelector("#previewVoice")!, sample, () => sample(true));
-  // Keep background readiness independent of playback feedback.
-  const info = document.createElement("small");
-  info.id = "voiceReady";
-  info.setAttribute("role", "status");
-  document.querySelector("#voiceInfo")!.before(info);
-  let revision = 0;
+  // Warm up silently. Explicit playback reports any error and permits retry.
   const preload = () => {
-    const token = ++revision;
-    info.textContent = "";
-    if (!english || hasLocalEnglishVoice()) return;
-    const delayed = setTimeout(() => {
-      if (revision === token) info.textContent = t("Preparing offline voice…");
-    }, 350);
-    preloadEnglishTts()
-      .then(() => {
-        if (revision === token) info.textContent = t("Offline voice ready");
-      })
-      .catch(() => {
-        if (revision === token)
-          info.textContent = t(
-            "Offline voice could not start. Tap to try again.",
-          );
-      })
-      .finally(() => clearTimeout(delayed));
+    if (english && !hasLocalEnglishVoice())
+      void preloadEnglishTts().catch(() => {});
   };
   preload();
   window.speechSynthesis?.addEventListener?.("voiceschanged", preload);
   window.addEventListener("sora-study", preload);
-  window.addEventListener("sora-language", preload);
+
   window.addEventListener("sora-key", stop);
   return { play, stop };
 }

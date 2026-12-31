@@ -255,7 +255,7 @@
         <h2 id="prefsTitle">Settings</h2>
       </div>
       <div class="pageBody">
-        <h3>Language</h3>
+        <h3>Language &amp; appearance</h3>
         <div class="group">
           <label
             >Interface<select id="language">
@@ -291,7 +291,6 @@
             memory</label
           >
           <p id="memoryStatus" hidden></p>
-          <button hidden id="forgetExamples">Clear visual examples</button>
         </div>
         <h3>Learning &amp; camera</h3>
         <div class="group">
@@ -311,21 +310,25 @@
               <option value="never">On tap only</option>
             </select></label
           >
-          <div class="speedRow">
-            <label for="speed">Pronunciation speed</label>
-            <span class="speedControls"
-              ><select id="speed">
-                <option value="0.65">Slow</option>
-                <option value="1" selected>Normal</option>
-                <option value="1.35">Fast</option></select
-              ><button id="previewVoice" type="button">
-                Play sample
-              </button></span
-            >
-          </div>
-          <small id="previewText"></small
-          ><small id="voiceInfo" role="status"></small>
         </div>
+        <h3>Speech</h3>
+        <div class="group speechGroup">
+          <label
+            >Pronunciation speed<select id="speed">
+              <option value="0.65">Slow</option>
+              <option value="1" selected>Normal</option>
+              <option value="1.35">Fast</option>
+            </select></label
+          >
+          <button id="previewVoice" type="button" aria-label="Play sample">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M8 5l11 7-11 7Z" fill="currentColor" />
+            </svg>
+            <span id="previewText"></span>
+          </button>
+          <small id="voiceInfo" role="status"></small>
+        </div>
+        <h3>Cloud services</h3>
         <details id="cloudSettings">
           <summary>DeepSeek</summary>
           <p>
@@ -413,6 +416,14 @@
             ones.
           </p>
         </details>
+        <button hidden id="forgetExamples">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"
+            />
+          </svg>
+          Clear visual examples
+        </button>
       </div>
     </section>
     <button id="pip" hidden></button>

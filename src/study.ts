@@ -20,9 +20,8 @@ export function configureStudy() {
     const sample = scene.querySelector<HTMLElement>(".sample")!;
     const title = {
       en: "The Rocky Mountains, Lander’s Peak by Albert Bierstadt",
-      zh: "泰山十八盘",
       ja: "葛飾北斎「凱風快晴」",
-    }[locale];
+    }[code];
     sample.lang = code;
     sample.textContent = english ? "mountain" : "山";
     const hint = document.createElement("span");
@@ -37,12 +36,13 @@ export function configureStudy() {
           ? "山峰"
           : "やま";
     if (hint.textContent) sample.append(hint);
-    scene.setAttribute("aria-label", title + " · " + sample.innerText);
+    scene.setAttribute("aria-label", title + " · " + sample.textContent);
     byId("export").hidden = english;
     byId("difficulty").hidden = english;
     byId("ruby").parentElement!.hidden = english;
     // Preview follows the study language, never the interface locale:
     // Japanese study shows and speaks Japanese even in a Chinese UI.
+    byId("previewText").lang = code;
     byId("previewText").textContent = english
       ? "Welcome to Sora, your world of English."
       : "Soraへようこそ。日本語の世界です。";

@@ -14,10 +14,16 @@ try {
   });
   await p.addInitScript(() => {
     localStorage["sora.lang"] = "en";
-    localStorage["sora.speed"] = "0.8";
+    localStorage["sora.speed"] = "1";
     Object.defineProperty(window.speechSynthesis, "getVoices", {
       value: () => [],
     });
+    window.requests = [];
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (data, ...args) {
+      if (typeof data.text === "string") window.requests.push(data.text);
+      return post.call(this, data, ...args);
+    };
     const orig = AudioBufferSourceNode.prototype.start;
     window.clips = [];
     AudioBufferSourceNode.prototype.start = function (...a) {
@@ -30,37 +36,29 @@ try {
   await p.context().setOffline(true);
   await p.reload();
   await p.click("#settings");
-  console.time("warm");
-  console.log(
-    await p.evaluate(() => [
-      crossOriginIsolated,
-      document.querySelector("#voiceReady").textContent,
-      document.querySelector("#study").value,
-    ]),
-  );
-  await p.waitForFunction(
-    () =>
-      /ready|could not|connect/i.test(
-        document.querySelector("#voiceReady").textContent,
-      ),
-    null,
-    { timeout: 30000 },
-  );
-  console.timeEnd("warm");
-  console.log(await p.locator("#voiceReady").innerText());
+  if (await p.locator("#voiceReady").count())
+    throw Error("Unexpected voice status");
   console.time("play");
   await p.click("#previewVoice");
   await p.waitForFunction(() => window.clips.length > 0, null, {
     timeout: 25000,
   });
   console.timeEnd("play");
-  await p.waitForFunction(() => window.clips.length === 3);
-  console.log(await p.evaluate(() => window.clips));
-  await p.selectOption("#study", "ja");
-  if (await p.locator("#voiceReady").textContent())
-    throw Error("stale preload");
+  console.log("English duration", await p.evaluate(() => window.clips[0]));
+  await p.waitForTimeout(500);
+  console.time("replay");
   await p.click("#previewVoice");
-  await p.waitForFunction(() => window.clips.length === 4);
+  await p.waitForFunction(() => window.clips.length === 2);
+  console.timeEnd("replay");
+  const requests = await p.evaluate(() => window.requests);
+  if (
+    requests.length !== 1 ||
+    requests[0] !== "Welcome to Sora, your world of English."
+  )
+    throw Error(JSON.stringify(requests));
+  await p.selectOption("#study", "ja");
+  await p.click("#previewVoice");
+  await p.waitForFunction(() => window.clips.length === 3);
   console.log("Both offline previews played");
 } finally {
   await b.close();

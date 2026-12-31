@@ -101,8 +101,6 @@ Deselect all|取消全选|選択を解除
 {0} selected|已选 {0} 项|{0}件選択中
 Move to recycle bin|移到回收站|ごみ箱へ移動
 Move {0} records to the recycle bin? They can be restored within 30 days.|将 {0} 条记录移到回收站？30 天内可恢复。|{0}件の記録をごみ箱へ移動しますか？30日以内なら復元できます。
-Preparing offline voice…|正在准备离线语音…|オフライン音声を準備中…
-Offline voice ready|离线语音已就绪|オフライン音声の準備ができました
 Offline voice is not downloaded yet. Connect once to finish downloading it.|离线语音尚未下载完成。联网一次即可完成下载。|オフライン音声がまだダウンロードされていません。一度接続してダウンロードを完了してください。
 Offline voice could not start. Tap to try again.|离线语音未能启动，点按重试。|オフライン音声を開始できませんでした。タップして再試行してください。
 Restore|恢复|復元
@@ -129,7 +127,9 @@ Forget visual example|忘记此视觉记忆|この視覚記憶を削除
 Remember this photo|记住这张照片|この写真を記憶
 Confirm this photo shows {0} and use it for recognition on this device?|确认这张照片中有「{0}」，并在此设备上用于识别？|「{0}」の写真としてこの端末での認識に使いますか？
 Couldn’t update · Retry|更新失败，请重试|更新できません。再試行してください
-Language|语言|言語
+Language & appearance|语言与外观|言語と外観
+Speech|语音|音声
+Cloud services|云端服务|クラウドサービス
 Interface|界面语言|表示言語
 Study language|学习语言|学習言語
 Gallery & privacy|图鉴与隐私|ギャラリーとプライバシー
