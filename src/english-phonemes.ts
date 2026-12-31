@@ -506,7 +506,10 @@ export function splitChunks(text: string, limit = 180): string[] {
 // Map lexicon IPA to Kokoro's phoneme vocabulary (misaki conventions:
 // diphthongs become single symbols A/I/O/W/Y) and then to token ids.
 export function kokoroIds(phones: string, vocab: Record<string, number>): number[] {
+  // Sherpa uses oːɹ in door, floor and more. Preserve the FORCE vowel
+  // in Kitten's inventory before removing the lexicon's length marks.
   const mapped = phones
+    .replaceAll("oːɹ", "ɔɹ")
     .replaceAll("ɜː", "ɜɹ").replaceAll("ɐ", "ə").replaceAll("ɒ", "ɑ")
     .replaceAll("eɪ", "A").replaceAll("aɪ", "I").replaceAll("ɔɪ", "Y")
     .replaceAll("aʊ", "W").replaceAll("oʊ", "O").replaceAll("əʊ", "O")

@@ -1153,8 +1153,7 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 .scene .sample {
   left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  top: 46%;
 }
 @media (max-height: 550px) {
   .scene {
@@ -1576,7 +1575,12 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
 .bubbleOverlay.belowPin {transform:translate(var(--shift),16px)}
 .bubbleOverlay.belowPin::after {top:auto;bottom:100%}
 .bubbleOverlay.belowPin::before {top:auto;bottom:calc(100% + 11px)}
-.hidePhotoLabels :is(#photoFrame, #cards .picture:has(img)) .bubbleOverlay {display:none}
+.sample, #labels .tag button, .bubbleOverlay {
+  justify-content: center;
+  text-align: center;
+}
+.hidePhotoLabels #cards .picture:has(img) .bubbleOverlay,
+#photoFrame.hideLabel .bubbleOverlay {display:none}
 #cards .related { position: absolute; left: 8px; top: 8px; z-index: 2; }
 
 /* Sticky floating collection progress at atlas bottom */

@@ -8,6 +8,13 @@ import {
   kokoroIds,
 } from "../src/english-phonemes.ts";
 
+test("Kitten keeps the vowel in door and doors distinct from the o in go", () => {
+  const words = parseLexicon("door || dˈ oː ɹ\ndoors || dˈ oː ɹ z\ngo || ɡˈ o ʊ");
+  const vocab = {d:46, "ˈ":156, ɔ:76, ɹ:123, z:68, o:57, O:31, ɡ:92};
+  assert.deepEqual(kokoroIds(phonemize("Door", words), vocab), [0,46,156,76,123,0]);
+  assert.deepEqual(kokoroIds(phonemize("Go doors", words), vocab), [0,92,156,31,46,156,76,123,68,0]);
+});
+
 // A slice of the real sherpa-onnx lexicon format, including its attached
 // stress marks and a multi-word entry.
 const lexicon = parseLexicon(`# comment

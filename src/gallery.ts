@@ -201,17 +201,16 @@ export function gallery(
       "hidePhotoLabels",
       !labelsVisible,
     );
-    const title = t(labelsVisible ? "Hide photo labels" : "Show photo labels");
-    document
-      .querySelectorAll<HTMLButtonElement>(".labelToggle")
-      .forEach((button) => {
-        button.title = title;
-        button.setAttribute("aria-label", title);
-        button.innerHTML =
-          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
-          (labelsVisible ? "" : '<path d="M3 3l18 18"/>') +
-          "</svg>";
-      });
+    paintEye(labelToggle, labelsVisible);
+  }
+  function paintEye(button: HTMLButtonElement, visible: boolean) {
+    const title = t(visible ? "Hide photo labels" : "Show photo labels");
+    button.title = title;
+    button.setAttribute("aria-label", title);
+    button.innerHTML =
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
+      (visible ? "" : '<path d="M3 3l18 18"/>') +
+      "</svg>";
   }
   function toggleLabels() {
     labelsVisible = !labelsVisible;
@@ -285,6 +284,27 @@ export function gallery(
   };
   window.addEventListener("sora-language", fitOrder);
   const match = semanticSearch(kg, usageBySense, neighbors);
+  function updateStats(found: Concept[]) {
+    const favorites = found.filter((r) => state[r.uid].favorite).length;
+    el("stats").textContent = t(
+      "{0} favorites · {1} known",
+      favorites,
+      found.filter((r) => state[r.uid].mastery >= 0.9).length,
+    ).replace(/^1 favorites/, "1 favorite");
+  }
+  // A full render tears down decoded thumbnails and scroll position.
+  // Only removing a favorite from a filtered view changes membership.
+  function detailClosed(r: Concept) {
+    if (sheet.hidden || !currentRows.includes(r)) return;
+    if (order.value === "favorite" && !state[r.uid]?.favorite) {
+      render();
+      return;
+    }
+    const tile = grid.querySelector(`article[data-uid="${CSS.escape(r.uid)}"]`);
+    const title = tile?.querySelector(".bubbleOverlay b, strong");
+    if (title) title.textContent = (state[r.uid]?.favorite ? "★ " : "") + label(r);
+    updateStats(pool().filter(collected));
+  }
   function render() {
     grid.replaceChildren();
     listMode.setAttribute("aria-pressed", String(list));
@@ -309,12 +329,7 @@ export function gallery(
     );
     el<HTMLProgressElement>("meter").max = totalLabels;
     el<HTMLProgressElement>("meter").value = foundLabels;
-    const favorites = found.filter((r) => state[r.uid].favorite).length;
-    el("stats").textContent = t(
-      "{0} favorites · {1} known",
-      favorites,
-      found.filter((r) => state[r.uid].mastery >= 0.9).length,
-    ).replace(/^1 favorites/, "1 favorite");
+    updateStats(found);
     const query = kana(search.value.trim());
     const matches = match(query);
     const rows = found.filter(
@@ -797,7 +812,9 @@ export function gallery(
         const eye = document.createElement("button");
         eye.type = "button";
         eye.className = "labelToggle";
-        eye.onclick = toggleLabels;
+        // Reveal only this photo while the detail is open.
+        paintEye(eye, true);
+        eye.onclick = () => paintEye(eye, !frame.classList.toggle("hideLabel"));
         frame.append(bubbleOverlay(r, photo.bubble), eye);
       }
       function collapse(value: boolean) {
@@ -812,7 +829,6 @@ export function gallery(
         collapse(!frame.hidden);
       };
       preview.append(fold, frame);
-      paintLabels();
       const caption = document.createElement("small");
       caption.textContent =
         t("Saved photo") + " · " + new Date(photo.at).toLocaleString(locale);
@@ -953,6 +969,7 @@ export function gallery(
     reset,
     observe,
     details,
+    detailClosed,
     render,
     renderTrash,
     toggle,

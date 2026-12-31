@@ -338,7 +338,7 @@ async function run() {
   dialog.onclose = () => {
     voice.stop();
     cancelCloud();
-    if (!album.sheet.hidden) album.render();
+    album.detailClosed(current);
     if (performance.now() - openedAt >= 3000) record("study").catch(fail);
   };
   const markFavorite = () => {

@@ -51,13 +51,13 @@ try {
       await img.decode();
       const rect = scene.getBoundingClientRect();
       if (
-        Math.abs(bubble.y + bubble.height / 2 - rect.y - rect.height / 2) > 1 ||
+        Math.abs(bubble.bottom - rect.y - rect.height * 0.46) > 1 ||
         Math.abs(bubble.x + bubble.width / 2 - rect.x - rect.width / 2) > 1
       )
         throw Error("Off-center sample");
       return [
         bubble.x + bubble.width / 2 - rect.x,
-        bubble.y + bubble.height / 2 - rect.y,
+        bubble.bottom - rect.y,
         url,
       ];
     });
