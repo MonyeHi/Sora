@@ -225,17 +225,17 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       speechSynthesis.speak(u);
     }
   }
-  const sample = (slow: boolean, cloud = false) =>
-    play(
-      english ? "glasses" : "メガネ",
-      document.querySelector("#voiceInfo")!,
-      undefined,
-      undefined,
-      slow,
-      undefined,
-      english ? "en" : "ja",
-      cloud,
-    );
+  // Preview sentence follows the study language.
+  const sample = (slow: boolean, cloud = false) => {
+    const lang = english ? "en" : localStorage["sora.lang"] === "zh" ? "zh" : "ja";
+    const text =
+      lang === "en"
+        ? "Welcome to your world of English."
+        : lang === "zh"
+          ? "欢迎来到你的中文世界"
+          : "日本語の世界へようこそ。";
+    return play(text, document.querySelector("#voiceInfo")!, undefined, undefined, slow, undefined, lang, cloud);
+  };
   press(document.querySelector("#previewVoice")!, sample, () =>
     sample(!hasKey(), hasKey()),
   );

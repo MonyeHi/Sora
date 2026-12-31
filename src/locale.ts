@@ -30,7 +30,7 @@ Settings|设置|設定
 English frequency rank|英语词频排名|英語の頻度順位
 Hold text to retry with DeepSeek and Qwen3-TTS.|长按文字可使用 DeepSeek 和 Qwen3-TTS 重试。|文字を長押しすると DeepSeek と Qwen3-TTS で再試行できます。
 English in view|镜头里的英语|カメラで学ぶ英語
-Play sample · glasses|试听 · glasses|試聴 · glasses
+Play sample · Welcome to your world of English.|试听 · Welcome to your world of English.|試聴 · Welcome to your world of English.
 Alphabetical|字母顺序|アルファベット順
 Hold a translation to translate again, text to hear a new reading, or Retry to read the camera frame. DeepInfra processes text with DeepSeek and Qwen3-TTS. Confirm each photo before sending. Charges may apply.|长按译文重新翻译，长按原文重新朗读，长按重试识别当前画面。DeepInfra 通过 DeepSeek 和 Qwen3-TTS 处理文字。每次发送照片前都需确认。可能产生费用。|訳文を長押しで再翻訳、原文を長押しで再読み上げ、再試行を長押しで画像の文字を抽出します。DeepInfra の DeepSeek と Qwen3-TTS を使用します。画像の送信前に毎回確認します。料金がかかる場合があります。
 Use for this session|仅本次使用|今回のみ使用
@@ -144,7 +144,7 @@ Pronunciation speed|朗读速度|読み上げ速度
 Slow|慢速|ゆっくり
 Normal|正常|標準
 Fast|快速|速い
-Play sample · 眼鏡|试听 · 眼鏡|試聴 · 眼鏡
+Play sample · 日本語の世界へようこそ。|试听 · 日本語の世界へようこそ。|試聴 · 日本語の世界へようこそ。
 Data & backups|数据与备份|データとバックアップ
 GitHub & Yomu|GitHub 与 Yomu|GitHub と Yomu
 Import from a private GitHub repository on demand. Only the learning records are merged. No uploads. Use a fine-grained token with Contents read permission for this repository only.|从私有 GitHub 仓库导入并合并学习记录，不会上传数据。请使用仅可读取该仓库内容的细粒度令牌。|非公開の GitHub リポジトリから学習記録だけを取り込みます。アップロードはしません。対象のリポジトリの Contents 読み取り権限だけを持つトークンを使用してください。
