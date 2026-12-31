@@ -13,6 +13,7 @@ const assets = Object.fromEntries(
       (p) =>
         p === "japanese.bin" ||
         p === "sentences.bin" ||
+        p === "english-lexicon.txt" ||
         /\.(onnx|wasm)$/.test(p),
     )
     .map((p) => [

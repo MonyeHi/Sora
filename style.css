@@ -1240,8 +1240,8 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
   min-height: 50px;
   padding: 9px 0;
 }
-#prefs .group > label + label,
-#prefs .group > p + label {
+#prefs .group > label:not([hidden]) ~ label:not([hidden]),
+#prefs .group > p:not([hidden]) + label:not([hidden]) {
   border-top: 1px solid #f0efed;
 }
 #prefs p,
@@ -1374,10 +1374,11 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
   background: transparent;
   font-size: 14px;
   font-weight: 550;
-  padding: 8px 2px;
+  padding: 8px 0 8px 6px;
   box-shadow: none;
   min-height: 44px;
-  max-width: 115px;
+  width: fit-content;
+  max-width: 130px;
 }
 #cards {
   margin-top: 12px;
@@ -1532,3 +1533,30 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
 #listen:active {
   background: #f7e6df;
 }
+
+/* Atlas card: photo + live message bubble, no text below */
+#cards article > button:first-child { padding: 0; border-radius: 16px; }
+#cards .picture { position: relative; margin: 0; border-radius: 16px; }
+#cards.wordList article { height: 72px; box-sizing: border-box; }
+#photoFrame { position: relative; }
+.bubbleOverlay {
+  position: absolute; z-index: 2; transform: translate(-50%, -130%);
+  display: inline-flex; align-items: baseline; gap: 6px;
+  background: rgba(255,255,255,.94); color: #181719;
+  border-radius: 999px; padding: 5px 12px; font-size: 15px; font-weight: 650;
+  box-shadow: 0 2px 10px #0003; white-space: nowrap; pointer-events: none;
+  max-width: 92%;
+}
+.bubbleOverlay b { overflow: hidden; text-overflow: ellipsis; }
+.bubbleOverlay small { font-size: 11px; font-weight: 500; color: #65625f; }
+.bubbleOverlay::after {
+  content: ""; position: absolute; left: 50%; top: 100%;
+  width: 2px; height: 14px; background: rgba(255,255,255,.9);
+  transform: translateX(-50%);
+}
+.bubbleOverlay::before {
+  content: ""; position: absolute; left: 50%; top: calc(100% + 12px);
+  width: 9px; height: 9px; border-radius: 50%; background: #e75734;
+  border: 2px solid white; transform: translateX(-50%);
+}
+#cards .related { position: absolute; left: 8px; top: 8px; z-index: 2; }

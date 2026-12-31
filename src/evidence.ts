@@ -1,5 +1,5 @@
 export * from "./learning.ts";
-import type { State } from "./learning.ts";
+import { migrateScans, type State } from "./learning.ts";
 export function openStore() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const r = indexedDB.open("sora", 1);
@@ -11,7 +11,11 @@ export function openStore() {
 export function load(db: IDBDatabase) {
   return new Promise<State>((resolve, reject) => {
     const r = db.transaction("memory").objectStore("memory").get("state");
-    r.onsuccess = () => resolve(r.result ?? {});
+    r.onsuccess = () => {
+      const state: State = r.result ?? {};
+      migrateScans(state); // persisted by the startup save in main
+      resolve(state);
+    };
     r.onerror = () => reject(r.error);
   });
 }

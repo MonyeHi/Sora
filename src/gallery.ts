@@ -5,13 +5,23 @@ import type { Ask } from "./confirm.ts";
 import { locale, t } from "./locale.ts";
 import type { Usage } from "./pack.ts";
 import type { Concept } from "./knowledge.ts";
-import type { State } from "./learning.ts";
+import { scansIn, type State } from "./learning.ts";
 import { readLocal } from "./evidence.ts";
 import { observable } from "./recognition.ts";
 import { type Box } from "./grounding.ts";
 
 type Focus = { x: number; y: number };
-type Photo = { focus?: Focus; url: string; signature?: number[]; at: number };
+type Photo = {
+  focus?: Focus;
+  // User-dragged bubble pin position (normalized). The photo itself is
+  // stored clean; the bubble is rendered over it in the current study
+  // language, so it switches JA/EN instead of being burned in.
+  bubble?: Focus;
+  clean?: boolean;
+  url: string;
+  signature?: number[];
+  at: number;
+};
 const labeled = (r: Concept) => "labeled:" + r.uid;
 const key = (r: Concept) => "picture:" + r.uid;
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -75,12 +85,10 @@ export function gallery(
     toggle = el<HTMLInputElement>("photos"),
     pip = el("pip");
   // Keep earlier discoveries accessible after changes to eligibility.
-  const pool = kg.filter(
-    (r) =>
-      observable(r) ||
-      state[r.uid]?.firstSeen !== undefined ||
-      state[r.uid]?.seenDay !== undefined,
-  );
+  const lang = () => (english ? "en" : "ja") as "ja" | "en";
+  // Atlas shows only concepts scanned in the current study language.
+  const collected = (r: Concept) => scansIn(state[r.uid], lang()).length > 0;
+  const pool = () => kg.filter((r) => observable(r) || collected(r));
   const recent = new Map<string, number[]>();
   const visited = new Set<string>();
   const checked = new Map<string, number>();
@@ -119,6 +127,24 @@ export function gallery(
     img.loading = "lazy";
     return img;
   }
+  function bubbleOverlay(r: Concept, pos?: Focus) {
+    const bubble = document.createElement("span");
+    bubble.className = "bubbleOverlay";
+    bubble.lang = english ? "en" : "ja";
+    const name = document.createElement("b");
+    name.textContent = (state[r.uid]?.favorite ? "★ " : "") + label(r);
+    bubble.append(name);
+    if (!english && r.reading !== r.name) {
+      const reading = document.createElement("small");
+      reading.textContent = r.reading;
+      bubble.append(reading);
+    }
+    const x = Math.max(0.16, Math.min(0.84, pos?.x ?? 0.5));
+    const y = Math.max(0.14, Math.min(0.9, pos?.y ?? 0.55));
+    bubble.style.left = x * 100 + "%";
+    bubble.style.top = y * 100 + "%";
+    return bubble;
+  }
   const search = el<HTMLInputElement>("search");
   const order = el<HTMLSelectElement>("order");
   const searchButton = el<HTMLButtonElement>("toggleSearch");
@@ -128,7 +154,6 @@ export function gallery(
     if (open) search.focus();
     else {
       search.value = "";
-      limit = 48;
       render();
     }
   }
@@ -145,7 +170,6 @@ export function gallery(
     gridMode = el("gridMode");
   const result = el("galleryStatus");
   let list = localStorage["sora.galleryView"] === "list";
-  let limit = 48;
   function changeView(useList: boolean) {
     list = useList;
     localStorage["sora.galleryView"] = list ? "list" : "grid";
@@ -153,27 +177,31 @@ export function gallery(
   }
   listMode.onclick = () => changeView(true);
   gridMode.onclick = () => changeView(false);
+  const fitOrder = () => {
+    const text = order.selectedOptions[0]?.textContent ?? "";
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.font = getComputedStyle(order).font;
+    order.style.width = Math.ceil(ctx.measureText(text).width) + 34 + "px";
+  };
   search.oninput = order.onchange = () => {
-    limit = 48;
+    fitOrder();
     render();
   };
+  window.addEventListener("sora-language", fitOrder);
   const match = semanticSearch(kg, usageBySense, neighbors);
   function render() {
     grid.replaceChildren();
     listMode.setAttribute("aria-pressed", String(list));
     gridMode.setAttribute("aria-pressed", String(!list));
     grid.classList.toggle("wordList", list);
-    const found = pool.filter(
-      (r) =>
-        state[r.uid]?.firstSeen !== undefined ||
-        state[r.uid]?.seenDay !== undefined,
-    );
+    const all = pool();
+    const found = all.filter(collected);
     el("progress").textContent = t(
       "{0} of {1} collected",
       found.length,
-      pool.length.toLocaleString(locale),
+      all.length.toLocaleString(locale),
     );
-    el<HTMLProgressElement>("meter").max = pool.length;
+    el<HTMLProgressElement>("meter").max = all.length;
     el<HTMLProgressElement>("meter").value = found.length;
     const favorites = found.filter((r) => state[r.uid].favorite).length;
     el("stats").textContent = t(
@@ -198,15 +226,19 @@ export function gallery(
           : collator.compare(kana(a.reading), kana(b.reading));
       const x = state[a.uid],
         y = state[b.uid];
-      if (order.value === "seen")
-        return (y.sightings ?? 1) - (x.sightings ?? 1);
-      return (y.lastSeen ?? y.seenDay ?? 0) - (x.lastSeen ?? x.seenDay ?? 0);
+      const scans = (m: typeof x) => scansIn(m, lang());
+      if (order.value === "seen") return scans(y).length - scans(x).length;
+      const last = (m: typeof x) => scans(m).at(-1) ?? 0;
+      return last(y) - last(x);
     });
     result.textContent =
       rows.length && rows.length !== found.length
         ? t("{0} results", rows.length).replace(/^1 results/, "1 result")
         : "";
+    currentRows = rows;
+    currentMatches = matches;
     if (!rows.length) {
+      grid.style.paddingTop = grid.style.paddingBottom = "";
       const msg = document.createElement("p");
       msg.textContent = !found.length
         ? "Scan an object or import a photo to collect your first word."
@@ -214,11 +246,69 @@ export function gallery(
           ? "No matching words. Try another search."
           : "Tap the star in a word’s details to add a favorite.";
       msg.textContent = t(msg.textContent);
-      grid.append(msg);
+      grid.replaceChildren(msg);
+      return;
     }
-    for (const r of rows.slice(0, limit)) {
-      const item = document.createElement("article");
-      const tile = document.createElement("button");
+    grid.replaceChildren();
+    baseTop = grid.getBoundingClientRect().top + scrollY;
+    windowStart = -1;
+    paintWindow();
+  }
+  // Virtualized atlas: only the visible window of cards exists in the DOM,
+  // however many photos are collected. Grid cards are square (photo +
+  // bubble, no text below); list rows are fixed height.
+  let currentRows: Concept[] = [];
+  let currentMatches = new Map<string, number>();
+  let baseTop = 0,
+    windowStart = -1,
+    paintQueued = false;
+  function paintWindow() {
+    if (sheet.hidden || !currentRows.length) return;
+    const width = grid.clientWidth || innerWidth;
+    const cols = list ? 1 : width < 560 ? 2 : Math.max(2, Math.floor((width + 14) / 179));
+    const colW = (width - (cols - 1) * 14) / cols;
+    const rowH = list ? 73 : colW + 14;
+    const totalRows = Math.ceil(currentRows.length / cols);
+    const firstRow = Math.max(
+      0,
+      Math.floor((scrollY - baseTop) / rowH) - 2,
+    );
+    const visibleRows = Math.ceil(innerHeight / rowH) + 4;
+    const start = firstRow * cols;
+    if (start === windowStart && grid.childElementCount) return;
+    windowStart = start;
+    const slice = currentRows.slice(start, start + visibleRows * cols);
+    grid.style.paddingTop = firstRow * rowH + "px";
+    grid.style.paddingBottom =
+      Math.max(0, (totalRows - firstRow - visibleRows) * rowH) + "px";
+    grid.replaceChildren(...slice.map(card));
+  }
+  addEventListener(
+    "scroll",
+    () => {
+      if (paintQueued || sheet.hidden) return;
+      paintQueued = true;
+      requestAnimationFrame(() => {
+        paintQueued = false;
+        paintWindow();
+      });
+    },
+    { passive: true },
+  );
+  addEventListener("resize", () => {
+    windowStart = -1;
+    if (!sheet.hidden && currentRows.length) {
+      grid.style.paddingTop = grid.style.paddingBottom = "";
+      baseTop = grid.getBoundingClientRect().top + scrollY;
+      paintWindow();
+    }
+  });
+  function card(r: Concept) {
+    const item = document.createElement("article");
+    const tile = document.createElement("button");
+    tile.setAttribute("aria-label", label(r));
+    tile.onclick = () => show(r);
+    if (list) {
       const title = document.createElement("strong"),
         reading = document.createElement("span"),
         meaning = document.createElement("span");
@@ -241,58 +331,58 @@ export function gallery(
           : r.meaning.split(/,| \(/)[0];
       meaning.className = "gloss";
       tile.append(title, reading, meaning);
-      tile.onclick = () => show(r);
-      if (matches.get(r.uid) === 1) {
-        const badge = document.createElement("small");
-        badge.textContent = t("Related");
-        badge.className = "related";
-        tile.append(badge);
-      }
       item.append(tile);
-      grid.append(item);
-      if (list) {
-        const hear = document.createElement("button");
-        hear.className = "hear";
-        hear.setAttribute("aria-label", t("Listen to") + " " + label(r));
-        hear.innerHTML =
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
-        press(
-          hear,
-          (slow) => playWord(r, slow),
-          () => playWord(r, !hasKey(), hasKey()),
-        );
-        item.append(hear);
-      } else if (toggle.checked) {
-        const picture = document.createElement("div");
-        picture.className = "picture";
-        picture.textContent = english ? r.english : r.name.slice(0, 4);
-        picture.setAttribute("aria-hidden", "true");
-        tile.prepend(picture);
-        savedPhoto(db, r)
-          .then((p) => {
-            if (p && toggle.checked && tile.isConnected)
-              picture.replaceChildren(thumbnail(p, label(r)));
-          })
-          .catch(fail);
-      }
+      const hear = document.createElement("button");
+      hear.className = "hear";
+      hear.setAttribute("aria-label", t("Listen to") + " " + label(r));
+      hear.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
+      press(
+        hear,
+        (slow) => playWord(r, slow),
+        () => playWord(r, !hasKey(), hasKey()),
+      );
+      item.append(hear);
+      return item;
     }
-    const more = el<HTMLButtonElement>("moreWords");
-    more.hidden = rows.length <= limit;
-    more.onclick = () => {
-      limit += 48;
-      render();
-    };
+    // Grid card: photo + message bubble only, no word text below.
+    const picture = document.createElement("div");
+    picture.className = "picture";
+    picture.append(bubbleOverlay(r));
+    tile.append(picture);
+    if (currentMatches.get(r.uid) === 1) {
+      const badge = document.createElement("small");
+      badge.textContent = t("Related");
+      badge.className = "related";
+      picture.append(badge);
+    }
+    item.append(tile);
+    if (toggle.checked)
+      savedPhoto(db, r)
+        .then((p) => {
+          if (!p || !toggle.checked || !tile.isConnected) return;
+          picture.replaceChildren(thumbnail(p, label(r)));
+          // Legacy photos have the bubble burned in; clean photos get a
+          // live bubble in the current study language at the dragged spot.
+          if (p.clean && p.bubble) picture.append(bubbleOverlay(r, p.bubble));
+          else if (p.clean) picture.append(bubbleOverlay(r, p.focus));
+        })
+        .catch(fail);
+    return item;
   }
   el("gallery").onclick = () => {
     search.hidden = true;
     searchButton.setAttribute("aria-expanded", "false");
     search.value = "";
     order.value = "recent";
-    limit = 48;
+    fitOrder();
     render();
     present(sheet);
   };
   sheet.addEventListener("pageclose", () => grid.replaceChildren());
+  window.addEventListener("sora-study", () => {
+    if (!sheet.hidden) render();
+  });
   async function details(r: Concept) {
     detailID = r.uid;
     const panel = el("photoPanel");
@@ -300,7 +390,7 @@ export function gallery(
     preview.replaceChildren();
     panel.replaceChildren();
     const m = state[r.uid];
-    if (!m || (m.firstSeen === undefined && m.seenDay === undefined)) return;
+    if (!collected(r)) return;
     const info = document.createElement("dl");
     const date = (when: number) =>
       new Date(when * 86400000).toLocaleDateString(locale, {
@@ -308,10 +398,11 @@ export function gallery(
         day: "numeric",
         year: "numeric",
       });
+    const scans = scansIn(m, lang());
     for (const [label, value] of [
-      [t("First seen"), date(m.firstSeen ?? m.seenDay!)],
-      [t("Last seen"), date(m.lastSeen ?? m.firstSeen ?? m.seenDay!)],
-      [t("Sightings"), String(m.sightings ?? 1)],
+      [t("First seen"), date(scans[0])],
+      [t("Last seen"), date(scans.at(-1)!)],
+      [t("Sightings"), String(scans.length)],
     ]) {
       const dt = document.createElement("dt"),
         dd = document.createElement("dd");
@@ -339,6 +430,8 @@ export function gallery(
       const frame = document.createElement("div");
       frame.id = "photoFrame";
       frame.append(image);
+      if (photo.clean && (photo.bubble || photo.focus))
+        frame.append(bubbleOverlay(r, photo.bubble ?? photo.focus));
       function collapse(value: boolean) {
         frame.hidden = value;
         fold.setAttribute("aria-expanded", String(!value));
@@ -386,25 +479,24 @@ export function gallery(
     }
   }
   async function observe(r: Concept, box: Box, frame: HTMLCanvasElement) {
+    // One scan event per concept+language per 6.5s window; every event's
+    // time and study language are recorded in langScans.
+    const visitKey = r.uid + ":" + lang();
+    if (Date.now() - (checked.get(visitKey) ?? 0) < 6500) return false;
+    checked.set(visitKey, Date.now());
     const previous = recent.get(r.uid);
-    const already = visited.has(r.uid);
-    if (
-      already &&
-      (!previous ||
-        !toggle.checked ||
-        Date.now() - (checked.get(r.uid) ?? 0) < 6500)
-    )
-      return false;
-    checked.set(r.uid, Date.now());
+    const already = visited.has(visitKey);
     const latest = toggle.checked ? signature(frame, box) : undefined;
-    if (already && previous && latest && !different(previous, latest))
-      return false;
-    visited.add(r.uid);
+    visited.add(visitKey);
     const m = state[r.uid],
       now = Date.now() / 86400000;
     m.firstSeen ??= m.seenDay ?? now;
     m.lastSeen = now;
     m.sightings = (m.sightings ?? 0) + 1;
+    m.langScans ??= {};
+    (m.langScans[lang()] ??= []).push(now);
+    if (already && previous && latest && !different(previous, latest))
+      return true;
     if (!latest) return true;
     const stamp = generation;
     recent.set(r.uid, latest);
@@ -462,10 +554,27 @@ export function gallery(
     }
     localStorage[marker] = "done";
   }
-  function saveView(r: Concept, url: string, focus?: Focus) {
+  async function saveView(
+    r: Concept,
+    url: string,
+    focus?: Focus,
+    bubble?: Focus,
+  ) {
+    // One saved photo per concept, shared across study languages: if a
+    // photo already exists (e.g. from a JA scan), an EN scan only records
+    // the EN scan time in observe(), updates the dragged bubble position,
+    // and keeps the existing photo — never a duplicate.
+    const existing = await savedPhoto(db, r);
+    if (existing) {
+      if (bubble && existing.clean)
+        await replacePhoto(db, r, { ...existing, bubble, focus });
+      return;
+    }
     return replacePhoto(db, r, {
       url,
       focus,
+      bubble,
+      clean: true,
       at: Date.now(),
       signature: recent.get(r.uid),
     });

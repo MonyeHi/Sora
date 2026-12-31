@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  parseLexicon,
+  phonemize,
+  phonemeIds,
+  splitChunks,
+} from "../src/english-phonemes.ts";
+
+// A slice of the real sherpa-onnx lexicon format, including its attached
+// stress marks and a multi-word entry.
+const lexicon = parseLexicon(`# comment
+a || ˈ e ɪ
+are || ɑː ɹ
+cat || kˈ æ t
+glasses || ɡ lˈ æ s ᵻ z
+hello || h ə lˈ o ʊ
+mountain || mˈ a ʊ n t ɪ n
+new york || nˌ uː jˈ ɔː ɹ k
+note || nˈ o ʊ t
+on || ˈ ɔ n
+study || s tˈ ʌ d i
+the || ð ə
+three || θ ɹˈ iː
+walk || wˈ ɔː k
+world || wˈ ɜː l d
+q || k jˈ uː
+v || vˈ iː
+x || ˈ ɛ k s
+z || zˈ iː
+`);
+
+test("lexicon words, punctuation and terminal period", () => {
+  assert.equal(phonemize("glasses", lexicon), "ɡlˈæsᵻz");
+  assert.equal(
+    phonemize("The glasses are on the mountain", lexicon),
+    "ðə ɡlˈæsᵻz ɚ ˈɔn ðə mˈaʊntɪn.",
+  );
+  assert.equal(phonemize("Hello, world!", lexicon), "həlˈoʊ, wˈɜːld!");
+});
+
+test("multi-word entries, suffixes, compounds and numbers", () => {
+  assert.equal(phonemize("New York", lexicon), "nˌuːjˈɔːɹk.");
+  assert.equal(phonemize("cats", lexicon), "kˈæts");
+  assert.equal(phonemize("walked", lexicon), "wˈɔːkt");
+  assert.equal(phonemize("studies", lexicon), "stˈʌdiz");
+  // notebook is not in the fixture: note + book falls back to spelling book
+  // only if the compound split fails, so use a split that exists here.
+  assert.equal(phonemize("catwalk", lexicon), "kˈætwˈɔːk");
+  assert.equal(phonemize("3 cats", lexicon), "θɹˈiː kˈæts.");
+});
+
+test("unknown words are spelled or sounded out, never dropped", () => {
+  assert.ok(phonemize("zxqv", lexicon).length > 0);
+  assert.equal(phonemize("tsunami", lexicon), "suːˈnɑːmi");
+  assert.equal(phonemize("blorple", lexicon), "ˈblɑːɹpəl");
+});
+
+test("function words reduce inside a sentence only", () => {
+  assert.equal(phonemize("a", lexicon), "ˈeɪ");
+  assert.ok(phonemize("a cat and a dog", lexicon).startsWith("ə kˈæt ənd ə"));
+});
+
+test("phoneme ids are BOS, phoneme/PAD pairs, EOS", () => {
+  const idMap = { _: [0], "^": [1], $: [2], " ": [3], a: [14], b: [15] };
+  assert.deepEqual(phonemeIds("ab", idMap), [1, 14, 0, 15, 0, 2]);
+  assert.deepEqual(phonemeIds("a?b", idMap), [1, 14, 0, 15, 0, 2]);
+});
+
+test("long text splits at sentence and clause boundaries", () => {
+  const chunks = splitChunks(
+    "Hello world. " + "The cat is on the mountain, ".repeat(12) + "the end.",
+    80,
+  );
+  assert.ok(chunks.length > 2);
+  assert.ok(chunks.every((chunk) => chunk.length <= 80));
+  assert.equal(chunks[0], "Hello world.");
+});

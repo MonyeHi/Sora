@@ -26,6 +26,10 @@ export type Memory = {
   lastSeen?: number;
   sightings?: number;
   seenDay?: number;
+  // Every scan time (epoch days), filed under the study language in use.
+  // The atlas shows only concepts with scans in the current language;
+  // the saved photo stays one per concept, shared across languages.
+  langScans?: Partial<Record<"ja" | "en", number[]>>;
   confirmed?: number;
   wrong?: number;
   favorite?: boolean;
@@ -36,6 +40,29 @@ export type Memory = {
   lastAction?: string;
 };
 export type State = Record<string, Memory>;
+export type StudyLang = "ja" | "en";
+/**
+ * Migration: pre-langScans records only kept first/last/sightings with no
+ * language. Their known scan times are filed under both languages so no
+ * collected word disappears from either atlas; every new scan is filed
+ * under exactly the language in use, so the atlases separate from here.
+ */
+export function migrateScans(state: State): boolean {
+  let changed = false;
+  for (const m of Object.values(state)) {
+    if (m.langScans) continue;
+    const first = m.firstSeen ?? m.seenDay;
+    if (first === undefined) continue;
+    const times = [...new Set([first, m.lastSeen ?? first])].sort(
+      (a, b) => a - b,
+    );
+    m.langScans = { ja: [...times], en: [...times] };
+    changed = true;
+  }
+  return changed;
+}
+export const scansIn = (m: Memory | undefined, lang: StudyLang) =>
+  m?.langScans?.[lang] ?? [];
 export const day = () => Date.now() / 86400000;
 export function update(
   m: Memory | undefined,

@@ -319,13 +319,25 @@ async function run() {
     const uid = current.uid;
     const prior = state[uid];
     const clean = { ...prior };
-    delete clean.firstSeen;
-    delete clean.seenDay;
-    delete clean.sightings;
-    delete clean.lastSeen;
+    const lang = english ? "en" : "ja";
+    if (clean.langScans) {
+      clean.langScans = { ...clean.langScans };
+      delete clean.langScans[lang];
+    }
+    // Photo is shared: only remove it when no language scans remain.
+    const otherLang =
+      clean.langScans &&
+      Object.values(clean.langScans).some((times) => times?.length);
+    if (!otherLang) {
+      delete clean.firstSeen;
+      delete clean.seenDay;
+      delete clean.sightings;
+      delete clean.lastSeen;
+      delete clean.langScans;
+    }
     remove.disabled = true;
     try {
-      await memory.remove(uid);
+      if (!otherLang) await memory.remove(uid);
       await save(db, { ...state, [uid]: clean }, kg, report, uid);
       state[uid] = clean;
       album.render();
@@ -682,10 +694,13 @@ async function run() {
     try {
       if (tag && !lost && album.toggle.checked) {
         freeze();
+        // Store the clean photo plus the dragged bubble position; the
+        // bubble is rendered live in the current study language.
         await album.saveView(
           kg[tracks[0].index],
-          composite(still, album.tags.checked ? tag : undefined),
+          composite(still),
           placement,
+          album.tags.checked ? placement : undefined,
         );
         const { index, vector } = tracks[0];
         if (vector) await memory.remember(kg[index].uid, vector)?.catch(fail);
@@ -858,7 +873,7 @@ async function run() {
         };
         labels.append(tag);
         if (!state[r.uid]) state[r.uid] = update(undefined, "seen");
-        if (snapshot.width && !state[r.uid].firstSeen)
+        if (snapshot.width)
           album.observe(r, t, snapshot).catch(fail);
         record("seen", r).catch(fail);
       }
@@ -1075,7 +1090,7 @@ async function run() {
       for (const hit of data.hits) {
         const r = kg[hit.index],
           m = state[r.uid];
-        if (!m?.firstSeen || (m.hiddenUntil ?? 0) > day()) continue;
+        if ((!m?.firstSeen && !m?.langScans) || (m.hiddenUntil ?? 0) > day()) continue;
         if (
           !tracks.some(
             (t) =>

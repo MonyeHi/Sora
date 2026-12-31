@@ -592,6 +592,8 @@ dialog::backdrop {
   :is(
     #cards.wordList article,
     #prefs .group > * + *,
+    #prefs .group > label:not([hidden]) ~ label:not([hidden]),
+    #prefs .group > p:not([hidden]) + label:not([hidden]),
     #prefs details,
     .pageBar
   ) {

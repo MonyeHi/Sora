@@ -155,8 +155,8 @@ Export to Yomu|导出到 Yomu|Yomu へ書き出す
 Import JSON|导入 JSON|JSON を取り込む
 Learning backups|学习备份|学習のバックアップ
 Download a copy before clearing browser data.|清除浏览器数据前请先下载备份。|ブラウザのデータを消す前にバックアップをダウンロードしてください。
-JSON and word list saved in this browser.|JSON 和单词表已保存在此浏览器中。|JSON と単語リストをこのブラウザに保存しました。
-Word list|单词表|単語リスト
+JSON and word list saved in this browser.|JSON 和词表已保存在此浏览器中。|JSON と単語リストをこのブラウザに保存しました。
+Word list|词表|単語リスト
 Choose backup folder|选择备份文件夹|保存先を選ぶ
 Stop folder copies|停止文件夹备份|フォルダへの保存を停止
 Import JSON to restore missing records without replacing current ones.|导入 JSON 可恢复缺失记录，不会覆盖现有记录。|現在の記録を上書きせずに、JSON から不足した記録を復元します。

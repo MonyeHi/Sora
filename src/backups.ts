@@ -1,4 +1,4 @@
-import { statusOf, type State, type Memory } from "./learning.ts";
+import { migrateScans, statusOf, type State, type Memory } from "./learning.ts";
 import type { Concept } from "./knowledge.ts";
 export function snapshots(state: State, kg: Concept[]) {
   const byID = new Map(kg.map((r) => [r.uid, r]));
@@ -53,16 +53,25 @@ export function restoreMissing(state: State, pack: any) {
       m.half_life <= 0 ||
       !Number.isSafeInteger(m.encounters) ||
       m.encounters < 0 ||
-      Object.values(m).some(
-        (v) =>
-          typeof v !== "boolean" &&
-          typeof v !== "string" &&
-          !Number.isFinite(v),
+      Object.entries(m).some(([k, v]) =>
+        k === "langScans"
+          ? !v ||
+            typeof v !== "object" ||
+            Object.entries(v as object).some(
+              ([lang, times]) =>
+                !["ja", "en"].includes(lang) ||
+                !Array.isArray(times) ||
+                times.some((x) => !Number.isFinite(x)),
+            )
+          : typeof v !== "boolean" &&
+            typeof v !== "string" &&
+            !Number.isFinite(v),
       )
     )
       throw Error("Invalid learning record in backup");
     if (!state[uid]) additions[uid] = m;
   }
+  migrateScans(additions);
   Object.assign(state, additions);
   return Object.keys(additions).length;
 }

@@ -21,7 +21,10 @@ test("backups contain text and restorable state, restore preserves newer entries
   const pack = JSON.parse(files["sora-learning.json"]);
   const back = {};
   assert.equal(restoreMissing(back, pack), 1);
-  assert.deepEqual(back, state);
+  // Restore migrates legacy scan times into per-language langScans.
+  assert.deepEqual(back, {
+    [uid]: { ...state[uid], langScans: { ja: [10], en: [10] } },
+  });
   back[uid].mastery = 1;
   assert.equal(restoreMissing(back, pack), 0);
   assert.equal(back[uid].mastery, 1);

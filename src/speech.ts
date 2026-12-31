@@ -5,6 +5,12 @@ import { stretch } from "./tempo.ts";
 import type { Concept } from "./knowledge.ts";
 import { asset, studyPack } from "./pack.ts";
 import { t } from "./locale.ts";
+import {
+  preloadEnglishTts,
+  synthesizeEnglish,
+  cancelEnglishTts,
+  hasLocalEnglishVoice,
+} from "./english-tts.ts";
 type Pack = { index: Record<string, [number, number]>; audio: ArrayBuffer };
 const packs = new Map<string, Promise<Pack>>();
 function load(name: string) {
@@ -41,6 +47,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   let clear = () => {};
   let remote: AbortController | undefined;
   function stop() {
+    cancelEnglishTts();
     remote?.abort();
     remote = undefined;
     clear();
@@ -64,8 +71,11 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     status.textContent = "";
     if (!text) return;
     const rate = slow ? 0.5 : Number(speed.value);
+    // English prefers a local system voice; without one, the bundled
+    // offline model below speaks instead of asking for an install.
+    const modelEnglish = lang === "en" && !cloud && !hasLocalEnglishVoice();
     try {
-      if (lang !== "ja" && !cloud) {
+      if (lang !== "ja" && !cloud && !modelEnglish) {
         throw Error("device voice");
       }
       ctx ??= new AudioContext();
@@ -83,19 +93,32 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           if (serial === id) status.textContent = "";
         }
       };
+      const englishBuffer = async () => {
+        status.textContent = t("Preparing speech…");
+        try {
+          const { samples, sampleRate } = await synthesizeEnglish(text);
+          const buffer = context.createBuffer(1, samples.length, sampleRate);
+          buffer.getChannelData(0).set(samples);
+          return [buffer];
+        } finally {
+          if (serial === id) status.textContent = "";
+        }
+      };
       const buffers = cloud
         ? await download()
-        : await Promise.all(
-            (parts ?? [text]).map(async (token) => {
-              const { index, audio } = await load(
-                parts && token !== word?.reading
-                  ? studyPack.sentences
-                  : studyPack.words,
-              );
-              const [start, len] = index[token];
-              return context.decodeAudioData(audio.slice(start, start + len));
-            }),
-          );
+        : modelEnglish
+          ? await englishBuffer()
+          : await Promise.all(
+              (parts ?? [text]).map(async (token) => {
+                const { index, audio } = await load(
+                  parts && token !== word?.reading
+                    ? studyPack.sentences
+                    : studyPack.words,
+                );
+                const [start, len] = index[token];
+                return context.decodeAudioData(audio.slice(start, start + len));
+              }),
+            );
       if (id !== serial) return;
       const start = context.currentTime + 0.035;
       let at = start;
@@ -172,7 +195,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       const error = () => {
         if (id === serial)
           status.textContent = t(
-            lang === "en"
+            lang === "en" && !modelEnglish
               ? "No offline English voice. Install an English system voice."
               : "Audio unavailable. Reopen Sora online.",
           );
@@ -215,5 +238,27 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   press(document.querySelector("#previewVoice")!, sample, () =>
     sample(!hasKey(), hasKey()),
   );
+  // Auto-load the offline English model on app open when it may be needed:
+  // English study mode, or no local English system voice. Voice lists can
+  // arrive late, so wait briefly for them before deciding in Japanese mode.
+  const preload = () => preloadEnglishTts().catch(() => {});
+  if (english) preload();
+  else if (window.speechSynthesis?.getVoices().length) {
+    if (!hasLocalEnglishVoice()) preload();
+  } else {
+    let decided = false;
+    const decide = () => {
+      if (decided) return;
+      decided = true;
+      if (!hasLocalEnglishVoice()) preload();
+    };
+    window.speechSynthesis?.addEventListener?.("voiceschanged", decide, {
+      once: true,
+    });
+    setTimeout(decide, 2000);
+  }
+  window.addEventListener("sora-study", () => {
+    if (english) preload();
+  });
   return { play, stop };
 }
