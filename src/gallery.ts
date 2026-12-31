@@ -5,7 +5,7 @@ import type { Ask } from "./confirm.ts";
 import { locale, t } from "./locale.ts";
 import type { Usage } from "./pack.ts";
 import type { Concept } from "./knowledge.ts";
-import { scansIn, purgeTrash, type State } from "./learning.ts";
+import { scansIn, purgeTrash, day, type State } from "./learning.ts";
 import { readLocal } from "./evidence.ts";
 import { observable } from "./recognition.ts";
 import { type Box } from "./grounding.ts";
@@ -90,6 +90,72 @@ export function gallery(
   // Atlas shows only concepts scanned in the current study language.
   const collected = (r: Concept) => scansIn(state[r.uid], lang()).length > 0;
   const pool = () => kg.filter((r) => observable(r) || collected(r));
+  const overview = el("progressDock");
+  const selectMode = el<HTMLButtonElement>("selectMode");
+  const selectionBar = el("selectionBar");
+  const selectionCount = el("selectionCount");
+  const selectionAll = el<HTMLButtonElement>("selectionAll");
+  const selectionDelete = el<HTMLButtonElement>("selectionDelete");
+  const selectionCancel = el<HTMLButtonElement>("selectionCancel");
+  let selecting = false;
+  const selected = new Set<string>();
+  let hasRecords = false;
+  let progressVisible = true;
+  let lastScrollY = 0;
+  function syncProgress() {
+    overview.hidden = !hasRecords || selecting;
+    overview.classList.toggle("progressHidden", !progressVisible);
+  }
+  function showProgress(show = true) {
+    progressVisible = show;
+    syncProgress();
+  }
+  function syncSelectionBar() {
+    selectionBar.hidden = !selecting;
+    grid.classList.toggle("selecting", selecting);
+    selectMode.textContent = t("Select");
+    selectMode.hidden = selecting;
+    selectMode.disabled = !hasRecords;
+    selectionCount.textContent = t("{0} selected", selected.size);
+    const visible = currentRows;
+    selectionAll.textContent = t(
+      visible.length && visible.every((r) => selected.has(r.uid))
+        ? "Deselect all"
+        : "Select all",
+    );
+    selectionDelete.disabled = !selected.size;
+    syncProgress();
+  }
+  function refreshCards() {
+    windowStart = -1;
+    paintWindow();
+  }
+  function setSelected(r: Concept, on: boolean) {
+    if (on) selected.add(r.uid);
+    else selected.delete(r.uid);
+    const item = grid.querySelector<HTMLElement>(
+      `article[data-uid="${CSS.escape(r.uid)}"]`,
+    );
+    item?.classList.toggle("selected", on);
+    item
+      ?.querySelector("button")
+      ?.setAttribute("aria-pressed", String(on));
+    const check = item?.querySelector(".selectCheck");
+    if (check) check.textContent = on ? "✓" : "";
+    syncSelectionBar();
+  }
+  function enterSelection(r?: Concept) {
+    selecting = true;
+    if (r) selected.add(r.uid);
+    syncSelectionBar();
+    refreshCards();
+  }
+  function exitSelection() {
+    selecting = false;
+    selected.clear();
+    syncSelectionBar();
+    if (!sheet.hidden) refreshCards();
+  }
   const recent = new Map<string, number[]>();
   const visited = new Set<string>();
   const checked = new Map<string, number>();
@@ -197,6 +263,11 @@ export function gallery(
     grid.classList.toggle("wordList", list);
     const all = pool();
     const found = all.filter(collected);
+    hasRecords = found.length > 0;
+    if (!hasRecords && selecting) {
+      selecting = false;
+      selected.clear();
+    }
     // Progress counts distinct labels in the current study language only,
     // so JA and EN collection never inflate each other.
     const totalLabels = new Set(all.map((r) => label(r))).size;
@@ -242,6 +313,7 @@ export function gallery(
         : "";
     currentRows = rows;
     currentMatches = matches;
+    syncSelectionBar();
     if (!rows.length) {
       grid.style.paddingTop = grid.style.paddingBottom = "";
       const msg = document.createElement("p");
@@ -286,12 +358,19 @@ export function gallery(
     grid.style.paddingTop = firstRow * rowH + "px";
     grid.style.paddingBottom =
       Math.max(0, (totalRows - firstRow - visibleRows) * rowH) + "px";
-    grid.replaceChildren(...slice.map(card));
+    grid.replaceChildren(...slice.map((r, i) => card(r, start + i)));
   }
   addEventListener(
     "scroll",
     () => {
-      if (paintQueued || sheet.hidden) return;
+      if (sheet.hidden) return;
+      const y = scrollY;
+      const delta = y - lastScrollY;
+      if (y < 48) showProgress(true);
+      else if (delta > 10) showProgress(false);
+      else if (delta < -10) showProgress(true);
+      if (Math.abs(delta) > 2) lastScrollY = y;
+      if (paintQueued) return;
       paintQueued = true;
       requestAnimationFrame(() => {
         paintQueued = false;
@@ -300,6 +379,19 @@ export function gallery(
     },
     { passive: true },
   );
+  // Tapping empty gallery space (not a card or any control) brings the
+  // collection progress back.
+  sheet.addEventListener("click", (event) => {
+    if (selecting) return;
+    const target = event.target as Element;
+    if (
+      target.closest(
+        "article,button,input,select,a,summary,.toolbar,.pageBar,.overview,#selectionBar",
+      )
+    )
+      return;
+    showProgress(true);
+  });
   addEventListener("resize", () => {
     windowStart = -1;
     if (!sheet.hidden && currentRows.length) {
@@ -308,11 +400,92 @@ export function gallery(
       paintWindow();
     }
   });
-  function card(r: Concept) {
+  function card(r: Concept, index = 0) {
     const item = document.createElement("article");
+    item.dataset.uid = r.uid;
+    item.dataset.index = String(index);
+    item.classList.toggle("selected", selected.has(r.uid));
     const tile = document.createElement("button");
     tile.setAttribute("aria-label", label(r));
-    tile.onclick = () => show(r);
+    if (selecting) tile.setAttribute("aria-pressed", String(selected.has(r.uid)));
+    const check = document.createElement("span");
+    check.className = "selectCheck";
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = selected.has(r.uid) ? "✓" : "";
+    // Photo-library selection: long-press a card to enter selection and
+    // keep sliding to select more; tap toggles while selecting; a plain
+    // tap outside selection opens the word. Shift-click selects a range,
+    // Cmd/Ctrl-click toggles, for desktop.
+    let pressTimer = 0;
+    let suppressClick = false;
+    let dragSelecting = false;
+    let anchor = index;
+    const selectRangeTo = (to: number) => {
+      const [from, end] = anchor < to ? [anchor, to] : [to, anchor];
+      for (let i = from; i <= end; i++) {
+        const row = currentRows[i];
+        if (row && !selected.has(row.uid)) setSelected(row, true);
+      }
+    };
+    tile.addEventListener("contextmenu", (event) => event.preventDefault());
+    tile.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      suppressClick = false;
+      dragSelecting = false;
+      anchor = index;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      clearTimeout(pressTimer);
+      if (!selecting) {
+        pressTimer = window.setTimeout(() => {
+          suppressClick = true;
+          dragSelecting = true;
+          enterSelection(r);
+          navigator.vibrate?.(12);
+        }, 460);
+      }
+      const move = (moveEvent: PointerEvent) => {
+        if (
+          !dragSelecting &&
+          Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 12
+        )
+          clearTimeout(pressTimer);
+        if (!dragSelecting) return;
+        moveEvent.preventDefault();
+        // Auto-scroll near the viewport edges while drag-selecting.
+        if (moveEvent.clientY < 90) scrollBy(0, -14);
+        else if (moveEvent.clientY > innerHeight - 90) scrollBy(0, 14);
+        const over = document
+          .elementFromPoint(moveEvent.clientX, moveEvent.clientY)
+          ?.closest<HTMLElement>("article[data-index]");
+        if (over) selectRangeTo(Number(over.dataset.index));
+      };
+      const up = () => {
+        clearTimeout(pressTimer);
+        removeEventListener("pointermove", move);
+        removeEventListener("pointerup", up);
+        removeEventListener("pointercancel", up);
+      };
+      addEventListener("pointermove", move, { passive: false });
+      addEventListener("pointerup", up);
+      addEventListener("pointercancel", up);
+    });
+    tile.onclick = (event) => {
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
+      if (event.shiftKey && selecting) {
+        selectRangeTo(index);
+        return;
+      }
+      if (selecting || event.metaKey || event.ctrlKey) {
+        if (!selecting) enterSelection();
+        setSelected(r, !selected.has(r.uid));
+        return;
+      }
+      show(r);
+    };
     if (list) {
       const title = document.createElement("strong"),
         reading = document.createElement("span"),
@@ -329,7 +502,7 @@ export function gallery(
             : r.meaning.split(/,| \(/)[0];
       meaning.className = "gloss";
       tile.append(title, reading, meaning);
-      item.append(tile);
+      item.append(tile, check);
       const hear = document.createElement("button");
       hear.className = "hear";
       hear.setAttribute("aria-label", t("Listen to") + " " + label(r));
@@ -354,7 +527,7 @@ export function gallery(
       badge.className = "related";
       picture.append(badge);
     }
-    item.append(tile);
+    item.append(tile, check);
     if (toggle.checked)
       savedPhoto(db, r)
         .then((p) => {
@@ -369,12 +542,13 @@ export function gallery(
     return item;
   }
 
-  const trashBtn = el<HTMLButtonElement>("trashBtn");
+  // Recycle bin lives in Settings > Data & backups, not in the gallery.
+  const trashSummary = el("trashSummary");
   const trashPanel = el("trashPanel");
   async function renderTrash() {
     purgeTrash(state);
     const rows = kg.filter((r) => state[r.uid]?.trash?.[lang()]);
-    trashBtn.textContent = t("Recycle bin") + (rows.length ? ` (${rows.length})` : "");
+    trashSummary.textContent = t("Recycle bin") + (rows.length ? ` (${rows.length})` : "");
     trashPanel.replaceChildren();
     const note = document.createElement("p");
     note.textContent = rows.length ? t("Deleted records are kept for 30 days.") : t("Recycle bin is empty.");
@@ -405,9 +579,71 @@ export function gallery(
       trashPanel.append(clear);
     }
   }
-  trashBtn.onclick = () => { trashPanel.hidden = !trashPanel.hidden; if (!trashPanel.hidden) renderTrash(); };
+  syncSelectionBar();
   renderTrash();
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && selecting && !sheet.hidden) {
+        event.preventDefault();
+        event.stopPropagation();
+        exitSelection();
+      }
+    },
+    true,
+  );
+  selectMode.onclick = () => (selecting ? exitSelection() : enterSelection());
+  selectionCancel.onclick = exitSelection;
+  selectionAll.onclick = () => {
+    const allSelected =
+      currentRows.length && currentRows.every((r) => selected.has(r.uid));
+    for (const r of currentRows) {
+      if (allSelected) selected.delete(r.uid);
+      else selected.add(r.uid);
+    }
+    syncSelectionBar();
+    refreshCards();
+  };
+  selectionDelete.onclick = async () => {
+    const rows = kg.filter((r) => selected.has(r.uid) && collected(r));
+    if (!rows.length) return;
+    if (
+      !(await ask(
+        "Delete scan record",
+        t(
+          "Move {0} records to the recycle bin? They can be restored within 30 days.",
+          rows.length,
+        ),
+      ))
+    )
+      return;
+    const language = lang();
+    for (const r of rows) {
+      const m = state[r.uid];
+      const scans = m.langScans?.[language] ?? [];
+      m.trash ??= {};
+      m.trash[language] = { at: day(), scans: [...scans] };
+      if (m.langScans) {
+        delete m.langScans[language];
+        if (!Object.values(m.langScans).some((x) => x?.length))
+          delete m.langScans;
+      }
+    }
+    try {
+      await persist();
+    } catch (error) {
+      fail(error);
+      return;
+    }
+    exitSelection();
+    render();
+    renderTrash();
+  };
   el("gallery").onclick = () => {
+    selecting = false;
+    selected.clear();
+    progressVisible = true;
+    lastScrollY = 0;
     search.hidden = true;
     searchButton.setAttribute("aria-expanded", "false");
     search.value = "";
@@ -416,9 +652,22 @@ export function gallery(
     present(sheet);
     requestAnimationFrame(() => render());
   };
-  sheet.addEventListener("pageclose", () => grid.replaceChildren());
+  sheet.addEventListener("pageclose", () => {
+    selecting = false;
+    selected.clear();
+    syncSelectionBar();
+    grid.replaceChildren();
+  });
   window.addEventListener("sora-study", () => {
+    selecting = false;
+    selected.clear();
+    renderTrash();
     if (!sheet.hidden) render();
+    else syncSelectionBar();
+  });
+  window.addEventListener("sora-language", () => {
+    renderTrash();
+    syncSelectionBar();
   });
   async function details(r: Concept) {
     detailID = r.uid;
@@ -621,6 +870,7 @@ export function gallery(
     observe,
     details,
     render,
+    renderTrash,
     toggle,
     tags,
     indexExisting,

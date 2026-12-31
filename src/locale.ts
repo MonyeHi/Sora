@@ -40,7 +40,6 @@ Translate|翻译|翻訳
 Translating…|翻译中…|翻訳中…
 Preparing speech…|正在生成语音…|音声を作成中…
 Cloud retry failed. Hold to try again.|云端重试失败，请再次长按。|クラウド処理に失敗しました。長押しで再試行してください。
-No offline English voice. Install an English system voice.|请安装系统英语离线语音。|端末に英語のオフライン音声をインストールしてください。
 Japanese in view|镜头里的日语|カメラで学ぶ日本語
 Camera|相机|カメラ
 Import|导入|読み込む
@@ -97,6 +96,16 @@ What does {0} mean?|「{0}」是什么意思？|「{0}」の意味は？
 Hide 7d|隐藏 7 天|7日間非表示
 Delete scan record|删除扫描记录|スキャン記録を削除
 Recycle bin|回收站|ごみ箱
+Select|选择|選択
+Select all|全选|すべて選択
+Deselect all|取消全选|選択を解除
+{0} selected|已选 {0} 项|{0}件選択中
+Move to recycle bin|移到回收站|ごみ箱へ移動
+Move {0} records to the recycle bin? They can be restored within 30 days.|将 {0} 条记录移到回收站？30 天内可恢复。|{0}件の記録をごみ箱へ移動しますか？30日以内なら復元できます。
+Preparing offline voice…|正在准备离线语音…|オフライン音声を準備中…
+Offline voice ready|离线语音已就绪|オフライン音声の準備ができました
+Offline voice is not downloaded yet. Connect once to finish downloading it.|离线语音尚未下载完成。联网一次即可完成下载。|オフライン音声がまだダウンロードされていません。一度接続してダウンロードを完了してください。
+Offline voice could not start. Tap to try again.|离线语音未能启动，点按重试。|オフライン音声を開始できませんでした。タップして再試行してください。
 Restore|恢复|復元
 Clear recycle bin|清空回收站|ごみ箱を空にする
 Deleted records are kept for 30 days.|删除的记录保留 30 天。|削除した記録は30日間保持されます。
@@ -104,7 +113,6 @@ Move {0} to the recycle bin? It can be restored within 30 days.|将「{0}」移�
 Recycle bin is empty.|回收站是空的。|ごみ箱は空です。
 Delete the scan record for {0}? Its sightings, saved photo and visual example will be removed. Study progress will stay.|删除「{0}」的扫描记录、照片和视觉记忆？学习进度将保留。|「{0}」のスキャン記録、写真、視覚記憶を削除しますか？学習の進み具合は残ります。
 Could not delete this scan. Please retry.|无法删除，请重试。|削除できません。もう一度お試しください。
-Audio unavailable. Reopen Sora online.|音频不可用，请联网重新打开 Sora。|音声が使えません。オンラインで開き直してください。
 Related language · not observed|关联词汇 · 未在画面中确认|関連語・画像での確認なし
 First seen|首次发现|初回
 Last seen|上次发现|前回
@@ -141,6 +149,7 @@ Always|始终显示|常に表示
 After a pause|稍后显示|少し後に表示
 On tap only|点按时显示|タップ時のみ
 Pronunciation speed|朗读速度|読み上げ速度
+Play sample|试听|試聴
 Slow|慢速|ゆっくり
 Normal|正常|標準
 Fast|快速|速い

@@ -32,11 +32,11 @@ export function configureStudy() {
     byId("export").hidden = english;
     byId("difficulty").hidden = english;
     byId("ruby").parentElement!.hidden = english;
-    byId("previewVoice").textContent = t(
-      english
-        ? "Play sample · Welcome to Sora, your world of English."
-        : "Play sample · Soraへようこそ。日本語の世界です。",
-    );
+    byId("previewText").textContent = english
+      ? "Welcome to Sora, your world of English."
+      : (localStorage["sora.locale"] || "").startsWith("zh")
+        ? "欢迎来到Sora，你的中文世界"
+        : "Soraへようこそ。日本語の世界です。";
     byId("order").querySelector("[value=kana]")!.textContent = t(
       english ? "Alphabetical" : "Reading",
     );

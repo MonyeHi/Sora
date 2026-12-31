@@ -309,14 +309,17 @@
               <option value="never">On tap only</option>
             </select></label
           >
-          <label
-            >Pronunciation speed<select id="speed">
-              <option value="0.65">Slow</option>
-              <option value="1" selected>Normal</option>
-              <option value="1.35">Fast</option>
-            </select></label
-          >
-          <button id="previewVoice">Play sample · 眼鏡</button
+          <div class="speedRow">
+            <label for="speed">Pronunciation speed</label>
+            <span class="speedControls"
+              ><select id="speed">
+                <option value="0.65">Slow</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.35">Fast</option></select
+              ><button id="previewVoice" type="button">Play sample</button></span
+            >
+          </div>
+          <small id="previewText"></small
           ><small id="voiceInfo" role="status"></small>
         </div>
         <details id="cloudSettings">
@@ -341,6 +344,10 @@
           <p id="apiStatus" role="status"></p>
         </details>
         <h3>Data &amp; backups</h3>
+        <details id="trashSettings">
+          <summary id="trashSummary">Recycle bin</summary>
+          <div id="trashPanel"></div>
+        </details>
         <details>
           <summary>GitHub &amp; Yomu</summary>
           <p>
@@ -455,6 +462,7 @@
                 >Word list
               </button>
             </div>
+            <button id="selectMode" type="button">Select</button>
             <select id="order" aria-label="Sort or filter Gallery">
               <option value="recent">Recent</option>
               <option value="kana">Reading</option>
@@ -463,12 +471,16 @@
             </select>
           </div>
         </div>
-        <button id="trashBtn" type="button">Recycle bin</button>
-        <div id="trashPanel" hidden></div>
         <small id="galleryStatus" role="status"></small>
         <div id="cards"></div>
         <button id="moreWords" hidden></button>
-        <div class="overview">
+        <div id="selectionBar" hidden>
+          <button id="selectionCancel" type="button">Cancel</button>
+          <strong id="selectionCount" role="status"></strong>
+          <button id="selectionAll" type="button">Select all</button>
+          <button id="selectionDelete" type="button">Move to recycle bin</button>
+        </div>
+        <div class="overview" id="progressDock">
           <p id="progress"></p>
           <progress id="meter"></progress>
           <p id="stats"></p>

@@ -14,6 +14,8 @@ const assets = Object.fromEntries(
         p === "japanese.bin" ||
         p === "sentences.bin" ||
         p === "english-lexicon.txt" ||
+        p === "kokoro-config.json" ||
+        p === "kokoro-voice.bin" ||
         /\.(onnx|wasm)$/.test(p),
     )
     .map((p) => [
@@ -52,9 +54,17 @@ async function verified(bytes,hash){
 // Import the previous release's offline files once, without a network request.
 async function reuse(path){
  const target=await caches.open(bucket(path))
- if(assets[path]&&await target.match(path))return true
+ const existing=await target.match(path)
+ if(existing){
+   // A cached model is only reused after integrity verification; a
+   // truncated/corrupt entry is dropped so install can fetch it again
+   // instead of failing every offline launch.
+   if(await verified(await existing.arrayBuffer(),integrity[path]))return true
+   await target.delete(path)
+ }
  for(const name of await caches.keys()){
-   if(name===id||!name.startsWith('sora-app-'))continue
+   if(name===id)continue
+   if(!name.startsWith('sora-app-')&&!name.startsWith(prefix))continue
    const old=await caches.open(name)
    const candidate=await old.match(path)
    if(candidate&&await verified(await candidate.arrayBuffer(),integrity[path])){
@@ -111,7 +121,30 @@ if(url.origin!==location.origin||e.request.method!=='GET')return
 const scope=new URL(self.registration.scope).pathname
 if(!url.pathname.startsWith(scope))return
 const rel=url.pathname.slice(scope.length)||'index.html'
-e.respondWith((async()=>await (await caches.open(bucket(rel))).match(rel)||new Response('',{status:404}))())
+e.respondWith((async()=>{
+ const cache=await caches.open(bucket(rel))
+ const hit=await cache.match(rel)
+ if(hit)return hit
+ // Cache miss must not be a permanent 404: if we are online, fetch the
+ // file (e.g. Kokoro model/voice/config after an interrupted install),
+ // verify it when this release knows its hash, cache it for offline use,
+ // and serve it. Only a genuinely offline miss returns 404.
+ try{
+   const res=await fetch(e.request)
+   if(!res.ok||e.request.headers.has('range'))return res
+   const headers=new Headers(res.headers)
+   headers.delete('content-encoding');headers.delete('content-length')
+   if(integrity[rel]){
+     const bytes=await res.clone().arrayBuffer()
+     if(await verified(bytes,integrity[rel]))await cache.put(rel,new Response(bytes,{headers}))
+     return new Response(bytes,{headers})
+   }
+   await cache.put(rel,new Response(await res.clone().arrayBuffer(),{headers}))
+   return res
+ }catch{
+   return new Response('',{status:404})
+ }
+})())
 })
 `,
 );

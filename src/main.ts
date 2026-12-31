@@ -330,6 +330,7 @@ async function run() {
       await save(db, { ...state, [uid]: clean }, kg, report, uid);
       state[uid] = clean;
       album.render();
+      album.renderTrash();
       if (dialog.open && current.uid === uid) { openedAt = Infinity; dialog.close(); }
     } catch {
       el("#speechStatus").textContent = t("Could not delete this scan. Please retry.");
