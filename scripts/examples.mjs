@@ -375,6 +375,129 @@ const groups = [
   ],
 ];
 const meanings = {
+  横断歩道: "人行横道",
+  流し: "水槽",
+  文字: "文字",
+  桜: "樱花树",
+  大仏: "大佛",
+  碑: "石碑",
+  饂飩: "乌冬面",
+  戦車: "坦克",
+  飯: "米饭",
+  絵巻: "绘卷",
+  井戸: "水井",
+  扇: "折扇",
+  茶碗: "饭碗",
+  切手: "邮票",
+  咖哩: "咖喱",
+  シャワー: "淋浴",
+  バター: "黄油",
+  ネクタイ: "领带",
+  電灯: "电灯",
+  消しゴム: "橡皮擦",
+  スーツ: "西装",
+  サラダ: "沙拉",
+  アイロン: "熨斗",
+  旗: "旗帜",
+  ベルト: "腰带",
+  ドレス: "连衣裙",
+  タオル: "毛巾",
+  ジーンズ: "牛仔裤",
+  鼠: "老鼠",
+  ヨット: "帆船",
+  稲: "水稻",
+  金塊: "金块",
+  家鴨: "鸭子",
+  標識: "标志牌",
+  梯子: "梯子",
+  ビー玉: "玻璃弹珠",
+  缶: "罐子",
+  袋: "袋子",
+  空気: "空气",
+  扉: "门",
+  手: "手",
+  枕: "枕头",
+  布団: "被褥",
+  天井: "天花板",
+  壁: "墙",
+  床: "地板",
+  ソース: "酱汁",
+  鏡: "镜子",
+  携帯: "手机",
+  棚: "架子",
+  天気: "天气",
+  雲: "云",
+  灰色: "灰色",
+  赤: "红色",
+  白: "白色",
+  青: "蓝色",
+  紫: "紫色",
+  緑: "绿色",
+  黄色: "黄色",
+  茶色: "棕色",
+  黒板: "黑板",
+  紙: "纸",
+  椅子: "椅子",
+  毛布: "毛毯",
+  眼: "眼睛",
+  目: "眼睛",
+  枠: "框架",
+  カーテン: "窗帘",
+  リモコン: "遥控器",
+  靴下: "袜子",
+  歯ブラシ: "牙刷",
+  歯磨き粉: "牙膏",
+  食卓: "餐桌",
+  鉢: "盆",
+  箪笥: "衣柜",
+  襖: "日式拉门",
+  畳: "榻榻米",
+  ハンガー: "衣架",
+  充電器: "充电器",
+  洗濯機: "洗衣机",
+  扇風機: "电风扇",
+  玄関: "门厅",
+  塀: "围墙",
+  石垣: "石墙",
+  風呂: "浴缸",
+  缶詰: "罐头",
+  屋根: "屋顶",
+  窓枠: "窗框",
+  机: "书桌",
+  机上: "桌上",
+  靴: "鞋子",
+  靴箱: "鞋柜",
+  柱: "柱子",
+  屋上: "屋顶",
+  廊下: "走廊",
+  窓: "窗户",
+  門: "大门",
+  カバン: "包",
+  リュックサック: "背包",
+  財布: "钱包",
+  ボタン: "纽扣",
+  食器: "餐具",
+  鍋: "锅",
+  台所: "厨房",
+  土: "泥土",
+  空港: "机场",
+  耳: "耳朵",
+  口: "嘴巴",
+  歯: "牙齿",
+  肩: "肩膀",
+  首: "脖子",
+  頭: "头",
+  鼻: "鼻子",
+  鼻水: "鼻涕",
+  髪: "头发",
+  指: "手指",
+  足: "脚",
+  腕: "胳膊",
+  顔: "脸",
+  肌: "皮肤",
+  背中: "后背",
+  足跡: "脚印",
+
   黒: "黑色",
   眼鏡: "眼镜",
   猫: "猫",
@@ -407,6 +530,7 @@ const meanings = {
   "word:1207610:sense:6": "浇",
   "word:1207610:sense:1": "挂",
 };
+const chinese = JSON.parse(fs.readFileSync("scripts/zh.json"));
 const out = {},
   sounds = new Set();
 const rows = new Map(
@@ -419,7 +543,9 @@ const rows = new Map(
 for (const r of kg) {
   const n = r.name;
   const gloss = r.meaning.split(/,| \(|;/)[0].trim();
-  const [zh, group] = rows.get(n) || [];
+  const [known, group] = rows.get(n) || [];
+  const zh = meanings[r.uid] || meanings[n] || known || chinese[gloss];
+  if (!zh) throw Error("Missing translation " + gloss);
   let lines = manual[r.uid] ?? manual[n] ?? group;
   const full = !!lines;
   if (!lines) {
@@ -434,36 +560,52 @@ for (const r of kg) {
             [
               "ここから@までどのくらいですか。",
               "How far is it from here to the #?",
+              "从这里到%有多远？",
             ],
-            ["地図で@を探しました。", "I looked for the # on the map."],
+            [
+              "地図で@を探しました。",
+              "I looked for the # on the map.",
+              "我在地图上找了%。",
+            ],
           ]
         : food
           ? [
-              ["昨日、@を食べました。", "I ate # yesterday."],
-              ["@を少し味見してみて。", "Try a little of the #."],
+              ["昨日、@を食べました。", "I ate # yesterday.", "昨天我吃了%。"],
+              [
+                "@を少し味見してみて。",
+                "Try a little of the #.",
+                "尝一点%吧。",
+              ],
             ]
           : r.kind === "part"
             ? [
                 [
                   "この写真では@がよく見えます。",
                   "The # is clearly visible in this photo.",
+                  "这张照片里的%看得很清楚。",
                 ],
-                ["@の形に注目してください。", "Notice the shape of the #."],
+                [
+                  "@の形に注目してください。",
+                  "Notice the shape of the #.",
+                  "请留意%的形状。",
+                ],
               ]
             : r.kind === "material"
               ? [
-                  ["ここでは@を使います。", "We use # here."],
-                  ["@はどこにありますか。", "Where is the #?"],
+                  ["ここでは@を使います。", "We use # here.", "这里会用到%。"],
+                  ["@はどこにありますか。", "Where is the #?", "%在哪里？"],
                 ]
               : ["attribute", "state", "phenomenon"].includes(r.kind)
                 ? [
                     [
                       "そういえば、@という言葉を聞いたことがありますか。",
                       "Have you heard the word “#” before?",
+                      "说起来，你听过“%”这个词吗？",
                     ],
                     [
                       "この本には@について書いてあります。",
                       "This book discusses #.",
+                      "这本书里写到了%。",
                     ],
                   ]
                 : r.offset % 7 < 4
@@ -471,15 +613,25 @@ for (const r of kg) {
                       [
                         "写真の中に@を見つけました。",
                         "I spotted the # in the photo.",
+                        "我在照片里发现了%。",
                       ],
                       [
                         "@を見たことがありますか。",
                         "Have you seen the # before?",
+                        "你见过%吗？",
                       ],
                     ]
                   : [
-                      ["ここに@が写っています。", "The # is in this picture."],
-                      ["@の絵を描いてみました。", "I tried drawing the #."],
+                      [
+                        "ここに@が写っています。",
+                        "The # is in this picture.",
+                        "这里拍到了%。",
+                      ],
+                      [
+                        "@の絵を描いてみました。",
+                        "I tried drawing the #.",
+                        "我试着画了%。",
+                      ],
                     ];
   }
   const examples = lines.map(([ja, en, cn]) => {
@@ -499,7 +651,7 @@ for (const r of kg) {
       parts,
     ];
   });
-  out[r.uid] = { examples, zh: meanings[r.uid] || meanings[n] || zh || "" };
+  out[r.uid] = { examples, zh };
 }
 fs.writeFileSync("public/examples.json", JSON.stringify(out));
 fs.writeFileSync(

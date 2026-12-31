@@ -6,6 +6,16 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      const preference = localStorage["sora.theme"];
+      document.documentElement.dataset.theme =
+        !preference || preference === "system"
+          ? matchMedia("(prefers-color-scheme:dark)").matches
+            ? "dark"
+            : "light"
+          : preference;
+    </script>
     <meta name="theme-color" content="#faf8f4" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
@@ -99,6 +109,10 @@
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" /></svg
         >Retry</button
+      ><button id="cloud">
+        <svg viewBox="0 0 24 24">
+          <path d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z" /></svg
+        >Cloud OCR</button
       ><button hidden id="stop">Done</button>
       <button hidden id="next" title="Save and scan the next item">
         Next<svg aria-hidden="true" viewBox="0 0 24 24">
@@ -108,7 +122,12 @@
     </footer>
     <dialog id="wordCard" aria-labelledby="headword">
       <div class="sheetHead">
-        <small id="kind"></small>
+        <h2 id="headword" lang="ja">
+          <button id="listen" aria-label="Listen to word">
+            <span id="surface"></span><span id="reading"></span>
+          </button>
+        </h2>
+
         <button id="favorite" aria-label="Favorite" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -122,12 +141,10 @@
           </button>
         </form>
       </div>
-      <h2 id="headword" lang="ja">
-        <button id="listen" aria-label="Listen to word">
-          <span id="surface"></span><span id="reading"></span>
-        </button>
-      </h2>
-      <p id="meaning"></p>
+      <div class="definition">
+        <small id="kind"></small>
+        <p id="meaning"></p>
+      </div>
       <div id="photoPreview"></div>
       <div class="exampleTitle">
         <h3>Examples</h3>
@@ -157,6 +174,31 @@
           Delete scan record
         </button>
       </details>
+    </dialog>
+    <dialog id="ocr" aria-labelledby="ocrTitle">
+      <div class="sheetHead">
+        <h2 id="ocrTitle">Cloud OCR</h2>
+        <form method="dialog"><button aria-label="Close">×</button></form>
+      </div>
+      <img id="ocrPreview" alt="Frame to send" />
+      <form id="sendFrame" autocomplete="off">
+        <p>
+          Send this frame to DeepInfra for DeepSeek OCR? Reads printed text.
+          Your provider may charge you.
+        </p>
+        <label
+          >DeepInfra API key<input
+            type="password"
+            id="cloudKey"
+            required
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <small>Kept in memory until reload.</small>
+        <button id="sendImage">Send frame</button>
+      </form>
+      <p id="ocrText" role="status"></p>
+      <div id="ocrMatches"></div>
     </dialog>
     <dialog
       id="confirmation"
@@ -213,6 +255,12 @@
               <option value="en">English</option>
               <option value="zh">简体中文</option>
               <option value="ja">日本語</option>
+            </select></label
+          ><label
+            >Appearance<select id="theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
             </select></label
           ><label>Study language<span>日本語</span></label>
         </div>
@@ -337,21 +385,28 @@
           </button>
         </form>
         <h2 id="albumTitle">Gallery</h2>
+        <input
+          id="search"
+          hidden
+          type="search"
+          placeholder="Search Gallery"
+          aria-label="Search gallery"
+          autocomplete="off"
+        />
+        <button
+          id="toggleSearch"
+          aria-expanded="false"
+          aria-controls="search"
+          aria-label="Search gallery"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 6 6" /></svg
+          ><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6" /></svg>
+        </button>
       </div>
       <div class="pageBody">
-        <div class="overview">
-          <p id="progress"></p>
-          <progress id="meter"></progress>
-          <p id="stats"></p>
-        </div>
         <div class="toolbar">
-          <input
-            id="search"
-            type="search"
-            placeholder="Search words, readings or meanings"
-            aria-label="Search gallery"
-            autocomplete="off"
-          />
           <div class="viewRow">
             <div class="views" role="group" aria-label="Gallery view">
               <button id="gridMode" aria-pressed="true">
@@ -380,6 +435,11 @@
         <small id="galleryStatus" role="status"></small>
         <div id="cards"></div>
         <button id="moreWords" hidden>Show more</button>
+        <div class="overview">
+          <p id="progress"></p>
+          <progress id="meter"></progress>
+          <p id="stats"></p>
+        </div>
       </div>
     </section>
     <script type="module" src="src/main.ts"></script>

@@ -1,3 +1,5 @@
+import { follow } from "./reading.ts";
+import { stretch } from "./tempo.ts";
 import type { Concept } from "./knowledge.ts";
 import { asset, studyPack } from "./pack.ts";
 import { t } from "./locale.ts";
@@ -34,7 +36,9 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   let ctx: AudioContext | undefined,
     serial = 0;
   const playing = new Set<AudioBufferSourceNode>();
+  let clear = () => {};
   function stop() {
+    clear();
     serial++;
     for (const node of playing) node.stop();
     playing.clear();
@@ -46,6 +50,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     word?: Concept,
     parts?: string[],
     slow = false,
+    button?: HTMLElement,
   ) {
     stop();
     const id = serial;
@@ -68,14 +73,18 @@ export function pronunciation(onPlay: (r: Concept) => void) {
         }),
       );
       if (id !== serial) return;
-      let at = context.currentTime;
+      const start = context.currentTime + 0.035;
+      let at = start;
+      const clips: number[] = [];
       for (const buffer of buffers) {
         const node = context.createBufferSource();
-        node.buffer = buffer;
-        node.playbackRate.value = rate;
+
         node.connect(context.destination);
         playing.add(node);
-        node.onended = () => playing.delete(node);
+        node.onended = () => {
+          playing.delete(node);
+          if (id === serial && !playing.size) clear();
+        };
         // Remove encoder padding between clips in reusable sentence patterns.
         let first = 0,
           last = buffer.length;
@@ -90,9 +99,35 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           );
         }
         const duration = (last - first) / buffer.sampleRate;
-        node.start(at, first / buffer.sampleRate, duration);
+        if (rate === 1) {
+          node.buffer = buffer;
+          node.start(at, first / buffer.sampleRate, duration);
+        } else {
+          const samples = stretch(
+            buffer.getChannelData(0).subarray(first, last),
+            buffer.sampleRate,
+            rate,
+          );
+          const stretched = context.createBuffer(
+            1,
+            samples.length,
+            buffer.sampleRate,
+          );
+          stretched.getChannelData(0).set(samples);
+          node.buffer = stretched;
+          node.start(at);
+        }
+        clips.push(duration / rate);
         at += duration / rate;
       }
+      if (button)
+        clear = follow(
+          button,
+          () => context.currentTime - start,
+          clips,
+          parts,
+          word?.reading,
+        );
       if (word) onPlay(word);
     } catch {
       if (id !== serial) return;
@@ -109,10 +144,22 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       u.lang = "ja-JP";
       u.voice = voice;
       u.rate = rate;
+      u.onend = () => {
+        if (id === serial) clear();
+      };
       u.onstart = () => {
+        if (button && id === serial) {
+          const start = performance.now();
+          clear = follow(button, () => (performance.now() - start) / 1000, [
+            (text.length * 0.18) / rate,
+          ]);
+        }
         if (word && id === serial) onPlay(word);
       };
-      u.onerror = error;
+      u.onerror = () => {
+        if (id === serial) clear();
+        error();
+      };
       speechSynthesis.speak(u);
     }
   }

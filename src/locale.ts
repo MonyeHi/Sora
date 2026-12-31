@@ -1,6 +1,19 @@
 // Authored interface copy only. Never translate a user string or a KG identifier.
 const messages = new Map(
   `
+Appearance|外观|外観
+System|跟随系统|システム設定
+Light|浅色|ライト
+Dark|深色|ダーク
+Cloud OCR|云端识字|クラウド読取
+Send this frame to DeepInfra for DeepSeek OCR? Reads printed text. Your provider may charge you.|将此画面发送给 DeepInfra，使用 DeepSeek OCR 识别文字？服务商可能收取费用。|この画像を DeepInfra に送信し、DeepSeek OCR で文字を読み取りますか？料金が発生する場合があります。
+DeepInfra API key|DeepInfra API 密钥|DeepInfra API キー
+Kept in memory until reload.|密钥仅保留至刷新页面。|キーは再読み込みまでメモリに保存します。
+Send frame|发送画面|画像を送信
+Reading text…|正在识别文字…|読み取り中…
+No text found.|未检测到文字。|文字が見つかりません。
+Check your DeepInfra key.|请检查 DeepInfra 密钥。|DeepInfra キーを確認してください。
+Cloud OCR unavailable. Check your connection or account.|云端识字不可用，请检查网络或账户。|クラウド読取を利用できません。接続とアカウントを確認してください。
 Encrypted token saved for {0}|已为 {0} 保存加密令牌|{0} のトークンを暗号化して保存済み
 Imported {0} records|已导入 {0} 条记录|{0} 件の記録を読み込みました
 Reading learning records…|正在读取学习记录…|学習記録を読み込み中…
@@ -133,7 +146,7 @@ Word list|单词表|単語リスト
 Choose backup folder|选择备份文件夹|保存先を選ぶ
 Stop folder copies|停止文件夹备份|フォルダへの保存を停止
 Import JSON to restore missing records without replacing current ones.|导入 JSON 可恢复缺失记录，不会覆盖现有记录。|現在の記録を上書きせずに、JSON から不足した記録を復元します。
-Search words, readings or meanings|搜索单词、读音或释义|単語・読み・意味で検索
+Search Gallery|搜索图鉴|ギャラリーを検索
 Search gallery|搜索图鉴|ギャラリーを検索
 Gallery view|图鉴视图|ギャラリー表示
 Grid|网格|グリッド

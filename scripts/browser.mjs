@@ -60,7 +60,7 @@ try {
   await page.locator("#previewVoice").click();
   await page.waitForFunction(() => window.playbacks.length === 1);
   const [duration, rate] = await page.evaluate(() => window.playbacks[0]);
-  assert.ok(duration > 0.25 && Math.abs(rate - 0.8) < 0.01);
+  assert.ok(duration > 0.25 && rate === 1);
   await page.locator("#scan").selectOption("focus");
   await page.locator("#scan").selectOption("auto");
   await page.locator("#prefs form button").click();
@@ -174,6 +174,7 @@ try {
   console.log("Offline Gallery migration and 3072-byte embedding passed");
   await page.locator("#gallery").click();
   await page.locator("#listMode").click();
+  await page.click("#toggleSearch");
   await page.locator("#search").fill("unknown result");
   assert.equal(await page.locator("#cards article").count(), 0);
   await page.locator("#search").fill("pets");
@@ -194,8 +195,10 @@ try {
     await page.evaluate(() =>
       window.playbacks.slice(2).map((a) => Number(a[1].toFixed(2))),
     ),
-    [0.8, 0.5],
+    [1, 1],
   );
+  await page.waitForSelector("#sentences button.speaking .now");
+  assert.ok(await page.locator("#sentences ruby").count());
   await page.click("#removePhoto");
   await page.click("#accept");
   await page.waitForSelector("#photoFrame", { state: "detached" });

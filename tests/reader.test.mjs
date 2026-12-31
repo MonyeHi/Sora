@@ -14,8 +14,8 @@ test("Every example includes a translation and complete offline speech", () => {
   for (const r of kg) {
     const lines = usage[r.uid].examples;
     assert.ok(lines.length === 2 || lines.length === 3);
-    for (const [ja, en, , parts] of lines) {
-      assert.ok(ja && en && parts.length);
+    for (const [ja, en, zh, parts] of lines) {
+      assert.ok(ja && en && zh && parts.length);
       for (const token of parts) {
         const [map, size] = packs[token === r.reading ? 0 : 1];
         const [offset, len] = map[token];
@@ -38,4 +38,14 @@ test("Gallery uses kana, translated categories and semantic neighbors", () => {
   assert.equal(related.length, kg.length);
   const i = related.findIndex((row) => row.length);
   assert.ok(search(kg[i].name).has(kg[related[i][0]].uid));
+});
+import { stretch } from "../src/tempo.ts";
+test("Half tempo doubles duration without transposing a voice-frequency tone", () => {
+  const source = Float32Array.from({ length: 24000 }, (_, i) =>
+    Math.sin((2 * Math.PI * i * 220) / 24000),
+  );
+  const output = stretch(source, 24000, 0.5);
+  assert.equal(output.length, 48000);
+  const crossings = output.filter((v, i) => v > 0 && output[i - 1] <= 0).length;
+  assert.ok(Math.abs(crossings / 2 - 220) < 3);
 });

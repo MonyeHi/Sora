@@ -1,3 +1,6 @@
+import { cloudReader } from "./cloud.ts";
+import { appearance } from "./appearance.ts";
+import { annotate } from "./reading.ts";
 import { confirmations } from "./confirm.ts";
 import { asset, studyPack, usage } from "./pack.ts";
 import { startup } from "./startup.ts";
@@ -47,6 +50,7 @@ const installer = installApp(
   el<HTMLDialogElement>("#installGuide"),
 );
 localize();
+appearance();
 const boot = startup(installer.ready);
 async function run() {
   await boot.installation;
@@ -328,7 +332,14 @@ async function run() {
     );
   };
   speakOnPress(el<HTMLButtonElement>("#listen"), (slow) =>
-    voice.play(current.reading, el("#speechStatus"), current, undefined, slow),
+    voice.play(
+      current.reading,
+      el("#speechStatus"),
+      current,
+      undefined,
+      slow,
+      el("#listen"),
+    ),
   );
   function show(r: Concept) {
     openedAt = performance.now();
@@ -353,12 +364,13 @@ async function run() {
       const line = document.createElement("span"),
         translation = document.createElement("small");
       line.lang = "ja";
-      line.textContent = ja;
+      annotate(line, ja, r.name, r.reading);
+      translation.hidden = locale === "ja";
       translation.lang = locale === "zh" && zh ? "zh" : "en";
       translation.textContent = locale === "zh" && zh ? zh : en;
       button.append(line, translation);
       speakOnPress(button, (slow) =>
-        voice.play(ja, el("#speechStatus"), r, parts, slow),
+        voice.play(ja, el("#speechStatus"), r, parts, slow, button),
       );
       list.append(button);
     }
@@ -448,6 +460,15 @@ async function run() {
     lost = false,
     reference: Uint8Array | undefined,
     follow: ReturnType<typeof anchor> = null;
+  cloudReader(
+    () => source,
+    nav.show,
+    kg,
+    (r) => {
+      show(r);
+      el("#recognitionFeedback").hidden = true;
+    },
+  );
   const choices = el("#choices"),
     candidates = el("#candidates"),
     aim = el("#aim");

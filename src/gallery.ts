@@ -119,6 +119,26 @@ export function gallery(
   }
   const search = el<HTMLInputElement>("search");
   const order = el<HTMLSelectElement>("order");
+  const searchButton = el<HTMLButtonElement>("toggleSearch");
+  function searching(open: boolean) {
+    search.hidden = !open;
+    searchButton.setAttribute("aria-expanded", String(open));
+    if (open) search.focus();
+    else {
+      search.value = "";
+      limit = 48;
+      render();
+    }
+  }
+  searchButton.onclick = () => searching(search.hidden);
+  search.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      searching(false);
+      searchButton.focus();
+    }
+  };
   const listMode = el("listMode"),
     gridMode = el("gridMode");
   const result = el("galleryStatus");
@@ -246,6 +266,8 @@ export function gallery(
     };
   }
   el("gallery").onclick = () => {
+    search.hidden = true;
+    searchButton.setAttribute("aria-expanded", "false");
     search.value = "";
     order.value = "recent";
     limit = 48;

@@ -111,6 +111,33 @@ try {
   await click("#prefs form button");
   await click("#start");
   await loc("#choices").waitFor();
+  let calls = 0;
+  await page.route("https://api.deepinfra.com/**", async (route) => {
+    const data = route.request().postDataJSON();
+    assert.equal(data.model, "deepseek-ai/DeepSeek-OCR");
+    assert.ok(
+      data.messages[0].content[0].image_url.url.startsWith(
+        "data:image/jpeg;base64,",
+      ),
+    );
+    calls++;
+    await route.fulfill({
+      json: { choices: [{ message: { content: "壁と猫" } }] },
+    });
+  });
+  await click("#cloud");
+  await click("#ocr .sheetHead button");
+  assert.equal(calls, 0);
+  await click("#cloud");
+  await loc("#cloudKey").fill("mock-only");
+  await click("#sendImage");
+  await loc("#ocrMatches button").first().waitFor();
+  assert.equal(calls, 1);
+  await loc("#ocrMatches button").first().click();
+  assert.equal(await loc("#recognitionFeedback").isVisible(), false);
+  await click("#wordCard form button");
+  await click("#ocr .sheetHead button");
+  assert.equal(await loc("#choices").isVisible(), true);
   assert.equal(await loc("#labels button").count(), 0);
   const held = await page.evaluate(() => {
     window.background = "#fff";
