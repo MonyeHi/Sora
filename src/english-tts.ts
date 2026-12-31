@@ -48,11 +48,11 @@ function ensureWorker(): Worker {
   return worker;
 }
 
-function request(text?: string): Promise<EnglishAudio> {
+function request(text?: string, rate = 1): Promise<EnglishAudio> {
   const id = ++serial;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject, speech: text !== undefined });
-    ensureWorker().postMessage({ id, text });
+    ensureWorker().postMessage({ id, text, rate });
   });
 }
 
@@ -68,15 +68,15 @@ export function preloadEnglishTts(): Promise<void> {
   return preloading;
 }
 
-export async function synthesizeEnglish(text: string): Promise<EnglishAudio> {
-  const key = text.trim().toLowerCase();
+export async function synthesizeEnglish(text: string, rate = 1): Promise<EnglishAudio> {
+  const key = rate + ':' + text.trim().toLowerCase();
   const cached = cache.get(key);
   if (cached) {
     cache.delete(key);
     cache.set(key, cached);
     return cached;
   }
-  const audio = await request(text);
+  const audio = await request(text, rate);
   cache.set(key, audio);
   if (cache.size > 40) cache.delete(cache.keys().next().value!);
   return audio;

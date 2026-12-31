@@ -1,134 +1,67 @@
-// Offline English voice: Piper en_US-ljspeech-medium, int8-quantized by
-// sherpa-onnx (19.3 MB, public-domain LJ Speech dataset; see
-// scripts/NOTICE.txt). Runs in a worker so synthesis never freezes the
-// camera UI, reusing the onnxruntime-web build the vision worker already
-// ships. Phonemes come from the bundled lexicon, not eSpeak.
+// Offline English voice: Kokoro-82M v1.0, q8-quantized ONNX
+// (onnx-community/Kokoro-82M-v1.0-ONNX, Apache-2.0), af_heart voice.
+// Model, config vocab and voice pack are precached by the service worker
+// (scripts/prepare.sh), so synthesis works fully offline after install.
 import * as ort from "onnxruntime-web/webgpu";
 import { asset } from "./pack.ts";
-import {
-  parseLexicon,
-  phonemize,
-  phonemeIds,
-  splitChunks,
-  type Lexicon,
-} from "./english-phonemes.ts";
-
-ort.env.wasm.numThreads = 1;
-
-type Voice = {
-  session: ort.InferenceSession;
-  lexicon: Lexicon;
-  idMap: Record<string, number[]>;
-  sampleRate: number;
-  scales: [number, number, number];
-};
-
+import { parseLexicon, phonemize, kokoroIds, splitChunks, type Lexicon } from "./english-phonemes.ts";
+ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
+type Voice = { session: ort.InferenceSession; lexicon: Lexicon; vocab: Record<string, number>; style: Float32Array };
+const SAMPLE_RATE = 24000;
 let voice: Promise<Voice> | undefined;
 const cancelled = new Set<number>();
-
 function load(): Promise<Voice> {
   const task = (voice ??= (async () => {
-    const [model, config, lexiconText] = await Promise.all([
-      fetch(asset("english-tts.onnx")).then((res) => {
-        if (!res.ok) throw Error("Missing English voice model");
-        return res.arrayBuffer();
-      }),
-      fetch(asset("english-tts.json")).then((res) => {
-        if (!res.ok) throw Error("Missing English voice config");
-        return res.json();
-      }),
-      fetch(asset("english-lexicon.txt")).then((res) => {
-        if (!res.ok) throw Error("Missing English lexicon");
-        return res.text();
-      }),
+    const get = async (name: string) => { const r = await fetch(asset(name)); if (!r.ok) throw Error("Missing " + name); return r; };
+    const [model, config, lexiconText, styleBuf] = await Promise.all([
+      get("kokoro.onnx").then((r) => r.arrayBuffer()),
+      get("kokoro-config.json").then((r) => r.json()),
+      get("english-lexicon.txt").then((r) => r.text()),
+      get("kokoro-voice.bin").then((r) => r.arrayBuffer()),
     ]);
-    // The int8 graph's quantized operators run on the WASM provider; the
-    // WebGPU provider cannot execute them and would only add a fallback.
-    const session = await ort.InferenceSession.create(new Uint8Array(model), {
-      executionProviders: ["wasm"],
-      logSeverityLevel: 3,
-    });
-    return {
-      session,
-      lexicon: parseLexicon(lexiconText),
-      idMap: config.phoneme_id_map,
-      sampleRate: config.audio.sample_rate,
-      scales: [
-        config.inference?.noise_scale ?? 0.667,
-        config.inference?.length_scale ?? 1,
-        config.inference?.noise_w ?? 0.8,
-      ] as [number, number, number],
-    };
-  })().catch((error) => {
-    voice = undefined;
-    throw error;
-  }));
+    let session: ort.InferenceSession;
+    try {
+      session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ["webgpu", "wasm"], logSeverityLevel: 3 });
+    } catch {
+      session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ["wasm"], logSeverityLevel: 3 });
+    }
+    return { session, lexicon: parseLexicon(lexiconText), vocab: config.vocab, style: new Float32Array(styleBuf) };
+  })().catch((e) => { voice = undefined; throw e; }));
   return task;
 }
-
-async function synthesize(id: number, text: string) {
-  const { session, lexicon, idMap, sampleRate, scales } = await load();
+async function synthesize(id: number, text: string, rate: number) {
+  const { session, lexicon, vocab, style } = await load();
   const pieces: Float32Array[] = [];
-  for (const chunk of splitChunks(text)) {
+  for (const chunk of splitChunks(text, 220)) {
     if (cancelled.has(id)) return;
-    const ids = phonemeIds(phonemize(chunk, lexicon), idMap);
+    const ids = kokoroIds(phonemize(chunk, lexicon), vocab).slice(0, 512);
     if (ids.length < 3) continue;
+    const n = Math.max(0, Math.min(509, ids.length - 3));
     const output = await session.run({
-      input: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [
-        1,
-        ids.length,
-      ]),
-      input_lengths: new ort.Tensor(
-        "int64",
-        BigInt64Array.from([BigInt(ids.length)]),
-        [1],
-      ),
-      // noise_scale, length_scale, noise_w. The voice card's defaults for
-      // this voice; the packaged config still carries older values. Speed
-      // changes are applied by the player's pitch-preserving stretch.
-      scales: new ort.Tensor(
-        "float32",
-        Float32Array.from([0.5, 1, 0.333]),
-        [3],
-      ),
+      input_ids: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
+      style: new ort.Tensor("float32", style.slice(n * 256, n * 256 + 256), [1, 256]),
+      speed: new ort.Tensor("float32", Float32Array.from([rate]), [1]),
     });
     const audio = output[session.outputNames[0]].data as Float32Array;
-    if (pieces.length) pieces.push(new Float32Array(sampleRate / 8));
+    if (pieces.length) pieces.push(new Float32Array(SAMPLE_RATE / 8));
     pieces.push(audio);
   }
   if (cancelled.has(id)) return;
   if (!pieces.length) throw Error("Nothing to speak");
-  const samples = new Float32Array(
-    pieces.reduce((total, piece) => total + piece.length, 0),
-  );
+  const samples = new Float32Array(pieces.reduce((s, p) => s + p.length, 0));
   let at = 0;
-  for (const piece of pieces) {
-    samples.set(piece, at);
-    at += piece.length;
-  }
-  (self as unknown as Worker).postMessage({ id, samples, sampleRate }, [
-    samples.buffer,
-  ]);
+  for (const p of pieces) { samples.set(p, at); at += p.length; }
+  (self as unknown as Worker).postMessage({ id, samples, sampleRate: SAMPLE_RATE }, [samples.buffer]);
 }
-
-// Serialize requests: one inference at a time keeps memory bounded and
-// makes cancellation between chunks meaningful.
 let queue = Promise.resolve();
 self.onmessage = ({ data }) => {
-  if (data.cancel !== undefined) {
-    cancelled.add(data.cancel);
-    return;
-  }
-  const { id, text } = data;
+  if (data.cancel !== undefined) { cancelled.add(data.cancel); return; }
+  const { id, text, rate } = data;
   queue = queue.then(async () => {
     try {
-      if (text === undefined) await load();
-      else await synthesize(id, text);
-      if (text === undefined) self.postMessage({ id, ready: true });
-    } catch (error) {
-      self.postMessage({ id, error: String(error) });
-    } finally {
-      cancelled.delete(id);
-    }
+      if (text === undefined) { await load(); self.postMessage({ id, ready: true }); }
+      else await synthesize(id, text, rate ?? 1);
+    } catch (error) { self.postMessage({ id, error: String(error) }); }
+    finally { cancelled.delete(id); }
   });
 };

@@ -495,3 +495,17 @@ export function splitChunks(text: string, limit = 180): string[] {
   }
   return chunks.filter(Boolean);
 }
+
+// Map lexicon IPA to Kokoro's phoneme vocabulary (misaki conventions:
+// diphthongs become single symbols A/I/O/W/Y) and then to token ids.
+export function kokoroIds(phones: string, vocab: Record<string, number>): number[] {
+  const mapped = phones
+    .replaceAll("eɪ", "A").replaceAll("aɪ", "I").replaceAll("ɔɪ", "Y")
+    .replaceAll("aʊ", "W").replaceAll("oʊ", "O").replaceAll("əʊ", "O")
+    .replaceAll("tʃ", "ʧ").replaceAll("dʒ", "ʤ").replaceAll("ɹ", "ɹ")
+    .replaceAll("ɡ", "ɡ").replaceAll("ː", "");
+  const ids = [0];
+  for (const ch of mapped) if (vocab[ch] !== undefined) ids.push(vocab[ch]);
+  ids.push(0);
+  return ids;
+}

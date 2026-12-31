@@ -5,6 +5,7 @@ import {
   phonemize,
   phonemeIds,
   splitChunks,
+  kokoroIds,
 } from "../src/english-phonemes.ts";
 
 // A slice of the real sherpa-onnx lexicon format, including its attached
@@ -75,4 +76,9 @@ test("long text splits at sentence and clause boundaries", () => {
   assert.ok(chunks.length > 2);
   assert.ok(chunks.every((chunk) => chunk.length <= 80));
   assert.equal(chunks[0], "Hello world.");
+});
+
+test("kokoro ids map diphthongs to single symbols", () => {
+  const vocab = { " ": 16, h: 50, ə: 83, l: 54, O: 31, ",": 3, w: 65, ɜ: 87, d: 46, "!": 5 };
+  assert.deepEqual(kokoroIds("həlˈoʊ, wˈɜːld!", vocab), [0, 50, 83, 54, 31, 3, 16, 65, 87, 54, 46, 5, 0]);
 });

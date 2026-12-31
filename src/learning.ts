@@ -30,6 +30,8 @@ export type Memory = {
   // The atlas shows only concepts with scans in the current language;
   // the saved photo stays one per concept, shared across languages.
   langScans?: Partial<Record<"ja" | "en", number[]>>;
+  // Deleted scan records, per study language, kept 30 days in recycle bin.
+  trash?: Partial<Record<"ja" | "en", { at: number; scans: number[] }>>;
   confirmed?: number;
   wrong?: number;
   favorite?: boolean;
@@ -60,6 +62,16 @@ export function migrateScans(state: State): boolean {
     changed = true;
   }
   return changed;
+}
+export function purgeTrash(state: State, now = day()): string[] {
+  const purged: string[] = [];
+  for (const [uid, m] of Object.entries(state)) {
+    if (!m.trash) continue;
+    for (const lang of ["ja", "en"] as const)
+      if (m.trash[lang] && now - m.trash[lang]!.at > 30) delete m.trash[lang];
+    if (!Object.keys(m.trash).length) { delete m.trash; purged.push(uid); }
+  }
+  return purged;
 }
 export const scansIn = (m: Memory | undefined, lang: StudyLang) =>
   m?.langScans?.[lang] ?? [];

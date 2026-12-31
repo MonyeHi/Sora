@@ -96,6 +96,12 @@ Quiz me|小测验|クイズ
 What does {0} mean?|「{0}」是什么意思？|「{0}」の意味は？
 Hide 7d|隐藏 7 天|7日間非表示
 Delete scan record|删除扫描记录|スキャン記録を削除
+Recycle bin|回收站|ごみ箱
+Restore|恢复|復元
+Clear recycle bin|清空回收站|ごみ箱を空にする
+Deleted records are kept for 30 days.|删除的记录保留 30 天。|削除した記録は30日間保持されます。
+Move {0} to the recycle bin? It can be restored within 30 days.|将「{0}」移到回收站？30 天内可恢复。|「{0}」をごみ箱へ移動しますか？30日以内なら復元できます。
+Recycle bin is empty.|回收站是空的。|ごみ箱は空です。
 Delete the scan record for {0}? Its sightings, saved photo and visual example will be removed. Study progress will stay.|删除「{0}」的扫描记录、照片和视觉记忆？学习进度将保留。|「{0}」のスキャン記録、写真、視覚記憶を削除しますか？学習の進み具合は残ります。
 Could not delete this scan. Please retry.|无法删除，请重试。|削除できません。もう一度お試しください。
 Audio unavailable. Reopen Sora online.|音频不可用，请联网重新打开 Sora。|音声が使えません。オンラインで開き直してください。

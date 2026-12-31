@@ -13,17 +13,12 @@ get "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51
 get "$sig/onnx/vision_model_static.onnx" public/image.onnx 621d57ff769e21d1efc23017e72f4a094f8671cdadfdd702212df30166efbd4a
 get "$sig/onnx/text_model_static.onnx" /tmp/text_model_static.onnx e7ea948fb8cd3652f07b030975c3af5c1650c8ac445fc8be2efe8b469744055b
 get "$sig/tokenizer.json" /tmp/tokenizer.json cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322
-# Offline English voice fallback: Piper en_US-ljspeech-medium (public
-# domain LJ Speech dataset, trained from scratch), int8-quantized by
-# sherpa-onnx, plus its English lexicon
-# for phonemization. Only the model, config and model card are shipped;
-# the tarball's eSpeak data is not used.
-get "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium-int8.tar.bz2" /tmp/english-tts.tar.bz2 24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b
-tar -xjf /tmp/english-tts.tar.bz2 -C /tmp vits-piper-en_US-ljspeech-medium-int8/en_US-ljspeech-medium.onnx vits-piper-en_US-ljspeech-medium-int8/en_US-ljspeech-medium.onnx.json vits-piper-en_US-ljspeech-medium-int8/MODEL_CARD
-cp /tmp/vits-piper-en_US-ljspeech-medium-int8/en_US-ljspeech-medium.onnx public/english-tts.onnx
-cp /tmp/vits-piper-en_US-ljspeech-medium-int8/en_US-ljspeech-medium.onnx.json public/english-tts.json
-cp /tmp/vits-piper-en_US-ljspeech-medium-int8/MODEL_CARD public/english-tts-MODEL_CARD.txt
-echo "206a8403baad4df7642156918a6ebe205798290d82f24d0d0119d7afa8a2738e  public/english-tts.onnx" | sha256sum -c -
+# Offline English voice: Kokoro-82M v1.0 q8 ONNX + af_heart voice pack
+# (Apache-2.0), precached for fully offline synthesis.
+kokoro=https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main
+curl -fLsS --retry 2 "$kokoro/onnx/model_quantized.onnx" -o public/kokoro.onnx
+curl -fLsS --retry 2 "https://huggingface.co/hexgrad/Kokoro-82M/resolve/main/config.json" -o public/kokoro-config.json
+curl -fLsS --retry 2 "$kokoro/voices/af_heart.bin" -o public/kokoro-voice.bin
 get "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt" public/english-lexicon.txt 8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a
 curl -fLsS https://www.apache.org/licenses/LICENSE-2.0.txt -o public/APACHE-2.0.txt
 curl -fLsS https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/LICENSE -o public/ORT-LICENSE.txt

@@ -5,7 +5,7 @@ import type { Ask } from "./confirm.ts";
 import { locale, t } from "./locale.ts";
 import type { Usage } from "./pack.ts";
 import type { Concept } from "./knowledge.ts";
-import { scansIn, type State } from "./learning.ts";
+import { scansIn, purgeTrash, type State } from "./learning.ts";
 import { readLocal } from "./evidence.ts";
 import { observable } from "./recognition.ts";
 import { type Box } from "./grounding.ts";
@@ -79,6 +79,7 @@ export function gallery(
   usageBySense: Record<string, Usage>,
   neighbors: number[][],
   ask: Ask,
+  persist: () => Promise<void> = async () => {},
 ) {
   const sheet = el("album"),
     grid = el("cards"),
@@ -196,13 +197,17 @@ export function gallery(
     grid.classList.toggle("wordList", list);
     const all = pool();
     const found = all.filter(collected);
+    // Progress counts distinct labels in the current study language only,
+    // so JA and EN collection never inflate each other.
+    const totalLabels = new Set(all.map((r) => label(r))).size;
+    const foundLabels = new Set(found.map((r) => label(r))).size;
     el("progress").textContent = t(
       "{0} of {1} collected",
-      found.length,
-      all.length.toLocaleString(locale),
+      foundLabels,
+      totalLabels.toLocaleString(locale),
     );
-    el<HTMLProgressElement>("meter").max = all.length;
-    el<HTMLProgressElement>("meter").value = found.length;
+    el<HTMLProgressElement>("meter").max = totalLabels;
+    el<HTMLProgressElement>("meter").value = foundLabels;
     const favorites = found.filter((r) => state[r.uid].favorite).length;
     el("stats").textContent = t(
       "{0} favorites · {1} known",
@@ -315,20 +320,13 @@ export function gallery(
       title.lang = english ? "en" : "ja";
       reading.lang = "ja";
       title.textContent = (state[r.uid].favorite ? "★ " : "") + label(r);
-      reading.textContent = english
-        ? r.name
-        : r.reading !== r.name
-          ? r.reading
-          : "";
-      meaning.textContent = english
-        ? locale === "zh"
+      reading.textContent = english ? "" : r.reading !== r.name ? r.reading : "";
+      meaning.textContent =
+        locale === "zh" && usageBySense[r.uid]?.zh
           ? usageBySense[r.uid].zh
-          : r.reading === r.name
+          : english
             ? ""
-            : r.reading
-        : locale === "zh" && usageBySense[r.uid]?.zh
-          ? usageBySense[r.uid].zh
-          : r.meaning.split(/,| \(/)[0];
+            : r.meaning.split(/,| \(/)[0];
       meaning.className = "gloss";
       tile.append(title, reading, meaning);
       item.append(tile);
@@ -364,20 +362,59 @@ export function gallery(
           picture.replaceChildren(thumbnail(p, label(r)));
           // Legacy photos have the bubble burned in; clean photos get a
           // live bubble in the current study language at the dragged spot.
-          if (p.clean && p.bubble) picture.append(bubbleOverlay(r, p.bubble));
-          else if (p.clean) picture.append(bubbleOverlay(r, p.focus));
+          if (p.bubble) picture.append(bubbleOverlay(r, p.bubble));
+          else picture.append(bubbleOverlay(r, p.focus));
         })
         .catch(fail);
     return item;
   }
+
+  const trashBtn = el<HTMLButtonElement>("trashBtn");
+  const trashPanel = el("trashPanel");
+  async function renderTrash() {
+    purgeTrash(state);
+    const rows = kg.filter((r) => state[r.uid]?.trash?.[lang()]);
+    trashBtn.textContent = t("Recycle bin") + (rows.length ? ` (${rows.length})` : "");
+    trashPanel.replaceChildren();
+    const note = document.createElement("p");
+    note.textContent = rows.length ? t("Deleted records are kept for 30 days.") : t("Recycle bin is empty.");
+    trashPanel.append(note);
+    for (const r of rows) {
+      const row = document.createElement("div"); row.className = "trashRow";
+      const name = document.createElement("span"); name.textContent = label(r);
+      const restore = document.createElement("button"); restore.textContent = t("Restore");
+      restore.onclick = async () => {
+        const m = state[r.uid]; const entry = m.trash![lang()]!;
+        m.langScans ??= {}; m.langScans[lang()] = [...(m.langScans[lang()] ?? []), ...entry.scans].sort((a,b)=>a-b);
+        delete m.trash![lang()]; if (!Object.keys(m.trash!).length) delete m.trash;
+        await persist(); render(); renderTrash();
+      };
+      row.append(name, restore); trashPanel.append(row);
+    }
+    if (rows.length) {
+      const clear = document.createElement("button"); clear.textContent = t("Clear recycle bin"); clear.className = "remove";
+      clear.onclick = async () => {
+        for (const r of rows) {
+          const m = state[r.uid]; delete m.trash![lang()];
+          const other = (m.langScans && Object.values(m.langScans).some((x)=>x?.length)) || Object.keys(m.trash!).length;
+          if (!Object.keys(m.trash!).length) delete m.trash;
+          if (!other) { await memory.remove(r.uid).catch(()=>{}); await replacePhoto(db, r).catch(()=>{}); delete m.firstSeen; delete m.seenDay; delete m.sightings; delete m.lastSeen; }
+        }
+        await persist(); render(); renderTrash();
+      };
+      trashPanel.append(clear);
+    }
+  }
+  trashBtn.onclick = () => { trashPanel.hidden = !trashPanel.hidden; if (!trashPanel.hidden) renderTrash(); };
+  renderTrash();
   el("gallery").onclick = () => {
     search.hidden = true;
     searchButton.setAttribute("aria-expanded", "false");
     search.value = "";
     order.value = "recent";
     fitOrder();
-    render();
     present(sheet);
+    requestAnimationFrame(() => render());
   };
   sheet.addEventListener("pageclose", () => grid.replaceChildren());
   window.addEventListener("sora-study", () => {
@@ -430,8 +467,7 @@ export function gallery(
       const frame = document.createElement("div");
       frame.id = "photoFrame";
       frame.append(image);
-      if (photo.clean && (photo.bubble || photo.focus))
-        frame.append(bubbleOverlay(r, photo.bubble ?? photo.focus));
+      frame.append(bubbleOverlay(r, photo.bubble ?? photo.focus));
       function collapse(value: boolean) {
         frame.hidden = value;
         fold.setAttribute("aria-expanded", String(!value));

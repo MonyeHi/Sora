@@ -51,6 +51,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     remote?.abort();
     remote = undefined;
     clear();
+    document.querySelectorAll('.generating').forEach((n)=>n.classList.remove('generating'));
     serial++;
     for (const node of playing) node.stop();
     playing.clear();
@@ -83,25 +84,25 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       await context.resume();
       const download = async () => {
         const ctrl = (remote = new AbortController());
-        status.textContent = t("Preparing speech…");
+        button?.classList.add("generating");
         const timeout = setTimeout(() => ctrl.abort(), 45000);
         try {
           const bytes = await remoteSpeech(text, lang, ctrl.signal);
           return [await context.decodeAudioData(bytes)];
         } finally {
           clearTimeout(timeout);
-          if (serial === id) status.textContent = "";
+          if (serial === id) { status.textContent = ""; button?.classList.remove("generating"); }
         }
       };
       const englishBuffer = async () => {
-        status.textContent = t("Preparing speech…");
+        button?.classList.add("generating");
         try {
-          const { samples, sampleRate } = await synthesizeEnglish(text);
+          const { samples, sampleRate } = await synthesizeEnglish(text, rate);
           const buffer = context.createBuffer(1, samples.length, sampleRate);
           buffer.getChannelData(0).set(samples);
           return [buffer];
         } finally {
-          if (serial === id) status.textContent = "";
+          if (serial === id) { status.textContent = ""; button?.classList.remove("generating"); }
         }
       };
       const buffers = cloud
@@ -146,7 +147,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           );
         }
         const duration = (last - first) / buffer.sampleRate;
-        if (rate === 1) {
+        if (rate === 1 || modelEnglish) {
           node.buffer = buffer;
           node.start(at, first / buffer.sampleRate, duration);
         } else {
@@ -164,8 +165,8 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           node.buffer = stretched;
           node.start(at);
         }
-        clips.push(duration / rate);
-        at += duration / rate;
+        clips.push(modelEnglish ? duration : duration / rate);
+        at += modelEnglish ? duration : duration / rate;
       }
       if (button)
         clear = follow(

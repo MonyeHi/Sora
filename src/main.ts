@@ -299,6 +299,7 @@ async function run() {
     usageBySense,
     await (await fetch(asset(studyPack.related))).json(),
     ask,
+    persist,
   );
   const snapshot = document.createElement("canvas");
   let openedAt = 0;
@@ -310,48 +311,29 @@ async function run() {
       !(await ask(
         "Delete scan record",
         t(
-          "Delete the scan record for {0}? Its sightings, saved photo and visual example will be removed. Study progress will stay.",
+          "Move {0} to the recycle bin? It can be restored within 30 days.",
           label(current),
         ),
       ))
     )
       return;
     const uid = current.uid;
-    const prior = state[uid];
-    const clean = { ...prior };
     const lang = english ? "en" : "ja";
-    if (clean.langScans) {
-      clean.langScans = { ...clean.langScans };
-      delete clean.langScans[lang];
-    }
-    // Photo is shared: only remove it when no language scans remain.
-    const otherLang =
-      clean.langScans &&
-      Object.values(clean.langScans).some((times) => times?.length);
-    if (!otherLang) {
-      delete clean.firstSeen;
-      delete clean.seenDay;
-      delete clean.sightings;
-      delete clean.lastSeen;
-      delete clean.langScans;
-    }
+    const prior = state[uid];
+    const scans = prior?.langScans?.[lang] ?? [];
+    const clean: typeof prior = { ...prior, langScans: { ...prior?.langScans }, trash: { ...prior?.trash } };
+    delete clean.langScans![lang];
+    if (!Object.values(clean.langScans!).some((x) => x?.length)) delete clean.langScans;
+    clean.trash![lang] = { at: day(), scans: [...scans] };
     remove.disabled = true;
     try {
-      if (!otherLang) await memory.remove(uid);
       await save(db, { ...state, [uid]: clean }, kg, report, uid);
       state[uid] = clean;
       album.render();
-      if (dialog.open && current.uid === uid) {
-        openedAt = Infinity;
-        dialog.close();
-      }
+      if (dialog.open && current.uid === uid) { openedAt = Infinity; dialog.close(); }
     } catch {
-      el("#speechStatus").textContent = t(
-        "Could not delete this scan. Please retry.",
-      );
-    } finally {
-      remove.disabled = false;
-    }
+      el("#speechStatus").textContent = t("Could not delete this scan. Please retry.");
+    } finally { remove.disabled = false; }
   };
   dialog.onclose = () => {
     voice.stop();
@@ -370,7 +352,7 @@ async function run() {
     (slow) => playWord(current, slow),
     () => playWord(current, !hasKey(), hasKey()),
   );
-  const secondary = () => (english ? "ja" : locale === "zh" ? "zh" : "en");
+  const secondary = () => (locale === "zh" ? "zh" : english ? "en" : "en");
   const retryTranslation = (
     source: string,
     lang: string,
@@ -404,11 +386,8 @@ async function run() {
     el("#reading").textContent =
       english || r.reading === r.name ? "" : r.reading;
     el("#meaning").lang = secondary();
-    el("#meaning").textContent = english
-      ? japanese(r)
-      : locale === "zh" && entry?.zh
-        ? entry.zh
-        : r.meaning;
+    el("#meaning").textContent =
+      locale === "zh" && entry?.zh ? entry.zh : english ? r.meaning : r.meaning;
     const list = el("#sentences");
     list.replaceChildren();
     for (const [ja, en, zh, parts] of entry.examples) {
@@ -431,8 +410,8 @@ async function run() {
         }
       } else annotate(line, ja, r.name, r.reading);
       translation.hidden = !english && locale === "ja";
-      translation.lang = locale === "zh" ? "zh" : english ? "ja" : "en";
-      translation.textContent = locale === "zh" ? zh : english ? ja : en;
+      translation.lang = locale === "zh" ? "zh" : "en";
+      translation.textContent = locale === "zh" ? zh : english ? en : en;
       button.append(line, translation);
       const read = (slow: boolean, cloud = false) => {
         cancelCloud();
@@ -459,7 +438,7 @@ async function run() {
     markFavorite();
     const more = expand(r, kg).map((l) =>
       english && l.detail
-        ? l.detail.english + " · " + l.name
+        ? l.detail.english
         : l.name + (l.detail ? " · " + l.detail.meaning : ""),
     );
     const family = lexicon.parent[index];
