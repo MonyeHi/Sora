@@ -109,6 +109,11 @@ Offline voice could not start. Tap to try again.|离线语音未能启动，点�
 Restore|恢复|復元
 Clear recycle bin|清空回收站|ごみ箱を空にする
 Deleted records are kept for 30 days.|删除的记录保留 30 天。|削除した記録は30日間保持されます。
+English|英语|英語
+Japanese|日语|日本語
+{0} days left|还剩 {0} 天|残り{0}日
+Clears today|今天自动清空|本日自動削除
+Permanently delete all {0} records in the recycle bin? This cannot be undone.|永久删除回收站中的全部 {0} 条记录？此操作无法撤销。|ごみ箱の{0}件をすべて完全に削除しますか？元に戻せません。
 Move {0} to the recycle bin? It can be restored within 30 days.|将「{0}」移到回收站？30 天内可恢复。|「{0}」をごみ箱へ移動しますか？30日以内なら復元できます。
 Recycle bin is empty.|回收站是空的。|ごみ箱は空です。
 Delete the scan record for {0}? Its sightings, saved photo and visual example will be removed. Study progress will stay.|删除「{0}」的扫描记录、照片和视觉记忆？学习进度将保留。|「{0}」のスキャン記録、写真、視覚記憶を削除しますか？学習の進み具合は残ります。

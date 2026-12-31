@@ -547,29 +547,77 @@ export function gallery(
   const trashPanel = el("trashPanel");
   async function renderTrash() {
     purgeTrash(state);
-    const rows = kg.filter((r) => state[r.uid]?.trash?.[lang()]);
+    const language = lang();
+    const rows = kg
+      .filter((r) => state[r.uid]?.trash?.[language])
+      .sort(
+        (a, b) =>
+          state[b.uid].trash![language]!.at - state[a.uid].trash![language]!.at,
+      );
     trashSummary.textContent = t("Recycle bin") + (rows.length ? ` (${rows.length})` : "");
     trashPanel.replaceChildren();
     const note = document.createElement("p");
+    note.className = "trashNote";
     note.textContent = rows.length ? t("Deleted records are kept for 30 days.") : t("Recycle bin is empty.");
     trashPanel.append(note);
+    const list = document.createElement("div");
+    list.className = "trashList";
+    trashPanel.append(list);
     for (const r of rows) {
+      const entry = state[r.uid].trash![language]!;
       const row = document.createElement("div"); row.className = "trashRow";
-      const name = document.createElement("span"); name.textContent = label(r);
-      const restore = document.createElement("button"); restore.textContent = t("Restore");
+      const thumb = document.createElement("div");
+      thumb.className = "trashThumb";
+      thumb.setAttribute("aria-hidden", "true");
+      thumb.textContent = label(r).trim().charAt(0).toUpperCase();
+      savedPhoto(db, r)
+        .then((photo) => {
+          if (!photo?.url || !thumb.isConnected) return;
+          const img = document.createElement("img");
+          img.src = photo.url;
+          img.alt = "";
+          thumb.replaceChildren(img);
+        })
+        .catch(() => {});
+      const text = document.createElement("div"); text.className = "trashText";
+      const name = document.createElement("span");
+      name.className = "trashName";
+      name.textContent = label(r);
+      name.title = label(r);
+      const meta = document.createElement("small");
+      meta.className = "trashMeta";
+      const left = Math.max(0, Math.ceil(30 - (day() - entry.at)));
+      meta.textContent =
+        t(language === "en" ? "English" : "Japanese") +
+        " · " +
+        (left > 0 ? t("{0} days left", left) : t("Clears today"));
+      text.append(name, meta);
+      const restore = document.createElement("button");
+      restore.className = "trashRestore";
+      restore.textContent = t("Restore");
       restore.onclick = async () => {
-        const m = state[r.uid]; const entry = m.trash![lang()]!;
-        m.langScans ??= {}; m.langScans[lang()] = [...(m.langScans[lang()] ?? []), ...entry.scans].sort((a,b)=>a-b);
-        delete m.trash![lang()]; if (!Object.keys(m.trash!).length) delete m.trash;
+        const m = state[r.uid]; const saved = m.trash![language]!;
+        m.langScans ??= {}; m.langScans[language] = [...(m.langScans[language] ?? []), ...saved.scans].sort((a,b)=>a-b);
+        delete m.trash![language]; if (!Object.keys(m.trash!).length) delete m.trash;
         await persist(); render(); renderTrash();
       };
-      row.append(name, restore); trashPanel.append(row);
+      row.append(thumb, text, restore); list.append(row);
     }
     if (rows.length) {
-      const clear = document.createElement("button"); clear.textContent = t("Clear recycle bin"); clear.className = "remove";
+      const clear = document.createElement("button"); clear.textContent = t("Clear recycle bin"); clear.className = "trashClear";
       clear.onclick = async () => {
+        if (
+          !(await ask(
+            "Clear recycle bin",
+            t(
+              "Permanently delete all {0} records in the recycle bin? This cannot be undone.",
+              rows.length,
+            ),
+          ))
+        )
+          return;
         for (const r of rows) {
-          const m = state[r.uid]; delete m.trash![lang()];
+          const m = state[r.uid]; delete m.trash![language];
           const other = (m.langScans && Object.values(m.langScans).some((x)=>x?.length)) || Object.keys(m.trash!).length;
           if (!Object.keys(m.trash!).length) delete m.trash;
           if (!other) { await memory.remove(r.uid).catch(()=>{}); await replacePhoto(db, r).catch(()=>{}); delete m.firstSeen; delete m.seenDay; delete m.sightings; delete m.lastSeen; }
