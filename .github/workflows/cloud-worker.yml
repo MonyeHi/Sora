@@ -1,0 +1,32 @@
+name: Publish Yobina cloud API
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/**"]
+permissions:
+  contents: read
+concurrency:
+  group: yobina-worker
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test Access and provider boundary
+        run: node --test tests/cloud.test.mjs
+      - name: Publish Worker when a scoped Workers token is configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Worker deployment skipped. Configure CLOUDFLARE_WORKERS_TOKEN for automatic updates."
+            exit 0
+          fi
+          npx --yes wrangler@4.177.0 deploy --config worker/wrangler.toml

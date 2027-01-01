@@ -109,7 +109,7 @@
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" /></svg
         >Retry</button
-      ><button id="cloud">
+      ><button id="cloud" hidden>
         <svg viewBox="0 0 24 24">
           <path d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z" /></svg
         >Cloud OCR</button
@@ -185,20 +185,8 @@
       </div>
       <img id="ocrPreview" alt="Frame to send" />
       <form id="sendFrame" autocomplete="off">
-        <p>
-          Send this frame to DeepInfra for DeepSeek OCR? Reads printed text.
-          Your provider may charge you.
-        </p>
-        <label
-          >DeepInfra API key<input
-            type="password"
-            id="cloudKey"
-            required
-            autocomplete="off"
-            spellcheck="false"
-        /></label>
-        <small>Kept in memory until reload.</small
-        ><small>Tap to hear · Hold for ½ speed</small>
+        <p>Send this frame to DeepSeek to read printed text?</p>
+        <small>Tap to hear · Hold for ½ speed</small>
         <button id="sendImage">Send frame</button>
       </form>
       <p id="ocrText" role="status"></p>
@@ -329,27 +317,12 @@
           </button>
           <small id="voiceInfo" role="status"></small>
         </div>
-        <h3>Cloud services</h3>
-        <details id="cloudSettings">
-          <summary>DeepSeek</summary>
-          <p>
-            Tap to listen or hold for half speed. After playback starts, choose
-            Cloud voice for DeepSeek and Qwen3-TTS. Hold a translation to
-            translate again or Retry for OCR. DeepInfra may charge for requests.
-          </p>
-          <form id="apiSettings" autocomplete="off">
-            <label
-              >DeepInfra API key<input
-                id="apiKey"
-                type="password"
-                autocomplete="off"
-                required
-                spellcheck="false" /></label
-            ><button>Use for this session</button>
-          </form>
-          <button hidden id="clearApi" type="button">Forget session key</button>
-          <p id="apiStatus" role="status"></p>
-        </details>
+        <h3>Account</h3>
+        <div id="cloudSettings" class="group">
+          <div class="accountRow"><strong id="apiStatus" role="status"></strong>
+          <button id="accountButton" type="button"></button></div>
+          <p id="accountHint"></p>
+        </div>
         <h3>Data &amp; backups</h3>
         <details id="trashSettings">
           <summary id="trashSummary">Recycle bin</summary>

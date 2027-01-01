@@ -1,5 +1,5 @@
 import { english } from "./study.ts";
-import { remoteSpeech, hasKey, press, cloudError } from "./retry.ts";
+import { cloudRequest, signedIn, press, cloudError } from "./retry.ts";
 import { follow } from "./reading.ts";
 import { stretch } from "./tempo.ts";
 import type { Concept } from "./knowledge.ts";
@@ -120,37 +120,45 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     };
     status.textContent = "";
     if (!text) return;
-    if (hasKey()) {
+    if (signedIn()) {
       const source = word && !parts && lang === "ja" ? word.name : text;
       const excerpt = source.length > 22 ? source.slice(0, 22) + "…" : source;
       cloudAction.textContent = t("Cloud voice") + " · " + excerpt;
       cloudAction.title = source;
       cloudAction.onclick = () => {
-        if (hasKey())
+        if (signedIn())
           void play(source, status, word, parts, false, button, lang, true);
       };
       status.after(cloudAction);
     }
     const rate = slow ? 0.5 : Number(speed.value);
     // Network-backed system voices may stall or send text off-device.
-    const modelEnglish = lang === "en" && !cloud && !hasLocalEnglishVoice();
+    const modelEnglish = lang === "en" && !hasLocalEnglishVoice();
     ctx ??= new AudioContext();
     const context = ctx;
-    const download = async () => {
+    if (cloud) {
       const ctrl = (remote = new AbortController());
+      const timeout = setTimeout(() => ctrl.abort(), 30000);
       markGenerating(button, rate);
-      const timeout = setTimeout(() => ctrl.abort(), 45000);
       try {
-        const bytes = await remoteSpeech(text, lang, ctrl.signal);
-        return [await context.decodeAudioData(bytes)];
+        const reading = await cloudRequest(
+          "reading",
+          { text, lang },
+          ctrl.signal,
+        );
+        if (id !== serial) return;
+        if (!reading || reading.length > Math.max(150, text.length * 5))
+          throw Error();
+        text = reading;
+        parts = undefined;
+      } catch (error) {
+        if (id === serial) status.textContent = cloudError(error);
+        return;
       } finally {
         clearTimeout(timeout);
-        if (serial === id) {
-          status.textContent = "";
-          button?.classList.remove("generating");
-        }
+        if (id === serial) button?.classList.remove("generating");
       }
-    };
+    }
     const englishBuffer = async () => {
       markGenerating(button, rate);
       try {
@@ -234,33 +242,27 @@ export function pronunciation(onPlay: (r: Concept) => void) {
       );
     };
     try {
-      if (!cloud && !modelEnglish && lang !== "ja") {
+      if (!modelEnglish && (cloud || lang !== "ja")) {
         throw Error("device voice");
       }
       await context.resume();
-      const buffers = cloud
-        ? await download()
-        : modelEnglish
-          ? await englishBuffer()
-          : await Promise.all(
-              (parts ?? [text]).map(async (token) => {
-                const { index, audio } = await load(
-                  parts && token !== word?.reading
-                    ? studyPack.sentences
-                    : studyPack.words,
-                );
-                const [start, len] = index[token];
-                return context.decodeAudioData(audio.slice(start, start + len));
-              }),
-            );
+      const buffers = modelEnglish
+        ? await englishBuffer()
+        : await Promise.all(
+            (parts ?? [text]).map(async (token) => {
+              const { index, audio } = await load(
+                parts && token !== word?.reading
+                  ? studyPack.sentences
+                  : studyPack.words,
+              );
+              const [start, len] = index[token];
+              return context.decodeAudioData(audio.slice(start, start + len));
+            }),
+          );
       speakBuffers(buffers, modelEnglish);
     } catch (e) {
       if (id !== serial || String((e as Error)?.message) === "cancelled")
         return;
-      if (cloud) {
-        status.textContent = cloudError(e);
-        return;
-      }
       const allVoices = window.speechSynthesis
         ?.getVoices()
         .filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === lang);
@@ -311,7 +313,8 @@ export function pronunciation(onPlay: (r: Concept) => void) {
           deviceStart = performance.now();
           clear = follow(
             button,
-            () => ((paused ? pauseTime : performance.now()) - deviceStart) / 1000,
+            () =>
+              ((paused ? pauseTime : performance.now()) - deviceStart) / 1000,
             [(text.length * 0.18) / rate],
           );
         }
@@ -376,6 +379,6 @@ export function pronunciation(onPlay: (r: Concept) => void) {
   window.speechSynthesis?.addEventListener?.("voiceschanged", preload);
   window.addEventListener("sora-study", preload);
 
-  window.addEventListener("sora-key", stop);
+  window.addEventListener("yobina-session", stop);
   return { play, stop };
 }

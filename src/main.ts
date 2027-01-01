@@ -9,7 +9,7 @@ import { t, locale, localize } from "./locale.ts";
 import { english, label, japanese, configureStudy } from "./study.ts";
 import {
   settings as setupCloud,
-  hasKey,
+  signedIn,
   press,
   translate,
   cancelCloud,
@@ -185,11 +185,15 @@ async function run() {
   const ask = confirmations(nav.show);
   installer.connect(nav.show);
   el("#settings").onclick = () => nav.showPage(settings);
+  if (location.hash === "#account") {
+    history.replaceState(history.state, "", location.pathname);
+    nav.showPage(settings);
+    el("#cloudSettings").scrollIntoView({ block: "center" });
+  }
   settings.addEventListener("pageclose", () => {
     voice.stop();
     cancelCloud();
     passphrase.value = token.value = "";
-    el<HTMLInputElement>("#apiKey").value = "";
   });
   pull.onclick = async () => {
     const repository = repo.value.trim(),
@@ -363,7 +367,7 @@ async function run() {
     lang: string,
     target: HTMLElement,
   ) => {
-    if (!hasKey()) return;
+    if (!signedIn()) return;
     voice.stop();
     translate(source, lang, target, el("#speechStatus"));
   };
@@ -432,7 +436,7 @@ async function run() {
         );
       };
       press(button, read, (target) => {
-        if (!hasKey()) return read(true);
+        if (!signedIn()) return read(true);
         if (translation.contains(target))
           retryTranslation(text, translation.lang, translation);
         else read(true);
@@ -718,7 +722,7 @@ async function run() {
     reset();
     status.textContent = t("Hold steady · Tap an object to focus");
   };
-  press(again, retry, () => (hasKey() ? el("#cloud").click() : retry()));
+  press(again, retry, () => (signedIn() ? el("#cloud").click() : retry()));
   for (const id of ["#gallery", "#settings"])
     el<HTMLButtonElement>(id).disabled = false;
   boot.stage(18);

@@ -82,6 +82,16 @@ try {
       }
     };
   });
+  await page.addInitScript(() => (localStorage["yobina.signedIn"] = "1"));
+  await page.route("**/api/yobina/session", (route) =>
+    route.fulfill({
+      json: {
+        authenticated: true,
+        email: "student@example.test",
+        available: true,
+      },
+    }),
+  );
   await page.goto(process.env.SORA_URL || "http://localhost:4181/Sora/");
   await page.waitForFunction(() => !document.querySelector("#start").disabled);
   const loc = (x) => page.locator(x);
@@ -112,24 +122,17 @@ try {
   await click("#start");
   await loc("#choices").waitFor();
   let calls = 0;
-  await page.route("https://api.deepinfra.com/**", async (route) => {
+  await page.route("**/api/yobina/ocr", async (route) => {
     const data = route.request().postDataJSON();
-    assert.equal(data.model, "deepseek-ai/DeepSeek-OCR");
-    assert.ok(
-      data.messages[0].content[0].image_url.url.startsWith(
-        "data:image/jpeg;base64,",
-      ),
-    );
+    assert.ok(data.image.startsWith("data:image/jpeg;base64,"));
     calls++;
-    await route.fulfill({
-      json: { choices: [{ message: { content: "壁と猫" } }] },
-    });
+    await route.fulfill({ json: { text: "壁と猫" } });
   });
   await click("#cloud");
   await click("#ocr .sheetHead button");
   assert.equal(calls, 0);
   await click("#cloud");
-  await loc("#cloudKey").fill("mock-only");
+  assert.equal(await loc("#cloudKey").count(), 0);
   await click("#sendImage");
   await loc("#ocrMatches button").first().waitFor();
   assert.equal(calls, 1);

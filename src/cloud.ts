@@ -1,6 +1,12 @@
 import { capture } from "./composition.ts";
 import type { Concept } from "./knowledge.ts";
-import { sessionKey, setKey, translate, press, cancelCloud } from "./retry.ts";
+import {
+  signedIn,
+  cloudRequest,
+  translate,
+  press,
+  cancelCloud,
+} from "./retry.ts";
 import { label, english } from "./study.ts";
 import { t, locale } from "./locale.ts";
 
@@ -15,7 +21,6 @@ export function cloudReader(
   const get = <T extends HTMLElement>(id: string) =>
     document.getElementById(id) as T;
   const modal = get<HTMLDialogElement>("ocr"),
-    key = get<HTMLInputElement>("cloudKey"),
     preview = get<HTMLImageElement>("ocrPreview"),
     form = get<HTMLFormElement>("sendFrame"),
     send = get<HTMLButtonElement>("sendImage"),
@@ -57,7 +62,7 @@ export function cloudReader(
 
   get("cloud").onclick = () => {
     const media = source();
-    if (!media) return;
+    if (!media || !signedIn()) return;
     const canvas =
       media instanceof HTMLCanvasElement
         ? media
@@ -65,7 +70,6 @@ export function cloudReader(
     if (!(media instanceof HTMLCanvasElement)) capture(canvas, media);
     preview.src = canvas.toDataURL("image/jpeg", 0.83);
     form.hidden = false;
-    key.value = sessionKey();
     translated.hidden = retry.hidden = true;
     info.textContent = "";
     result.textContent = "";
@@ -80,52 +84,23 @@ export function cloudReader(
     stop();
     translated.textContent = "";
     preview.removeAttribute("src");
-    key.value = "";
     matches.replaceChildren();
     result.textContent = "";
   });
   form.onsubmit = async (e) => {
     e.preventDefault();
-    if (send.disabled || !key.value.trim() || !modal.open) return;
+    if (send.disabled || !signedIn() || !modal.open) return;
     const ctrl = (request = new AbortController());
     const timer = setTimeout(() => ctrl.abort(), 30000);
     send.disabled = true;
     result.textContent = t("Reading text…");
     try {
-      const response = await fetch(
-        "https://api.deepinfra.com/v1/openai/chat/completions",
-        {
-          method: "POST",
-          credentials: "omit",
-          redirect: "error",
-          referrerPolicy: "no-referrer",
-          signal: ctrl.signal,
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + key.value.trim(),
-          },
-          body: JSON.stringify({
-            model: "deepseek-ai/DeepSeek-OCR",
-            max_tokens: 768,
-            temperature: 0,
-            messages: [
-              {
-                role: "user",
-                content: [
-                  { type: "image_url", image_url: { url: preview.src } },
-                  { type: "text", text: "Free OCR." },
-                ],
-              },
-            ],
-          }),
-        },
+      const raw = await cloudRequest(
+        "ocr",
+        { image: preview.src },
+        ctrl.signal,
       );
-      if (!response.ok) throw Error(String(response.status));
-      const raw = (await response.json()).choices?.[0]?.message?.content;
-      if (typeof raw !== "string") throw Error();
       if (!modal.open || ctrl.signal.aborted) return;
-      setKey(key.value);
-      key.value = "";
       form.hidden = true;
       const text = raw.trim().normalize("NFKC");
       retry.hidden = !text;
@@ -152,7 +127,7 @@ export function cloudReader(
       if (ctrl === request && modal.open)
         result.textContent = t(
           error instanceof Error && ["401", "403"].includes(error.message)
-            ? "Check your DeepInfra key."
+            ? "Sign in again in Settings."
             : "Cloud OCR unavailable. Check your connection or account.",
         );
     } finally {

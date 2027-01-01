@@ -72,34 +72,22 @@ try {
     };
     speechSynthesis.pause = () => (window.paused = true);
     speechSynthesis.resume = () => (window.paused = false);
+    localStorage["yobina.signedIn"] = "1";
     const original = window.fetch;
     window.fetch = async (url, init) => {
-      if (!String(url).startsWith("https://api.deepinfra.com/"))
-        return original(url, init);
-      const body = JSON.parse(init.body);
-      window.calls.push(body);
-      if (window.failCloud) return new Response("", { status: 503 });
-      if (body.voice) {
-        const audio = await (await original("./japanese.bin")).arrayBuffer();
-        const [start, size] = (
-          await (await original("./japanese.json")).json()
-        )["ねこ"];
-        return new Response(audio.slice(start, start + size), {
-          headers: { "Content-Type": "audio/mpeg" },
+      if (!String(url).startsWith("/api/yobina/")) return original(url, init);
+      if (url.endsWith("/session"))
+        return Response.json({
+          authenticated: true,
+          email: "student@example.test",
+          available: true,
         });
-      }
+      const body = JSON.parse(init.body);
+      const action = url.split("/").pop();
+      window.calls.push({ action, body });
+      if (window.failCloud) return new Response("", { status: 503 });
       return Response.json({
-        choices: [
-          {
-            message: {
-              content: body.model.endsWith("OCR")
-                ? "cat"
-                : body.messages[0].content.includes("Translate")
-                  ? "新しい訳"
-                  : "cat",
-            },
-          },
-        ],
+        text: action === "translate" ? "新しい訳" : "cat",
       });
     };
   });
@@ -134,9 +122,10 @@ try {
   assert.deepEqual(await p.evaluate(() => window.spoken.splice(0)), [
     ["Welcome to Yobina, your world of English.", "en-US", 1],
   ]);
-  await tap("#cloudSettings summary");
-  await loc("#apiKey").fill("fixture-only");
-  await tap("#apiSettings button");
+  assert.equal(await loc("#apiKey,#cloudKey").count(), 0);
+  assert.equal(await loc("#apiStatus").textContent(), "student@example.test");
+  await loc("#accountButton").scrollIntoViewIfNeeded();
+  await shot("account");
   await tap("#prefs .pageBar button");
   await loc("main input").setInputFiles(
     process.env.PHOTO || "/tmp/photos/chelsea.png",
@@ -174,10 +163,12 @@ try {
   await p.evaluate(() => (window.failCloud = false));
   await hold("#sentences button > span");
   assert.equal(await p.evaluate(() => window.spoken.at(-1)[2]), 0.5);
-  assert.ok(await p.evaluate(() => window.calls.every((c) => !c.voice)));
+  assert.ok(
+    await p.evaluate(() => window.calls.every((c) => c.action !== "reading")),
+  );
   await tap("#wordCard .cloudVoice");
-  await loc("#sentences button.speaking").waitFor();
-  assert.equal(await p.evaluate(() => window.calls.at(-1).voice), "Ryan");
+  await p.waitForFunction(() => window.calls.at(-1)?.action === "reading");
+  assert.equal(await p.evaluate(() => window.calls.at(-1).action), "reading");
   await tap("#more summary");
   await tap("#quizbtn");
   assert.match(await loc("#quiz").innerText(), /cat/);
@@ -197,21 +188,25 @@ try {
     );
     if (width === 320) await shot("narrow");
   }
-  const pin = (selector) => loc(selector).evaluate((el) => {
-    const dot = getComputedStyle(el, "::before");
-    const stem = getComputedStyle(el, "::after");
-    const box = el.getBoundingClientRect();
-    return {
-      x: box.left + parseFloat(dot.left),
-      y: box.top + parseFloat(dot.top),
-      dot: dot.visibility,
-      stem: stem.visibility,
-    };
-  });
+  const pin = (selector) =>
+    loc(selector).evaluate((el) => {
+      const dot = getComputedStyle(el, "::before");
+      const stem = getComputedStyle(el, "::after");
+      const box = el.getBoundingClientRect();
+      return {
+        x: box.left + parseFloat(dot.left),
+        y: box.top + parseFloat(dot.top),
+        dot: dot.visibility,
+        stem: stem.visibility,
+      };
+    });
   const originalPin = await pin("#cards .bubbleOverlay");
   assert.equal(originalPin.dot, "visible");
   await tap("#toggleLabels");
-  assert.deepEqual(await pin("#cards .bubbleOverlay"), { ...originalPin, stem: "hidden" });
+  assert.deepEqual(await pin("#cards .bubbleOverlay"), {
+    ...originalPin,
+    stem: "hidden",
+  });
   assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
   await shot("hidden");
   const originalPhoto = await loc("#cards img").elementHandle();
@@ -221,7 +216,10 @@ try {
   await shot("reveal");
   const detailPin = await pin("#photoFrame .bubbleOverlay");
   await tap("#photoFrame .labelToggle");
-  assert.deepEqual(await pin("#photoFrame .bubbleOverlay"), { ...detailPin, stem: "hidden" });
+  assert.deepEqual(await pin("#photoFrame .bubbleOverlay"), {
+    ...detailPin,
+    stem: "hidden",
+  });
   await shot("detail-pin");
   await loc("#photoFrame img").waitFor();
   assert.equal(await loc("#photoFrame .bubbleOverlay").isVisible(), false);
@@ -229,7 +227,9 @@ try {
   assert.ok(await loc("#photoFrame .bubbleOverlay").isVisible());
   await tap("#wordCard form button");
   await p.waitForTimeout(350);
-  assert.ok(await originalPhoto.evaluate(img => img.isConnected && img.complete));
+  assert.ok(
+    await originalPhoto.evaluate((img) => img.isConnected && img.complete),
+  );
   assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
   await tap("#toggleLabels");
   assert.ok(await loc("#cards .bubbleOverlay").isVisible());
@@ -252,7 +252,7 @@ try {
   assert.equal(await loc("#cards article").count(), 0);
   assert.equal(
     await p.evaluate(() =>
-      JSON.stringify(localStorage).includes("fixture-only"),
+      JSON.stringify(localStorage).includes("student@example.test"),
     ),
     false,
   );

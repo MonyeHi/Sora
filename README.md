@@ -6,7 +6,7 @@ Local-first PWA: point the camera at the world, discover Japanese or English wor
 what is in view. Vision runs on-device (SigLIP2 base patch32-256, static W8A8
 ONNX, Apache-2.0); no account, backend, or runtime LLM. Camera frames stay on the device during normal scans.
 
-**Cloud OCR** beside Retry on uncertain matches is optional. Review the frame, enter a DeepInfra key and choose Send frame to submit a JPEG to DeepInfra for DeepSeek OCR. This requires internet and may incur charges. The key stays in page memory until reload. Cancel before sending to keep the image local. Closing after sending stops waiting for the result. Text matches open study cards without becoming confirmed camera labels. This feature reads printed text, with no general object detection guarantee.
+**Optional account**. Guests can scan, listen and use the Gallery offline. Sign in through Settings → Account to request DeepSeek features. The account enables cloud operations only. Photos, progress and GitHub imports stay local. DeepSeek receives selected text or a confirmed frame when you request a cloud operation.
 
 [Open Yobina](https://yobina.quest/) · [Interface principles](DESIGN.md)
 
@@ -30,18 +30,24 @@ Launch the installed app once online and wait for **Available offline** before d
 
 ## Updates and languages
 
-The progress bar separates preparing offline files, updating Yobina and starting recognition. Startup percentages represent local milestones. Update percentages measure only changed or missing bytes. Yobina automatically refreshes after an update once Home has been idle for two seconds. An active DeepInfra session keeps the manual Refresh option so the key stays in memory.
+The progress bar separates preparing offline files, updating Yobina and starting recognition. Startup percentages represent local milestones. Update percentages measure only changed or missing bytes. Yobina automatically refreshes after an update once Home has been idle for two seconds.
 
 Settings offers English, Simplified Chinese and Japanese interfaces. Use Study language in Settings to select Japanese or English independently of the interface. Examples include English and Simplified Chinese translations. Japanese mode shows the original sentence with furigana. Chinese glosses combine reviewed entries and automated translations, which can misinterpret ambiguous senses. Settings → Appearance follows the system by default, with light and dark overrides. Future packs in other language subdirectories of `packs/` are excluded from the Japanese precache. Both modes share the same recognition model, sense IDs, photos, mastery and visual memory. Yomu export is hidden in English mode. English speech prefers a local en-US system voice. Without one, Yobina loads Kitten TTS 2 nano in a dedicated single-threaded WASM worker. The bundled model, voice and lexicon are cached for offline use. Run `node scripts/voice-check.mjs` with SORA_URL set to test both voice previews offline with system voices disabled. English frequency ranks appear under scan details where an exact match survives the audit.
 
 ## DeepSeek retries
 
-Enter a DeepInfra key in Settings → DeepSeek or the OCR dialog. It lives in memory until reload or Forget session key. A DeepSeek platform key is not interchangeable. Ordinary taps continue to work locally.
+Use Cloudflare Access email codes on yobina.quest or www.yobina.quest. Sign out in Settings. A session lasts up to 24 hours.
 
-- Hold Retry for half a second to preview the current frame. Send frame explicitly submits that JPEG for DeepSeek OCR. The original suggestions remain available.
-- Hold a meaning or sentence translation to retranslate its source with DeepSeek V3.2. The original stays visible on failure. Reopening restores the packaged text.
-- Tap a word, example, list speaker, voice sample or recognized text. Choose **Cloud voice** beside the playback feedback for DeepSeek pronunciation preparation and Qwen3-TTS speech through DeepInfra. DeepSeek does not generate audio. These requests use text only, may cost money, and require connectivity.
-- Use Translate below an OCR result, then hold its translation to try again. OCR language detection is heuristic. Kanji-only text can be confused with Chinese.
+- Hold Retry to preview a frame, then choose Send frame to submit the JPEG for OCR.
+- Hold a translation to request a new one. The packaged example remains unchanged.
+- Choose Cloud voice during playback to prepare pronunciation with DeepSeek. Playback uses the device voice or the bundled English model. Japanese and Chinese cloud readings need an installed local voice.
+- Translation, OCR and pronunciation requests can incur charges for the site owner. Cloudflare limits requests per user at each location. This is not a spending cap.
+
+### Cloud deployment
+
+Cloudflare Access protects only `/api/yobina/*` on both custom hosts. Keep the audience and issuer in `worker/yobina.mjs` in sync with the Access application. The Worker verifies each token and uses its encrypted `DEEPSEEK_API_KEY` secret. Rotate the secret on the Worker in Cloudflare. Never put it in the frontend or a Vite variable. The service worker bypasses API and authentication paths.
+
+Pages deploys through the existing GitHub Actions workflow. The separate Worker workflow tests changes under `worker/` and publishes when the repository has a scoped `CLOUDFLARE_WORKERS_TOKEN` secret with Workers Scripts Edit. Without this secret the Worker stays on the last manually deployed version. The two Worker routes are managed in Cloudflare. Do not expose the Worker on workers.dev.
 
 ## English projection
 
@@ -123,7 +129,7 @@ After building, place the scikit-image Chelsea photo at /tmp/photos/chelsea.png 
 
 ## Japanese pronunciation
 
-Tap a headword or sentence to listen. Hold for 500 ms for half speed with or without a key. You can always Shift-click for 0.5× speed. Word list retains its speaker shortcut. The 5,000 entries have two or three examples each. The build uses authored examples and reusable sentence patterns filled from the KG. Patterns can sound repetitive or awkward, especially for unusual senses. Some sentences join shorter clips to conserve offline space. Variable speed uses waveform similarity overlap-add to preserve pitch. Highlighting follows the audio clock and estimates timing within clips from kana lengths. These are approximate cues. Furigana combines the KG target reading with a small dictionary of example vocabulary. Settings includes a speed selector and sample. Yobina uses Memory Palace’s Pizza TTS v37 Japanese voice at build time. The build deduplicates readings, phonemizes the KG kana and example text, and packs the generated mono MP3 clips into an indexed file. The service worker caches it by content hash. Playback uses Web Audio with a local Japanese system voice as fallback. Listening records a voluntary interaction without raising mastery. Synthesized accents and readings may be inaccurate.
+Tap a headword or sentence to listen. Hold for 500 ms for half speed with or without signing in. You can always Shift-click for 0.5× speed. Word list retains its speaker shortcut. The 5,000 entries have two or three examples each. The build uses authored examples and reusable sentence patterns filled from the KG. Patterns can sound repetitive or awkward, especially for unusual senses. Some sentences join shorter clips to conserve offline space. Variable speed uses waveform similarity overlap-add to preserve pitch. Highlighting follows the audio clock and estimates timing within clips from kana lengths. These are approximate cues. Furigana combines the KG target reading with a small dictionary of example vocabulary. Settings includes a speed selector and sample. Yobina uses Memory Palace’s Pizza TTS v37 Japanese voice at build time. The build deduplicates readings, phonemizes the KG kana and example text, and packs the generated mono MP3 clips into an indexed file. The service worker caches it by content hash. Playback uses Web Audio with a local Japanese system voice as fallback. Listening records a voluntary interaction without raising mastery. Synthesized accents and readings may be inaccurate.
 
 Home artwork and the main bubble label follow the study language. Japanese uses Hokusai’s *South Wind, Clear Sky* and English uses Bierstadt’s *The Rocky Mountains, Lander’s Peak*. The bubble translation follows the interface language. Mount Tai is reserved for a future Chinese study pack. See `scripts/NOTICE.txt` for source credits. The build verifies the image, speech weights and synthesizer downloads by SHA-256.
 

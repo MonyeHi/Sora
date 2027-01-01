@@ -1,18 +1,24 @@
 // Authored interface copy only. Never translate a user string or a KG identifier.
 const messages = new Map(
   `
+Account|账户|アカウント
+Sign in|登录|ログイン
+Guest|访客|ゲスト
+Sign out|退出登录|ログアウト
+Offline · Local tools still work.|离线模式 · 本地功能仍可使用。|オフラインでも端末の機能は使えます。
+Sign in for DeepSeek translation, pronunciation and photo text recognition. Scans stay on this device.|登录后可使用 DeepSeek 翻译、读音和图片文字识别。扫描记录保存在本机。|ログインで DeepSeek の翻訳・読み上げ補助・文字認識が使えます。記録は端末に保存されます。
+Hold a translation or Retry to use DeepSeek. Photos are sent only after confirmation.|长按译文或重试可使用 DeepSeek。照片仅在确认后发送。|訳文か再試行を長押しすると DeepSeek を使えます。写真は確認後に送信されます。
+Cloud tools are currently unavailable.|云端服务暂不可用。|クラウド機能は現在利用できません。
+Sign in again in Settings.|请在设置中重新登录。|設定で再度ログインしてください。
+Send this frame to DeepSeek to read printed text?|将此画面发送给 DeepSeek 识别文字？|この画像を DeepSeek に送信して文字を読み取りますか？
 Appearance|外观|外観
 System|跟随系统|システム設定
 Light|浅色|ライト
 Dark|深色|ダーク
 Cloud OCR|云端识字|クラウド読取
-Send this frame to DeepInfra for DeepSeek OCR? Reads printed text. Your provider may charge you.|将此画面发送给 DeepInfra，使用 DeepSeek OCR 识别文字？服务商可能收取费用。|この画像を DeepInfra に送信し、DeepSeek OCR で文字を読み取りますか？料金が発生する場合があります。
-DeepInfra API key|DeepInfra API 密钥|DeepInfra API キー
-Kept in memory until reload.|密钥仅保留至刷新页面。|キーは再読み込みまでメモリに保存します。
 Send frame|发送画面|画像を送信
 Reading text…|正在识别文字…|読み取り中…
 No text found.|未检测到文字。|文字が見つかりません。
-Check your DeepInfra key.|请检查 DeepInfra 密钥。|DeepInfra キーを確認してください。
 Cloud OCR unavailable. Check your connection or account.|云端识字不可用，请检查网络或账户。|クラウド読取を利用できません。接続とアカウントを確認してください。
 Encrypted token saved for {0}|已为 {0} 保存加密令牌|{0} のトークンを暗号化して保存済み
 Imported {0} records|已导入 {0} 条记录|{0} 件の記録を読み込みました
@@ -31,9 +37,6 @@ English frequency rank|英语词频排名|英語の頻度順位
 English in view|镜头里的英语|カメラで学ぶ英語
 Play sample · Welcome to Yobina, your world of English.|试听 · Welcome to Yobina, your world of English.|試聴 · Welcome to Yobina, your world of English.
 Alphabetical|字母顺序|アルファベット順
-Tap to listen or hold for half speed. After playback starts, choose Cloud voice for DeepSeek and Qwen3-TTS. Hold a translation to translate again or Retry for OCR. DeepInfra may charge for requests.|点按朗读，长按半速。播放后可选云端朗读，使用 DeepSeek 和 Qwen3-TTS。长按译文重新翻译，长按重试识别文字。DeepInfra 可能收费。|タップで再生、長押しで半速。再生後にクラウド音声を選ぶと DeepSeek と Qwen3-TTS を使います。訳文を長押しで再翻訳、再試行を長押しで文字認識。DeepInfra の料金がかかる場合があります。
-Use for this session|仅本次使用|今回のみ使用
-Forget session key|清除临时密钥|一時キーを削除
 Cloud voice|云端朗读|クラウド音声
 Translate|翻译|翻訳
 Translating…|翻译中…|翻訳中…
@@ -129,7 +132,6 @@ Confirm this photo shows {0} and use it for recognition on this device?|确认�
 Couldn’t update · Retry|更新失败，请重试|更新できません。再試行してください
 Language & appearance|语言与外观|言語と外観
 Speech|语音|音声
-Cloud services|云端服务|クラウドサービス
 Interface|界面语言|表示言語
 Study language|学习语言|学習言語
 Gallery & privacy|图鉴与隐私|ギャラリーとプライバシー

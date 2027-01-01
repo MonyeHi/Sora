@@ -1,4 +1,3 @@
-import { hasKey } from "./retry.ts";
 import { t } from "./locale.ts";
 // Network progress counts only transferred bytes. Local startup uses worker milestones.
 export function startup(ready: () => void) {
@@ -32,7 +31,7 @@ export function startup(ready: () => void) {
     updating = false;
     updated = true;
     local();
-    // Only refresh a visible, idle Home. A reload would discard a session key.
+    // Only refresh a visible, idle Home.
     let idleSince = performance.now();
     const activity = () => {
       idleSince = performance.now();
@@ -42,7 +41,6 @@ export function startup(ready: () => void) {
     const timer = window.setInterval(() => {
       if (
         document.hidden ||
-        hasKey() ||
         document.querySelector(
           "body.scanning,dialog[open],.page:not([hidden]),.speaking,.generating",
         ) ||

@@ -120,7 +120,7 @@ await clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
 const url=new URL(e.request.url)
-if(url.origin!==location.origin||e.request.method!=='GET')return
+if(url.origin!==location.origin||e.request.method!=='GET'||url.pathname.startsWith('/api/')||url.pathname.startsWith('/cdn-cgi/'))return
 const scope=new URL(self.registration.scope).pathname
 if(!url.pathname.startsWith(scope))return
 const rel=url.pathname.slice(scope.length)||'index.html'

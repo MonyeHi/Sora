@@ -546,7 +546,6 @@ dialog::backdrop {
     #prefs button,
     #cards button,
     #search,
-    #cloudKey,
     #wordCard button:not(#known, #deleteScan),
     #ocr button
   ) {
@@ -560,7 +559,6 @@ dialog::backdrop {
     #prefs input:not([type="checkbox"]),
     #moreWords,
     #refresh,
-    #cloudKey,
     #installApp,
     #order option,
     #cards button:hover
@@ -776,7 +774,6 @@ footer:has(#choices[hidden]) #cloud {
   gap: 9px;
   text-align: left;
 }
-#cloudKey,
 #sendImage {
   display: block;
   width: 100%;
@@ -909,20 +906,10 @@ footer:has(#choices[hidden]) #cloud {
 [data-study="en"] #headword {
   max-width: calc(100% - 90px);
 }
-#apiSettings {
-  display: grid;
-  gap: 10px;
-  text-align: left;
-}
-#apiSettings label,
-#apiKey {
-  width: 100%;
-}
-#apiKey {
-  font-size: 16px;
-  min-width: 0;
-}
-#cloudSettings #apiStatus:empty,
+#cloudSettings .accountRow {padding-top:10px;display:flex; align-items:center; justify-content:space-between;gap:12px}
+#cloudSettings strong {font-size:15px;overflow-wrap:anywhere}
+#prefs #cloudSettings #accountButton {width:auto;flex:none;min-height:44px;padding:8px 15px;color:var(--rust)}
+#cloudSettings #accountHint {margin:8px 0 2px;color:var(--muted)}
 #cloudStatus:empty {
   display: none;
 }
@@ -1289,7 +1276,6 @@ html[data-study="zh"] .scene {
     width: 100%;
   }
 }
-#prefs #apiSettings button,
 #ocr #sendImage {
   margin-top: 0;
   min-height: 44px;
