@@ -1,0 +1,366 @@
+/* Use the same reading order on both layouts. Section rules span both
+   columns on wide screens, including the three separate backup disclosures. */
+#prefs.page {
+  --measure: 880px;
+  --gutter: var(--space);
+  --rule: 1px solid var(--edge);
+  --section-gap: 22px;
+}
+
+#prefs .pageBody {
+  padding-top: var(--section-gap);
+}
+#prefs .pageBody > * {
+  min-width: 0;
+}
+#prefs .pageBody h3 {
+  margin: 0 0 6px;
+  font-size: clamp(18px, 2.3vw, 20px);
+  line-height: 1.35;
+  font-weight: 740;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+#prefs h3:not(:first-child) {
+  margin-top: var(--section-gap);
+  padding-top: var(--section-gap);
+  border-top: var(--rule);
+}
+#prefs .pageBody :is(.group, details) {
+  margin: 0;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (min-width: 800px) {
+  #prefs.page {
+    --section-gap: 26px;
+  }
+  #prefs .pageBody {
+    display: grid;
+    grid-template-columns: 29% minmax(0, 1fr);
+    column-gap: 7%;
+    align-items: start;
+  }
+  #prefs .pageBody > :not(h3) {
+    grid-column: 2;
+  }
+  #prefs .pageBody h3 {
+    grid-column: 1;
+    padding-top: 12px;
+  }
+  #prefs h3:not(:first-child),
+  #prefs .pageBody > h3:not(:first-child) + :is(.group, details) {
+    margin-top: var(--section-gap);
+    padding-top: var(--section-gap);
+    border-top: var(--rule);
+  }
+  #prefs .pageBody h3:not(:first-child) {
+    margin-right: calc(-7 / 29 * 100%);
+    padding-right: calc(7 / 29 * 100%);
+    padding-top: calc(var(--section-gap) + 12px);
+  }
+}
+
+/* Labels stay tappable across the full width. Long native pickers can
+   drop to the next line without clipping their current selection. */
+#prefs .pageBody .group > label:has(:is(select, #photos, #tags, #remember)) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 4px 0;
+  min-height: 52px;
+  border: none;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 560;
+  cursor: pointer;
+}
+#prefs .pageBody .group > label:has(:is(#photos, #tags, #remember)) {
+  flex-direction: row-reverse;
+  flex-wrap: nowrap;
+}
+#prefs
+  .pageBody
+  .group
+  > label:has(:is(#photos, #remember)):has(+ p:not([hidden])) {
+  padding-bottom: 0;
+}
+#prefs .group select {
+  width: auto;
+  min-width: 84px;
+  max-width: 100%;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 8px 24px 8px 6px;
+  appearance: none;
+  background-color: transparent;
+  background-position: right 0 center;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 480;
+  text-align: right;
+  text-align-last: right;
+  color: var(--muted);
+  cursor: pointer;
+}
+#prefs select option {
+  color: var(--ink);
+  background: var(--surface);
+  text-align: left;
+}
+#prefs .pageBody :is(p, small) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#prefs .pageBody .group > p {
+  margin: 0 0 10px;
+  padding-inline-end: min(12%, 54px);
+}
+#prefs .pageBody p:empty {
+  display: none;
+}
+
+/* The transparent border extends the switch hit area to 44px. */
+#prefs .pageBody .group label input[type="checkbox"] {
+  width: 46px;
+  height: 44px;
+  border: solid transparent;
+  border-width: 8px 0;
+  padding: 3px;
+  border-radius: 14px / 22px;
+  background: var(--muted) padding-box;
+  transition: background-color var(--quick) var(--ease);
+}
+#prefs .pageBody .group label input[type="checkbox"]:checked {
+  background: var(--ink) padding-box;
+}
+#prefs .pageBody .group label input[type="checkbox"]::before {
+  width: 22px;
+  height: 22px;
+  box-shadow: none;
+  transition: transform var(--enter) var(--ease);
+}
+[data-theme="dark"]
+  #prefs
+  .pageBody
+  .group
+  label
+  input[type="checkbox"]::before {
+  background: var(--paper);
+}
+#prefs
+  .pageBody
+  .group
+  label:has(:is(select, #photos, #tags, #remember):disabled) {
+  opacity: 0.58;
+  cursor: default;
+}
+#prefs .group :disabled {
+  cursor: default;
+}
+
+/* Keep action emphasis independent from the camera accent. */
+#prefs .pageBody :is(.group, details) button {
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--wash);
+  color: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+#prefs .speechGroup #previewVoice {
+  margin: 6px 0 8px;
+  min-height: 50px;
+  gap: 12px;
+}
+#prefs #previewVoice svg {
+  color: currentColor;
+}
+#prefs .speechGroup #previewVoice[data-state="playing"],
+#prefs #cloudSettings #accountButton,
+#prefs #cloudSettings form button:not([type="button"]),
+#prefs #cloudSettings #verify,
+#prefs details button#pull {
+  background: var(--ink);
+  color: var(--paper);
+}
+#prefs .speechGroup #voiceInfo:not(:empty) {
+  margin: 0;
+}
+#prefs #cloudSettings .accountRow {
+  min-height: 52px;
+  padding: 4px 0;
+}
+#prefs #cloudSettings .accountRow button {
+  max-width: 52%;
+}
+#prefs #cloudSettings strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+#prefs #cloudSettings :is(#memberAuth, #guestAuth):not([hidden]) {
+  gap: 0;
+  margin-top: 0;
+}
+#prefs #cloudSettings p {
+  padding: 0;
+  margin: 0 0 12px;
+}
+#prefs #cloudSettings #lastSync:not(:empty) {
+  margin-bottom: 12px;
+}
+#prefs #cloudSettings #authNotice:not(:empty) {
+  background: none;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Keep disclosure indicators centered even when a translation wraps. */
+#prefs.page .pageBody > details + details,
+#prefs #cloudSettings details {
+  border-top: var(--rule);
+}
+#prefs .pageBody details summary,
+#prefs #cloudSettings summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 0;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 560;
+  border: none;
+}
+#prefs details summary::after {
+  flex: none;
+  margin: 0 6px;
+  border-color: var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--quick) var(--ease);
+}
+#prefs details[open] summary::after {
+  transform: rotate(45deg);
+}
+#prefs .pageBody details[open],
+#prefs #cloudSettings details[open] {
+  padding-bottom: 16px;
+}
+#prefs .pageBody details p {
+  margin: 6px 0 12px;
+}
+#prefs .pageBody details label {
+  margin: 12px 0;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 620;
+}
+#prefs #cloudSettings form label {
+  margin: 0;
+}
+#prefs .pageBody details input:not([type="file"]) {
+  min-width: 0;
+  font-weight: 450;
+  color: var(--ink);
+  caret-color: var(--ink);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--muted) 60%, var(--edge));
+  box-shadow: none;
+}
+#prefs details input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#prefs details .row {
+  flex-wrap: wrap;
+}
+#prefs details .row button {
+  flex: 1 1 130px;
+  width: auto;
+}
+#prefs #trashPanel button.trashRestore {
+  width: auto;
+  min-height: 44px;
+}
+#prefs #trashPanel button.trashClear,
+#prefs #cloudSettings #removeAccount,
+#prefs .pageBody button#forgetExamples,
+#prefs details button#forget {
+  min-height: 44px;
+  color: var(--danger);
+  background: transparent;
+}
+
+#prefs :is(button, input, summary, select) {
+  scroll-margin-block: calc(80px + env(safe-area-inset-top)) 24px;
+}
+#prefs :focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  #prefs .pageBody button:enabled:hover {
+    filter: brightness(0.93);
+  }
+  [data-theme="dark"] #prefs .pageBody button:enabled:hover {
+    filter: brightness(1.14);
+  }
+  #prefs .group select:enabled:hover {
+    background-color: var(--wash);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  #prefs summary:hover::after {
+    border-color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #prefs *,
+  #prefs *::before,
+  #prefs *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  #prefs .pageBody .group label input[type="checkbox"],
+  #prefs .group select {
+    appearance: auto;
+    background: none;
+  }
+  #prefs .pageBody .group label input[type="checkbox"]::before {
+    display: none;
+  }
+}
+
+[data-theme="dark"]
+  #prefs
+  .pageBody
+  .group
+  label
+  input[type="checkbox"]:checked {
+  background: #93c6b8 padding-box;
+}
+[data-theme="dark"] #prefs .speechGroup #previewVoice[data-state="playing"],
+[data-theme="dark"] #prefs #cloudSettings #accountButton,
+[data-theme="dark"] #prefs #cloudSettings form button:not([type="button"]),
+[data-theme="dark"] #prefs #cloudSettings #verify,
+[data-theme="dark"] #prefs details button#pull {
+  background: #344440;
+  color: var(--ink);
+}

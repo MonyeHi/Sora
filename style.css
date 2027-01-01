@@ -1121,14 +1121,8 @@ dialog {
   touch-action: manipulation;
 }
 
-/* No focus ring anywhere; controls keep their own pressed/selected states. */
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-:focus,
-:focus-visible {
-  outline: none !important;
-}
+* { -webkit-tap-highlight-color: transparent }
+:focus:not(:focus-visible) { outline: none }
 ::selection {
   background: #f9dacc;
   color: #261d18;
@@ -1590,18 +1584,11 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
 
 /* Sticky floating collection progress at atlas bottom */
 #album .overview{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;background:color-mix(in srgb,var(--surface,#fff) 82%,transparent);backdrop-filter:blur(14px);border:1px solid var(--edge);border-radius:16px;padding:12px 16px;margin-top:18px;box-shadow:0 8px 28px #0003}
-/* Gentle left-to-right opacity gradient on the text itself while speech
-   generates. Duration is set from the speech rate in speech.ts; the old
-   1.6s cycle is the fast-rate baseline. */
-.generating,.generating *{
-  background-image:linear-gradient(90deg,color-mix(in srgb,var(--speech-ink,currentColor) 32%,transparent) 0%,var(--speech-ink,currentColor) 45%,color-mix(in srgb,var(--speech-ink,currentColor) 32%,transparent) 90%);
-  background-size:220% 100%;
-  -webkit-background-clip:text;background-clip:text;
-  color:transparent !important;
-  animation:sora-gen var(--speech-gradient-duration,2.16s) ease-in-out infinite;
+/* Keep the text legible while local speech is preparing. */
+.generating {
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: .28em;
 }
-@keyframes sora-gen{from{background-position:120% 0}to{background-position:-120% 0}}
-
 /* Collection progress: sticky at the bottom, slides away while scrolling
    down, returns on scroll up or a tap on empty gallery space. It is removed
    entirely when the current language has no records. */
@@ -1634,7 +1621,7 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
 #cards article.selected .selectCheck{background:var(--accent,#de502c)}
 #cards article.selected > button:first-child{transform:scale(.965)}
 #cards article > button:first-child{transition:transform .16s ease}
-#cards.selecting article > button:first-child{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#cards.selecting article > button:first-child{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #cards.selecting .hear{display:none !important}
 #cards.wordList .selectCheck{top:50%;right:14px;transform:translateY(-50%) scale(.75)}
 #cards.wordList.selecting .selectCheck{transform:translateY(-50%) scale(1)}

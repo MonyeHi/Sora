@@ -17,6 +17,7 @@ try {
     "Page.getInstallabilityErrors",
   );
   assert.deepEqual(installabilityErrors, []);
+  await page.waitForSelector('#install[data-state="ready"]', {timeout:120000});
   await page.context().setOffline(true);
   await page.reload();
   await page.locator("#installApp").waitFor();

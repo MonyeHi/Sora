@@ -81,7 +81,7 @@ test("Access token validation and bounded DeepSeek requests", async (t) => {
   );
   assert.equal(
     (await request("ocr", valid, { image: "https://example.com" })).status,
-    400,
+    404,
   );
   assert.equal(
     (await request("translate", valid, { ...input, text: "a".repeat(3000) }))

@@ -1,7 +1,17 @@
 import { gzipSync } from "node:zlib";
-import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import {
+  unlinkSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  statSync,
+} from "node:fs";
 import { createHash } from "node:crypto";
 import { projection } from "./projection.mjs";
+// Older build caches may still contain retired reader binaries.
+for (const file of readdirSync("dist")) {
+  if (/^ocr[-.]/.test(file)) unlinkSync("dist/" + file);
+}
 const kgPath = "dist/kg.json";
 writeFileSync(
   kgPath,
@@ -68,7 +78,7 @@ const parts = {};
 let coreBytes = 0,
   allBytes = 0;
 const extras = files.filter((path) =>
-  /^(kitten|english-lexicon|japanese\.|sentences\.|ocr[.-])/.test(path),
+  /^(kitten|english-lexicon|japanese\.|sentences\.)/.test(path),
 );
 for (const path of files) {
   let bytes = sizes[path];

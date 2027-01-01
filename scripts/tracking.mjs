@@ -16,7 +16,7 @@ try {
       value: {
         addEventListener() {},
         register: async () => ({ active: true }),
-        ready: Promise.resolve(),
+        ready: Promise.resolve({active: { postMessage() {} }}),
       },
     });
     window.count = 0;
@@ -121,25 +121,7 @@ try {
   await click("#prefs .pageBar button");
   await click("#start");
   await loc("#choices").waitFor();
-  let calls = 0;
-  await page.route("**/api/account/ocr", async (route) => {
-    const data = route.request().postDataJSON();
-    assert.ok(data.image.startsWith("data:image/jpeg;base64,"));
-    calls++;
-    await route.fulfill({ json: { text: "壁と猫" } });
-  });
-  await click("#cloud");
-  await click("#ocr .sheetHead button");
-  assert.equal(calls, 0);
-  await click("#cloud");
-  assert.equal(await loc("#cloudKey").count(), 0);
-  await click("#sendImage");
-  await loc("#ocrMatches button").first().waitFor();
-  assert.equal(calls, 1);
-  await loc("#ocrMatches button").first().click();
-  assert.equal(await loc("#recognitionFeedback").isVisible(), false);
-  await click("#wordCard form button");
-  await click("#ocr .sheetHead button");
+  assert.equal(await loc("#addRecord").isVisible(), true);
   assert.equal(await loc("#choices").isVisible(), true);
   assert.equal(await loc("#labels button").count(), 0);
   const held = await page.evaluate(() => {
@@ -168,7 +150,7 @@ try {
   await loc("#choices").waitFor();
   await click("#exit");
   await click("#gallery");
-  assert.equal(await loc("#cards button").count(), 0);
+  assert.equal(await loc("#cards article").count(), 0);
   await click("#album form button");
   await click("#start");
   await loc("#choices").waitFor();

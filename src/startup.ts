@@ -12,6 +12,14 @@ export function startup(ready: () => void) {
     failedSetup = false,
     stage = 5;
   const paint = (message: string, value?: number) => {
+    label.dataset.state =
+      message === "Available offline"
+        ? "ready"
+        : value !== undefined
+          ? "working"
+          : updated
+            ? "update"
+            : "unavailable";
     label.textContent =
       t(message) + (value !== undefined ? " · " + value + "%" : "");
     bar.hidden = value === undefined;
@@ -24,8 +32,7 @@ export function startup(ready: () => void) {
     if (updated) paint("Update ready");
     else if (stage < 100) paint("Starting recognition", stage);
     else if (failedSetup) paint("Offline setup unavailable");
-    else if (extras !== undefined)
-      paint("Saving voices and text recognition", extras);
+    else if (extras !== undefined) paint("Saving offline voices", extras);
     else if (installed) paint("Available offline");
     else paint("HTTPS required for offline use");
   }
@@ -121,7 +128,7 @@ export function startup(ready: () => void) {
           check();
         });
       const active = await sw.ready;
-      const prepare = () => active.active?.postMessage("prepare-extras");
+      const prepare = () => active?.active?.postMessage?.("prepare-extras");
       extras = 0;
       prepare();
       window.addEventListener("online", prepare);

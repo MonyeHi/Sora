@@ -53,7 +53,7 @@ try {
       value: {
         addEventListener() {},
         register: async () => ({ active: true }),
-        ready: Promise.resolve(),
+        ready: Promise.resolve({active: { postMessage() {} }}),
       },
     });
     window.calls = [];
@@ -134,16 +134,7 @@ try {
   assert.equal(await loc("#labels .name").textContent(), "cat");
   await shot("camera");
   await checkLabel("#labels button");
-  await hold("#again");
-  await loc("#ocr").waitFor();
   assert.equal(await p.evaluate(() => window.calls.length), 0);
-  await tap("#sendImage");
-  await loc("#translateOcr").waitFor();
-  await tap("#translateOcr");
-  await loc("#ocrTranslation").waitFor();
-  await hold("#ocrTranslation");
-  assert.equal(await p.evaluate(() => window.calls.length), 3);
-  await tap("#ocr .sheetHead button");
   await tap("#labels button");
   assert.equal(await loc("#surface").textContent(), "cat");
   assert.match(await loc("#meaning").textContent(), /猫.*ねこ/);
@@ -190,6 +181,11 @@ try {
   }
   const pin = (selector) =>
     loc(selector).evaluate((el) => {
+      const marker = el.parentElement.querySelector(".galleryPin");
+      if (marker) {
+        const {x,y} = marker.getBoundingClientRect();
+        return {x,y,dot:getComputedStyle(marker).visibility,stem:getComputedStyle(el).visibility};
+      }
       const dot = getComputedStyle(el, "::before");
       const stem = getComputedStyle(el, "::after");
       const box = el.getBoundingClientRect();
@@ -203,6 +199,7 @@ try {
   const originalPin = await pin("#cards .bubbleOverlay");
   assert.equal(originalPin.dot, "visible");
   await tap("#toggleLabels");
+  await loc("#cards .bubbleOverlay").waitFor({state:"hidden"});
   assert.deepEqual(await pin("#cards .bubbleOverlay"), {
     ...originalPin,
     stem: "hidden",
@@ -232,6 +229,7 @@ try {
   );
   assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
   await tap("#toggleLabels");
+  await loc("#cards .bubbleOverlay").waitFor({ state: "visible" });
   assert.ok(await loc("#cards .bubbleOverlay").isVisible());
   await tap("#listMode");
   await loc("#cards strong").first().waitFor();
@@ -257,7 +255,7 @@ try {
     false,
   );
   console.log(
-    "EN real image, separate JA gallery, simulated local speech, hold retries, OCR consent and cloud failure recovery passed",
+    "EN real image, separate JA gallery, simulated local speech, hold retries, and cloud failure recovery passed",
   );
 } finally {
   await b.close();

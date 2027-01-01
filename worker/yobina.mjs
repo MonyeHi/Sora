@@ -103,24 +103,12 @@ export default {
 };
 export async function provider(req,env,op,user){
     if (!env.DEEPSEEK_API_KEY || !env.LIMIT) return json({}, 503);
-    if (!["translate", "ocr", "reading"].includes(op)) return json({}, 404);
+    if (!["translate", "reading"].includes(op)) return json({}, 404);
     const size = Number(req.headers.get("Content-Length"));
-    if (!size || size > (op === "ocr" ? 1800000 : 16000)) return json({}, 413);
+    if (!size || size > 16000) return json({}, 413);
     const data = await req.json().catch(() => null);
     let task, content;
-    if (op === "ocr") {
-      if (
-        typeof data?.image !== "string" ||
-        !/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(data.image)
-      )
-        return json({}, 400);
-      task =
-        "Transcribe only visible printed text. Preserve line breaks. If no text, output [EMPTY].";
-      content = [
-        { type: "text", text: task },
-        { type: "image_url", image_url: { url: data.image } },
-      ];
-    } else {
+    {
       const language = languages.get(data?.lang);
       if (
         !language ||
@@ -167,7 +155,7 @@ export async function provider(req,env,op,user){
       if (!res.ok) return json({}, res.status === 429 ? 429 : 502);
       const text = (await res.json()).choices?.[0]?.message?.content?.trim();
       if (!text) return json({}, 502);
-      return json({ text: op === "ocr" && text === "[EMPTY]" ? "" : text });
+      return json({ text });
     } catch {
       return json({}, 502);
     }

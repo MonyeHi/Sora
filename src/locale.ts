@@ -47,16 +47,14 @@ Sign in|登录|ログイン
 Guest|访客|ゲスト
 Sign out|退出登录|ログアウト
 Offline · Local tools still work.|离线模式 · 本地功能仍可使用。|オフラインでも端末の機能は使えます。
-Sign in for DeepSeek translation, pronunciation and photo text recognition. Scans stay on this device.|登录后可使用 DeepSeek 翻译、读音和图片文字识别。扫描记录保存在本机。|ログインで DeepSeek の翻訳・読み上げ補助・文字認識が使えます。記録は端末に保存されます。
-Hold a translation or Retry to use DeepSeek. Photos are sent only after confirmation.|长按译文或重试可使用 DeepSeek。照片仅在确认后发送。|訳文か再試行を長押しすると DeepSeek を使えます。写真は確認後に送信されます。
+Sign in to use DeepSeek for translations and pronunciation. Photos stay on this device.|登录后可使用 DeepSeek 翻译和发音。照片仅保存在本机。|ログインするとDeepSeekで翻訳や発音を確認できます。写真は端末内に保存されます。
+Hold a translation to try DeepSeek. Photos stay on this device.|长按译文可使用 DeepSeek。照片仅保存在本机。|訳文を長押しするとDeepSeekを利用できます。写真は端末内に保存されます。
 Cloud tools are currently unavailable.|云端服务暂不可用。|クラウド機能は現在利用できません。
 Sign in again in Settings.|请在设置中重新登录。|設定で再度ログインしてください。
-Send this frame to DeepSeek to read printed text?|将此画面发送给 DeepSeek 识别文字？|この画像を DeepSeek に送信して文字を読み取りますか？
 Appearance|外观|外観
 System|跟随系统|システム設定
 Light|浅色|ライト
 Dark|深色|ダーク
-Cloud OCR|云端识字|クラウド読取
 Encrypted backup|加密备份|暗号化バックアップ
 Includes photos and custom labels. Other downloads and folder copies are unencrypted.|含照片和自定义标签。其他下载和文件夹副本未加密。|写真と個人ラベルを含みます。他のダウンロードとフォルダのコピーは暗号化されません。
 Use a separate passphrase of at least 12 characters. It cannot be recovered.|请使用单独的至少 12 位密码，丢失后无法找回。|専用の12文字以上のパスフレーズをご使用ください。復元はできません。
@@ -78,27 +76,6 @@ Link to existing word|关联现有单词|既存の単語にリンク
 Photos off|不保存照片|写真保存オフ
 Tagged photo|带标签照片|ラベル付き写真
 Photo without tag|无标签照片|ラベルなしの写真
-Read text|识别文字|文字を読む
-Read on device|本机识别|端末で読み取る
-Drag to crop|拖动裁剪|ドラッグで切り抜き
-Reset|重置|リセット
-Rotate|旋转|回転
-Send image|发送图片|画像を送信
-Send this image to DeepSeek to read printed text?|将这张图片发送至 DeepSeek 识别印刷文字？|印刷文字を読み取るために、この画像を DeepSeek に送りますか？
-Edit|编辑|編集
-Edit text|编辑文字|テキストを編集
-Copy|复制|コピー
-Copied|已复制|コピーしました
-Reading language|朗读语言|読み上げ言語
-No text found. Crop closer or rotate the image.|未找到文字。请裁剪文字区域或旋转图片。|文字を検出できません。切り抜きや回転をお試しください。
-First 36 regions scanned. Crop to read more.|已识别前 36 个区域。可裁剪后继续识别。|最初の36領域を読み取りました。続きは切り抜いてください。
-Check unclear text before using it.|部分文字不够清晰，请核对。|不鮮明な文字があります。内容をご確認ください。
-On-device reading failed. Try a smaller crop.|本机识别失败，请缩小裁剪范围。|読み取れませんでした。範囲を小さくしてお試しください。
-Crop or edit to translate up to 2,400 characters.|请裁剪或编辑至 2,400 字以内再翻译。|2,400文字以内に切り抜くか編集してから翻訳してください。
-Send frame|发送画面|画像を送信
-Reading text…|正在识别文字…|読み取り中…
-No text found.|未检测到文字。|文字が見つかりません。
-Cloud OCR unavailable. Check your connection or account.|云端识字不可用，请检查网络或账户。|クラウド読取を利用できません。接続とアカウントを確認してください。
 Encrypted token saved for {0}|已为 {0} 保存加密令牌|{0} のトークンを暗号化して保存済み
 Imported {0} records|已导入 {0} 条记录|{0} 件の記録を読み込みました
 Reading learning records…|正在读取学习记录…|学習記録を読み込み中…
@@ -127,7 +104,7 @@ Import|导入|読み込む
 Install app|安装应用|インストール
 Preparing…|准备中…|準備中…
 Close camera|关闭相机|カメラを閉じる
-Saving voices and text recognition|正在保存离线语音和文字识别|音声と文字認識を保存中
+Saving offline voices|正在保存离线语音|オフライン音声を保存中
 Preparing offline files|正在准备离线文件|オフラインデータを準備中
 Starting recognition|正在启动识别|認識を起動中
 Updating Yobina|正在更新 Yobina|Yobina を更新中

@@ -23,6 +23,11 @@
     <title>Yobina · Japanese in view</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="brand.css" />
+    <link rel="stylesheet" href="interface.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <link rel="stylesheet" href="gallery.css" />
+    <link rel="stylesheet" href="camera.css" />
+    <link rel="stylesheet" href="word.css" />
   </head>
   <body>
     <video playsinline muted autoplay></video>
@@ -32,7 +37,6 @@
         <path d="M6 6l12 12M6 18L18 6" />
       </svg>
     </button>
-    <button disabled id="readText" aria-label="Read text"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9V8h10v1m-5-1v8m-2 0h4"/></svg></button>
     <button id="addRecord" disabled aria-label="Add a word" title="Add a word"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <div id="labels"></div>
     <header>
@@ -60,6 +64,7 @@
     </header>
     <main>
       <section class="welcome">
+        <canvas id="daylight" aria-hidden="true" width="468" height="220"></canvas>
         <div
           class="scene"
           role="img"
@@ -111,10 +116,6 @@
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" /></svg
         >Retry</button
-      ><button id="cloud" hidden>
-        <svg viewBox="0 0 24 24">
-          <path d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z" /></svg
-        >Cloud OCR</button
       ><button hidden id="stop">Done</button>
       <button hidden id="next" title="Save and scan the next item">
         Next<svg aria-hidden="true" viewBox="0 0 24 24">
@@ -122,10 +123,10 @@
         </svg>
       </button>
     </footer>
-    <dialog id="wordCard" aria-labelledby="headword">
+    <dialog id="wordCard" aria-labelledby="surface reading">
       <div class="sheetHead">
         <h2 id="headword" lang="ja">
-          <button id="listen" aria-label="Listen to word">
+          <button id="listen">
             <span id="surface"></span><span id="reading"></span>
           </button>
         </h2>
@@ -210,39 +211,6 @@
         <input id="manualMeaning" aria-label="Meaning (optional)" placeholder="Meaning (optional)" maxlength="160">
         <small id="manualStatus" role="status"></small>
         <button id="manualSave" type="submit">Save to Gallery</button>
-      </form>
-    </dialog>
-    <dialog id="ocr" aria-labelledby="ocrTitle">
-      <div class="sheetHead">
-        <h2 id="ocrTitle">Read text</h2>
-        <form method="dialog"><button aria-label="Close">×</button></form>
-      </div>
-      <canvas id="ocrPreview" aria-label="Drag to crop"></canvas>
-      <div class="ocrTools">
-        <small>Drag to crop</small>
-        <button id="ocrRotate">Rotate</button>
-        <button id="ocrReset">Reset</button>
-      </div>
-      <button id="readLocal">Read on device</button>
-      <progress id="ocrProgress" hidden></progress>
-      <small id="cloudStatus" role="status"></small>
-      <div id="ocrOutput" hidden>
-        <small>Tap to hear · Hold for ½ speed</small>
-        <div id="ocrText"></div>
-        <textarea id="ocrEditor" rows="4" aria-label="Edit text" hidden></textarea>
-        <div class="ocrTools">
-          <select id="ocrLanguage" aria-label="Reading language">
-            <option value="ja">日本語</option><option value="zh">中文</option><option value="en">English</option>
-          </select>
-          <button id="ocrEdit">Edit</button><button id="ocrCopy">Copy</button>
-        </div>
-        <div id="ocrMatches"></div>
-        <button hidden id="translateOcr">Translate</button>
-        <p hidden id="ocrTranslation"></p>
-      </div>
-      <form id="sendFrame" autocomplete="off" hidden>
-        <p>Send this image to DeepSeek to read printed text?</p>
-        <button id="sendImage">Send image</button>
       </form>
     </dialog>
     <dialog

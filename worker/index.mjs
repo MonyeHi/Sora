@@ -41,9 +41,7 @@ export async function handle(req, env) {
     if (
       !size ||
       size >
-        (op === "ocr"
-          ? 1800000
-          : op === "sync"
+        (op === "sync"
             ? 1500000
             : op === "webhook"
               ? 131072
@@ -83,7 +81,7 @@ export async function handle(req, env) {
   const current = await auth.api.getSession({ headers });
   if (!current?.user.emailVerified) return json({}, 401);
   const { user, session } = current;
-  if (["translate", "ocr", "reading"].includes(op))
+  if (["translate", "reading"].includes(op))
     return provider(req, env, op, { sub: user.id });
   if (op === "logout")
     return response(await auth.api.signOut({ headers, asResponse: true }));

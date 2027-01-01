@@ -210,7 +210,6 @@ function actions() {
 
 function paint() {
   drawAccount();
-  node("cloud").hidden = !signedIn();
   node("accountButton").textContent = t(email ? "Sign out" : "Email code");
   (node("accountButton") as HTMLButtonElement).disabled = !navigator.onLine;
   node("apiStatus").textContent = email || t("Guest");
@@ -218,9 +217,9 @@ function paint() {
     !navigator.onLine
       ? "Offline · Local tools still work."
       : !email
-        ? "Sign in for DeepSeek translation, pronunciation and photo text recognition. Scans stay on this device."
+        ? "Sign in to use DeepSeek for translations and pronunciation. Photos stay on this device."
         : available
-          ? "Hold a translation or Retry to use DeepSeek. Photos are sent only after confirmation."
+          ? "Hold a translation to try DeepSeek. Photos stay on this device."
           : "Cloud tools are currently unavailable.",
   );
 }
@@ -292,7 +291,7 @@ export function cancelCloud() {
   pending = undefined;
 }
 export async function cloudRequest(
-  action: "ocr" | "reading" | "translate",
+  action: "reading" | "translate",
   body: unknown,
   signal: AbortSignal,
 ) {

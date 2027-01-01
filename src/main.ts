@@ -1,8 +1,9 @@
+import { homeLight } from "./light.ts";
+import { disclosures } from "./disclosure.ts";
 import {manualRecord} from "./manual.ts";
 import {loadPersonal} from "./personal.ts";
 import { syncHistory } from "./sync.ts";
 import { connectAccount } from "./retry.ts";
-import { cloudReader } from "./cloud.ts";
 import { appearance } from "./appearance.ts";
 import { annotate } from "./reading.ts";
 import { confirmations } from "./confirm.ts";
@@ -65,6 +66,8 @@ localize();
 configureStudy();
 setupCloud();
 appearance();
+disclosures();
+homeLight();
 const boot = startup(installer.ready);
 async function run() {
   await boot.installation;
@@ -433,6 +436,7 @@ async function run() {
     el("#kind").textContent = custom?t("My word"):english ? "EN" : r.level || "日本語";
     el("#headword").lang = english ? "en" : "ja";
     el("#surface").textContent = label(r);
+    el("#listen").setAttribute("aria-label", t("Listen to") + " " + label(r));
     el("#reading").textContent =
       english || r.reading === r.name ? "" : r.reading;
     el("#meaning").lang = secondary();
@@ -505,7 +509,10 @@ async function run() {
     el("#extra").textContent = more.length
       ? t("Related language · not observed") + "\n" + more.join("\n")
       : "";
+    const head = el("#wordCard .sheetHead"), word = el("#headword");
+    if (word.parentElement !== head) head.prepend(word);
     nav.show(dialog);
+    if (head.offsetHeight > innerHeight * 0.3) head.after(word);
     dialog.scrollTop = 0;
     record("open").catch(fail);
   }
@@ -585,26 +592,6 @@ async function run() {
     lost = false,
     reference: Uint8Array | undefined,
     follow: ReturnType<typeof anchor> = null;
-  cloudReader(
-    () => (placement && source === video ? still : source),
-    nav.show,
-    kg,
-    (r) => {
-      show(r);
-      el("#recognitionFeedback").hidden = true;
-    },
-    (text, lang, slow) =>
-      voice.play(
-        text,
-        el("#cloudStatus"),
-        undefined,
-        undefined,
-        slow,
-        undefined,
-        lang,
-      ),
-    voice.stop,
-  );
   const choices = el("#choices"),
     candidates = el("#candidates"),
     aim = el("#aim");
@@ -798,7 +785,7 @@ async function run() {
     reset();
     status.textContent = t("Hold steady · Tap an object to focus");
   };
-  press(again, retry, () => el(signedIn() ? "#cloud" : "#readText").click());
+  again.onclick = retry;
   for (const id of ["#gallery", "#settings"])
     el<HTMLButtonElement>(id).disabled = false;
   boot.stage(18);
@@ -1004,7 +991,7 @@ async function run() {
       document.hidden ||
       !settings.hidden ||
       !album.sheet.hidden ||
-      manual.open || dialog.open || document.getElementById("ocr")?.hasAttribute("open")
+      manual.open || dialog.open
     )
       return;
     last = now;
@@ -1192,7 +1179,7 @@ async function run() {
     nav.leaveCamera();
     document.body.classList.remove("scanning");
     source = null;
-    el<HTMLButtonElement>("#addRecord").disabled = el<HTMLButtonElement>("#readText").disabled = true;
+    el<HTMLButtonElement>("#addRecord").disabled = true;
     reset();
     (video.srcObject as MediaStream | null)
       ?.getTracks()
@@ -1246,7 +1233,7 @@ async function run() {
         source = video;
       }
       status.textContent = t("Tap an object to focus");
-      el<HTMLButtonElement>("#addRecord").disabled = el<HTMLButtonElement>("#readText").disabled = false;
+      el<HTMLButtonElement>("#addRecord").disabled = false;
       requestAnimationFrame(frame);
     } catch (e) {
       if (main.hidden) {

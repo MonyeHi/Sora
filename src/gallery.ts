@@ -127,8 +127,15 @@ export function gallery(
     syncProgress();
   }
   function refreshCards() {
-    windowStart = -1;
-    paintWindow();
+    // Selection changes the controls, not the photo or the active pointer.
+    grid.querySelectorAll<HTMLElement>("article").forEach((item) => {
+      const on = selected.has(item.dataset.uid!);
+      item.classList.toggle("selected", on);
+      const tile = item.querySelector("button")!;
+      if (selecting) tile.setAttribute("aria-pressed", String(on));
+      else tile.removeAttribute("aria-pressed");
+      item.querySelector(".selectCheck")!.textContent = on ? "✓" : "";
+    });
   }
   function setSelected(r: Concept, on: boolean) {
     if (on) selected.add(r.uid);
@@ -246,21 +253,16 @@ export function gallery(
   function searching(open: boolean) {
     search.hidden = !open;
     searchButton.setAttribute("aria-expanded", String(open));
-    if (open) search.focus();
+    if (open) {
+      search.focus();
+      baseTop = grid.getBoundingClientRect().top + scrollY;
+    }
     else {
       search.value = "";
       render();
     }
   }
   searchButton.onclick = () => searching(search.hidden);
-  search.onkeydown = (e) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
-      searching(false);
-      searchButton.focus();
-    }
-  };
   const listMode = el("listMode"),
     gridMode = el("gridMode");
   const result = el("galleryStatus");
@@ -284,6 +286,24 @@ export function gallery(
   };
   window.addEventListener("sora-language", fitOrder);
   const match = semanticSearch(kg, usageBySense, neighbors);
+  function emptyActions() {
+    const actions = document.createElement("div");
+    actions.className = "galleryActions";
+    for (const id of ["start", "choose"]) {
+      const source = el<HTMLButtonElement>(id);
+      const action = document.createElement("button");
+      action.type = "button";
+      const icon = source.querySelector("svg");
+      if (icon) action.append(icon.cloneNode(true));
+      action.append(t(id === "start" ? "Camera" : "Import"));
+      action.onclick = () => {
+        sheet.dispatchEvent(new Event("pagedismiss"));
+        source.click();
+      };
+      actions.append(action);
+    }
+    return actions;
+  }
   function updateStats(found: Concept[]) {
     const favorites = found.filter((r) => state[r.uid].favorite).length;
     el("stats").textContent = t(
@@ -313,6 +333,8 @@ export function gallery(
     const all = pool();
     const found = all.filter(collected);
     hasRecords = found.length > 0;
+    sheet.classList.toggle("emptyGallery", !hasRecords);
+    el("meter").setAttribute("aria-labelledby", "progress");
     labelToggle.hidden = list || !toggle.checked || !hasRecords;
     if (!hasRecords && selecting) {
       selecting = false;
@@ -370,6 +392,7 @@ export function gallery(
           : "Tap the star in a word’s details to add a favorite.";
       msg.textContent = t(msg.textContent);
       grid.replaceChildren(msg);
+      if (!found.length) grid.append(emptyActions());
       return;
     }
     grid.replaceChildren();
@@ -388,9 +411,12 @@ export function gallery(
   function paintWindow() {
     if (sheet.hidden || !currentRows.length) return;
     const width = grid.clientWidth || innerWidth;
-    const cols = list ? 1 : width < 560 ? 2 : Math.max(2, Math.floor((width + 14) / 179));
-    const colW = (width - (cols - 1) * 14) / cols;
-    const rowH = list ? 73 : colW + 14;
+    const gap = 8;
+    const cols = list ? 1 : Math.max(2, Math.floor((width + gap) / (165 + gap)));
+    grid.style.setProperty("--columns", String(cols));
+    grid.style.setProperty("--gap", gap + "px");
+    const colW = (width - (cols - 1) * gap) / cols;
+    const rowH = list ? 72 : colW + gap;
     const totalRows = Math.ceil(currentRows.length / cols);
     const firstRow = Math.max(
       0,
@@ -404,7 +430,17 @@ export function gallery(
     grid.style.paddingTop = firstRow * rowH + "px";
     grid.style.paddingBottom =
       Math.max(0, (totalRows - firstRow - visibleRows) * rowH) + "px";
-    grid.replaceChildren(...slice.map((r, i) => card(r, start + i)));
+    // Leave overlapping rows mounted so scrolling preserves decoded photos.
+    const end = start + slice.length;
+    for (const child of Array.from(grid.children)) {
+      const index = Number((child as HTMLElement).dataset.index);
+      if (index < start || index >= end) child.remove();
+    }
+    slice.forEach((r, i) => {
+      const node = grid.children[i];
+      if (node?.getAttribute("data-uid") !== r.uid)
+        grid.insertBefore(card(r, start + i), node ?? null);
+    });
   }
   addEventListener(
     "scroll",
@@ -565,7 +601,8 @@ export function gallery(
     // Grid card: photo + message bubble only, no word text below.
     const picture = document.createElement("div");
     picture.className = "picture";
-    picture.append(bubbleOverlay(r));
+    const fallback = bubbleOverlay(r);
+    picture.append(fallback);
     tile.append(picture);
     if (currentMatches.get(r.uid) === 1) {
       const badge = document.createElement("small");
@@ -574,16 +611,32 @@ export function gallery(
       picture.append(badge);
     }
     item.append(tile, check);
-    if (toggle.checked)
+    if (toggle.checked) {
+      // Avoid flashing the text-only label while a hidden photo is loading.
+      fallback.hidden = true;
       savedPhoto(db, r)
         .then((p) => {
+          fallback.hidden = false;
           if (!p || !toggle.checked || !tile.isConnected) return;
-          picture.replaceChildren(thumbnail(p, label(r)));
+          fallback.replaceWith(thumbnail(p, label(r)));
           // Legacy photos have the bubble burned in; clean photos get a
           // live bubble in the current study language at the dragged spot.
-          if (p.bubble || !p.clean) picture.append(bubbleOverlay(r, p.bubble??p.focus));
+          if (p.bubble || !p.clean) {
+            const bubble = bubbleOverlay(r, p.bubble ?? p.focus);
+            const pin = document.createElement("span");
+            pin.className = "galleryPin";
+            pin.setAttribute("aria-hidden", "true");
+            pin.style.left = bubble.style.left;
+            pin.style.top = bubble.style.top;
+            item.classList.toggle("upperPin", parseFloat(pin.style.top) < 35);
+            picture.append(bubble, pin);
+          }
         })
-        .catch(fail);
+        .catch((error) => {
+          fallback.hidden = false;
+          fail(error);
+        });
+    }
     return item;
   }
 
@@ -687,17 +740,17 @@ export function gallery(
   }
   syncSelectionBar();
   renderTrash();
-  addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key === "Escape" && selecting && !sheet.hidden) {
-        event.preventDefault();
-        event.stopPropagation();
-        exitSelection();
-      }
-    },
-    true,
-  );
+  sheet.addEventListener("pageback", event => {
+    if (selecting) {
+      event.preventDefault();
+      exitSelection();
+      selectMode.focus({preventScroll:true});
+    } else if (!search.hidden) {
+      event.preventDefault();
+      searching(false);
+      searchButton.focus({preventScroll:true});
+    }
+  });
   selectMode.onclick = () => (selecting ? exitSelection() : enterSelection());
   selectionCancel.onclick = exitSelection;
   selectionAll.onclick = () => {
@@ -771,7 +824,8 @@ export function gallery(
   });
   window.addEventListener("sora-language", () => {
     renderTrash();
-    syncSelectionBar();
+    if (!sheet.hidden) render();
+    else syncSelectionBar();
   });
   async function details(r: Concept) {
     detailID = r.uid;

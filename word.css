@@ -1,0 +1,258 @@
+/* Let even a multiline headword scroll away with the definition. */
+#wordCard {
+  --pad: var(--space);
+  scroll-padding-block: 16px;
+  overflow-wrap: anywhere;
+}
+#wordCard .sheetHead {
+  position: sticky;
+  align-items: flex-start;
+  padding-block: 18px 6px;
+}
+#wordCard .sheetHead button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+#wordCard #favorite[aria-pressed="true"] svg {
+  color: var(--ink);
+  fill: currentColor;
+}
+#wordCard .sheetHead #listen {
+  min-height: 44px;
+  align-content: center;
+  gap: 3px 10px;
+  scale: 1;
+  touch-action: pan-y;
+}
+#wordCard #surface {
+  font-size: clamp(30px, 9vw, 40px);
+  line-height: 1.25;
+  min-width: 0;
+}
+[data-study="en"] #wordCard #surface {
+  font-size: clamp(26px, 8vw, 36px);
+  line-height: 1.18;
+}
+#wordCard #reading {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+#wordCard .definition {
+  gap: 8px;
+  margin-bottom: 16px;
+}
+#wordCard #kind {
+  background: none;
+  color: var(--muted);
+  padding: 0;
+  font-size: 13px;
+  max-width: 40%;
+  letter-spacing: normal;
+  font-weight: 550;
+}
+#wordCard :is(#kind, #meaning):empty {
+  display: none;
+}
+#wordCard #meaning {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+/* The label can truncate here. The complete text remains in the heading. */
+#wordCard #photoFrame .composition {
+  border-radius: 14px;
+  height: clamp(144px, 24dvh, 256px);
+}
+#wordCard #photoFrame .bubbleOverlay {
+  max-width: calc(100cqw - 16px);
+  background: var(--surface);
+  color: var(--ink);
+  border: none;
+  border-radius: 10px;
+  padding: 5px 9px;
+}
+#wordCard #photoFrame .bubbleOverlay b {
+  flex-shrink: 1;
+  min-width: 0;
+}
+#wordCard #photoFrame .bubbleOverlay small {
+  min-width: 0;
+  color: var(--muted);
+}
+#wordCard #photoFrame .bubbleOverlay::after {
+  background: var(--surface);
+}
+#wordCard #photoFrame .bubbleOverlay::before {
+  background: var(--camera);
+}
+
+/* Keep the photo frame exactly the size of the image for pin positioning.
+   The fold control reserves the next row for the three photo actions. */
+#wordCard #photoPreview:not(:empty) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  margin-block: 0 8px;
+}
+#wordCard #photoFrame {
+  grid-row: 1;
+}
+#wordCard #photoPreview #foldPhoto {
+  position: static;
+  justify-self: start;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 8px 6px 2px;
+  gap: 10px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 14px;
+  backdrop-filter: none;
+}
+#wordCard #photoPreview #foldPhoto[aria-expanded="true"] {
+  max-width: calc(100% - 96px);
+}
+#wordCard #photoFrame :is(#removePhoto, .labelToggle) {
+  top: calc(100% + 4px);
+  bottom: auto;
+  height: 44px;
+  width: 44px;
+  background: none;
+  color: var(--muted);
+  backdrop-filter: none;
+}
+#wordCard #photoFrame #removePhoto {
+  right: 0;
+}
+#wordCard #photoFrame .labelToggle {
+  right: 48px;
+  color: var(--ink);
+}
+#wordCard #photoFrame button svg {
+  width: 20px;
+  height: 20px;
+}
+#wordCard #photoFrame button:hover {
+  background: var(--wash);
+}
+#wordCard #photoFrame #removePhoto:hover {
+  color: var(--danger);
+}
+
+#wordCard .exampleTitle {
+  margin: 16px 0 2px;
+  align-items: baseline;
+}
+#wordCard .exampleTitle h3 {
+  margin: 0;
+  font-size: 16px;
+}
+#wordCard .exampleTitle small,
+#wordCard #speechStatus {
+  color: var(--muted);
+  font-size: 13px;
+}
+#wordCard #sentences button {
+  padding-block: 14px;
+  color: var(--ink);
+  background-color: transparent;
+  box-shadow: none;
+  scale: 1;
+}
+#wordCard #sentences button > span {
+  font-size: 18px;
+  line-height: 1.65;
+}
+#wordCard #sentences button > span:has(ruby) {
+  line-height: 2;
+}
+#wordCard #sentences button small {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+#wordCard #listen,
+#wordCard #sentences button {
+  -webkit-tap-highlight-color: transparent;
+}
+#wordCard #sentences .unit {
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #wordCard :is(#surface, .unit, rt) {
+    transition: color var(--quick) var(--ease);
+  }
+  #wordCard #more summary::after {
+    transition: transform var(--enter) var(--ease);
+  }
+}
+
+#wordCard #more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+  padding: 12px 0;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+}
+#wordCard #more summary::after {
+  margin: 0 8px;
+  border-color: var(--muted);
+  flex-shrink: 0;
+}
+#wordCard #more .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+#wordCard #more button {
+  white-space: normal;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#wordCard #more #known {
+  background: var(--ink);
+  color: var(--surface);
+}
+#wordCard #photoPanel dl {
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+}
+#wordCard #detailBottomActions {
+  flex-wrap: wrap;
+}
+#wordCard #detailBottomActions button {
+  flex-basis: 145px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+/* Particularly long entries scroll under the pinned actions. */
+#wordCard .sheetHead:not(:has(#headword)) {
+  justify-content: flex-end;
+}
+#wordCard > #headword {
+  margin: 4px 0 12px;
+}
+#wordCard > #headword #listen {
+  padding: 0;
+  width: auto;
+  height: auto;
+  text-align: start;
+  background: transparent;
+  border: 0;
+}
+#wordCard {
+  scroll-padding-top: 90px;
+}

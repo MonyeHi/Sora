@@ -137,7 +137,7 @@ summary {
   font-variant-numeric: tabular-nums;
   font-size: 13px;
 }
-#bar[hidden] + .availability #install:before {
+#install[data-state="ready"]:before {
   display: inline-block;
 }
 #refresh {
@@ -546,12 +546,11 @@ dialog::backdrop {
     #prefs button,
     #cards button,
     #search,
-    #wordCard button:not(#known, #deleteScan),
-    #ocr button
+    #wordCard button:not(:where(#known, #deleteScan))
   ) {
   color: var(--ink);
 }
-[data-theme="dark"] :is(#accept, #known, #sendImage) {
+[data-theme="dark"] :is(#accept, #known) {
   color: var(--paper);
 }
 [data-theme="dark"]
@@ -748,51 +747,6 @@ dialog::backdrop {
   font-size: 13px;
   padding-bottom: 6px;
 }
-#cloud {
-  background: #191919c9;
-  color: white;
-  border: 1px solid #fff5;
-  border-radius: 999px;
-  height: 50px;
-}
-footer:has(#choices[hidden]) #cloud {
-  display: none;
-}
-#ocr {
-  width: min(420px, 92vw);
-  padding: 0 var(--pad) var(--pad);
-}
-#ocrPreview {
-  display: block;
-  max-width: 100%;
-  max-height: 27dvh;
-  margin: auto;
-  border-radius: 12px;
-}
-#sendFrame {
-  display: grid;
-  gap: 9px;
-  text-align: left;
-}
-#sendImage {
-  display: block;
-  width: 100%;
-  font-size: 16px;
-  margin-top: 6px;
-}
-#sendImage {
-  background: var(--ink);
-  color: var(--paper);
-}
-#ocrText {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-#ocrMatches {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
 @media (max-width: 560px) {
   #wordCard {
     width: 100%;
@@ -876,9 +830,6 @@ footer:has(#choices[hidden]) #cloud {
 [data-theme="dark"] #prefs button:not(.pageBar button) {
   border-color: var(--edge);
 }
-[data-theme="dark"] #ocr #sendImage {
-  color: var(--paper);
-}
 [data-study="en"] #surface {
   font-family: var(--ui);
   font-size: clamp(23px, 7.5vw, 34px);
@@ -910,12 +861,8 @@ footer:has(#choices[hidden]) #cloud {
 #cloudSettings strong {font-size:15px;overflow-wrap:anywhere}
 #prefs #cloudSettings #accountButton {width:auto;flex:none;min-height:44px;padding:8px 15px;color:var(--rust)}
 #cloudSettings #accountHint {margin:8px 0 2px;color:var(--muted)}
-#cloudStatus:empty {
-  display: none;
-}
+
 #meaning,
-#ocrText,
-#ocrTranslation,
 #again,
 .hear,
 #previewVoice {
@@ -924,18 +871,9 @@ footer:has(#choices[hidden]) #cloud {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#ocrTranslation {
-  overflow-wrap: anywhere;
-}
-#cloudStatus {
-  display: block;
-  margin-block: 8px;
-}
+
 #pressHint {
   overflow-wrap: anywhere;
-}
-#translateOcr {
-  margin-top: 12px;
 }
 @media (max-width: 410px) {
   header {
@@ -1049,13 +987,13 @@ html[data-study="zh"] .scene {
 [data-theme="dark"] :focus-visible {
   outline-color: #c88168;
 }
-[data-theme="dark"] :is(#accept, #known, #ocr #sendImage) {
+[data-theme="dark"] :is(#accept, #known) {
   background: #713e31;
   color: #ffede6;
   border-color: #92533f;
 }
 [data-theme="dark"]
-  :is(#accept, #known, #ocr #sendImage):is(
+  :is(#accept, #known):is(
     :hover,
     :active,
     :focus-visible
@@ -1084,7 +1022,7 @@ html[data-study="zh"] .scene {
 #wordCard #sentences .now rt {
   color: inherit;
 }
-:is(#prefs, #wordCard, #album, #ocr) button.cloudVoice {
+:is(#prefs, #wordCard, #album) button.cloudVoice {
   font-size: 13px;
   line-height: 1.35;
   font-weight: 550;
@@ -1134,7 +1072,7 @@ html[data-study="zh"] .scene {
   border: 1px solid #ae6751;
 }
 [data-theme="dark"]
-  :is(#again, #cloud, #exit, footer:has(#next:not([hidden])) #stop) {
+  :is(#again, #exit, footer:has(#next:not([hidden])) #stop) {
   color: #fff;
   background: #111819e6;
 }
@@ -1275,13 +1213,6 @@ html[data-study="zh"] .scene {
   #prefs .group select {
     width: 100%;
   }
-}
-#ocr #sendImage {
-  margin-top: 0;
-  min-height: 44px;
-  font-size: 14px;
-  padding: 10px 16px;
-  font-weight: 600;
 }
 #prefs .pageBody button#forgetExamples,
 #prefs details button#forget {
@@ -1506,37 +1437,10 @@ html[data-study="zh"] .scene {
 #prefs #cloudSettings #authNotice:not(:empty) {display:block;padding:12px;background:var(--wash);border-radius:12px;color:var(--ink);margin-top:12px}
 #prefs #cloudSettings [hidden] {display:none}
 
-#readText {display:none}
-.scanning #readText {
- display:grid;place-items:center;position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;
- width:46px;height:46px;border-radius:50%;padding:0;background:#17191bdd;color:white;border:1px solid #fff4;z-index:5;
-}
-#readText svg {width:24px;height:24px}
-#ocr [hidden] {display:none!important}
-#ocr {max-height:92dvh;overflow:auto;overscroll-behavior:contain}
-#ocrPreview {touch-action:none;cursor:crosshair;max-height:31dvh}
-#ocr .ocrTools {display:flex;align-items:center;gap:6px;margin:10px 0}
-.ocrTools small {margin-right:auto}
-#ocr .ocrTools button,#ocr #ocrMatches button {min-height:40px;padding:7px 12px;font-size:14px;background:var(--wash);color:var(--ink);border-radius:14px}
-#ocrLanguage {margin-right:auto;width:auto;max-width:42%;padding:8px 30px 8px 10px}
-#ocr #readLocal {width:100%;background:var(--camera);color:#1c1918;min-height:46px}
-#ocrProgress {display:block;width:100%;height:5px;margin:12px 0;accent-color:var(--accent)}
-#ocrText,#ocrEditor {margin:8px 0;font-size:18px;line-height:1.55}
-#ocrEditor {width:100%;color:var(--ink);background:var(--wash);padding:12px;border-radius:12px;border:1px solid var(--line)}
-#sendFrame {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-#sendFrame p {font-size:14px;color:var(--muted);margin:0}
-#ocrText {color:var(--ink)}
-#ocr #ocrText button {display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;background:none;border:0;box-shadow:none;padding:5px 0;text-align:left;color:inherit;font:inherit;line-height:1.45;touch-action:pan-y}
-#ocr #ocrText button:active {color:var(--rust)}
-#ocr:not([aria-busy=true]):has(#ocrOutput:not([hidden])) #readLocal {display:none}
-#ocrOutput {margin-top:12px}
-#ocrOutput #ocrMatches {margin-top:14px}
-#ocr #sendImage {margin-top:0}
-#ocr #ocrText {white-space:normal}
 
 #addRecord {display:none}
 .scanning #addRecord {
- display:grid;place-items:center;position:fixed;top:max(16px,env(safe-area-inset-top));left:70px;
+ display:grid;place-items:center;position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;
  width:46px;height:46px;padding:0;border:1px solid #fff4;border-radius:50%;color:white;background:#17191bdd;z-index:5
 }
 #addRecord svg {width:24px;height:24px}
