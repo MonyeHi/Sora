@@ -1,3 +1,4 @@
+type Position = { x: number; y: number; phase: number };
 type AtmospherePreset = {
   id: number;
   colors: (string | number[])[];
@@ -20,12 +21,14 @@ export const Atmosphere: {
   mount(
     canvas: HTMLCanvasElement,
     options?: {
+      origin?: Position;
       pixels?: number;
       fps?: number;
       visible?: () => boolean;
       read?: () => AtmospherePreset;
     },
   ): {
+    position(): Position;
     sync(): void;
     reset(): void;
     pause(value: boolean): void;

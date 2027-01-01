@@ -135,35 +135,105 @@ main .welcome {
 .welcome :is(:lang(zh), :lang(ja)) h1 {
   letter-spacing: -0.025em;
 }
+/* A single material moves from the launch signature to the shutter. */
+html:not(.resuming) .booting > :is(header, main) {
+  visibility: hidden;
+}
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  transition: opacity 300ms ease 90ms, visibility 390ms;
+}
+body:not(.booting) #splash {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+html.resuming #splash { display: none; }
+#splash .signature {
+  width: min(74vw, 348px, 82dvh);
+  aspect-ratio: 3.55;
+  position: relative;
+  isolation: isolate;
+  margin-bottom: clamp(28px, 6dvh, 56px);
+  text-align: center;
+  font: 800 min(20vw, 94px)/1 var(--ui);
+  letter-spacing: -.06em;
+}
+.signature[data-mask] {
+  background: var(--rust);
+  mask: var(--wordmark) center / contain no-repeat;
+}
+.signature[data-mask] span { display: none; }
+body:not(.booting) .signature {
+  transform: scale(3.8);
+  transition: transform 450ms cubic-bezier(.55,0,.45,1);
+}
+body:not(.booting) #splash > :not(.signature) {
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+#splash progress {
+  width: min(56vw, 240px);
+  height: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+  accent-color: var(--mark);
+  background: var(--edge);
+}
+#splash progress::-webkit-progress-bar { background: var(--edge); }
+#splash progress::-webkit-progress-value { background: var(--mark); }
+#bootStatus {
+  color: var(--muted);
+  font-size: var(--type-label);
+  margin-top: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#skipBoot {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: var(--tap);
+  background: transparent;
+  color: var(--rust);
+  box-shadow: none;
+  border: none;
+}
 #daylight {
   position: absolute;
-  width: 105%;
-  height: clamp(76px, 19dvh, 176px);
-  right: max(-10%, calc(-1 * var(--gutter)));
-  top: 42%;
-  transform: translateY(-50%);
   pointer-events: none;
   z-index: -1;
-  opacity: 0;
-  mask-image: linear-gradient(
-    90deg,
-    transparent 14%,
-    #0003 43%,
-    #0005 56%,
-    black 75%
-  );
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
-[data-theme="dark"] #daylight {
-  mask-image: linear-gradient(
-    90deg,
-    transparent 20%,
-    #0003 64%,
-    #0006 84%,
-    black
-  );
+.signature #daylight {
+  width: 116%;
+  height: 180%;
+  opacity: .92;
 }
-#daylight[data-lit] {
-  opacity: 0.95;
+html.resuming .launch button:disabled { opacity: 1; }
+.launch #start {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+#start #daylight {
+  width: 128%;
+  height: 185%;
+  opacity: .94;
+  mask-image: linear-gradient(90deg, black, #0008 43%, #0009 60%, black);
+}
+@media (prefers-reduced-motion: reduce) {
+  #splash, #splash > * { transition: none !important; }
+  body:not(.booting) .signature { transform: none; }
 }
 .welcome .scene {
   --curve: clamp(18px, 5.6vw, 30px);

@@ -108,6 +108,7 @@ Preparing…|准备中…|準備中…
 Close camera|关闭相机|カメラを閉じる
 Saving offline voices|正在保存离线语音|オフライン音声を保存中
 Preparing offline files|正在准备离线文件|オフラインデータを準備中
+Continue to Home|进入首页|ホームへ進む
 Starting recognition|正在启动识别|認識を起動中
 Updating Yobina|正在更新 Yobina|Yobina を更新中
 Update ready|更新就绪|更新準備完了

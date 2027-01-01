@@ -8,6 +8,13 @@
     />
     <meta name="color-scheme" content="light dark" />
     <script>
+      // Apply before first paint so an idle upgrade never flashes the splash.
+      try {
+        const stamp = Number(sessionStorage.getItem("yobina.upgrade"));
+        sessionStorage.removeItem("yobina.upgrade");
+        if (Date.now() - stamp < 30000 && Date.now() >= stamp)
+          document.documentElement.classList.add("resuming");
+      } catch {}
       const preference = localStorage["sora.theme"];
       document.documentElement.dataset.theme =
         !preference || preference === "system"
@@ -30,7 +37,16 @@
     <link rel="stylesheet" href="word.css" />
     <link rel="stylesheet" href="tokens.css" />
   </head>
-  <body>
+  <body class="booting">
+    <div id="splash">
+      <div class="signature" role="img" aria-label="Yobina">
+        <canvas id="daylight" aria-hidden="true" width="540" height="180"></canvas>
+        <span>Yobina</span>
+      </div>
+      <progress max="100" aria-labelledby="bootStatus"></progress>
+      <div id="bootStatus" role="status">Preparing…</div>
+      <button id="skipBoot" hidden>Continue to Home</button>
+    </div>
     <video playsinline muted autoplay></video>
     <canvas id="still" hidden></canvas>
     <button id="exit" aria-label="Close camera">
@@ -66,7 +82,6 @@
     <main>
       <section class="welcome">
         <div class="intro">
-          <canvas id="daylight" aria-hidden="true" width="540" height="140"></canvas>
           <h1>Japanese in view</h1>
         </div>
         <div

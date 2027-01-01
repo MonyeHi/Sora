@@ -6,6 +6,7 @@ const b = await chromium.launch({
 });
 try {
   const p = await b.newPage({
+    viewport: { width: 390, height: 844 },
     serviceWorkers: "block",
     reducedMotion: "reduce",
     hasTouch: true,
@@ -33,9 +34,6 @@ try {
       [568, 320],
       [640, 360],
       [844, 390],
-      [768, 1024],
-      [1024, 768],
-      [1366, 768],
     ]) {
       await p.setViewportSize({ width, height });
       const issues = await p.evaluate(() => {

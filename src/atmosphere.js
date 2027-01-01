@@ -267,9 +267,9 @@ void main(){
       powerPreference: "low-power",
     });
     let renderer,
-      x = 0,
-      y = 0,
-      phase = 0,
+      x = options.origin?.x ?? 0,
+      y = options.origin?.y ?? 0,
+      phase = options.origin?.phase ?? 0,
       last = 0,
       raf = 0,
       timer = 0,
@@ -375,6 +375,7 @@ void main(){
     listen(document, "visibilitychange", sync);
     return {
       sync,
+      position: () => ({ x, y, phase }),
       reset() {
         x = y = phase = 0;
         sync();

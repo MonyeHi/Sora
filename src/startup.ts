@@ -4,12 +4,43 @@ export function startup(ready: () => void) {
   const label = document.getElementById("install")!;
   const bar = document.querySelector<HTMLProgressElement>("#bar")!;
   const refresh = document.querySelector<HTMLButtonElement>("#refresh")!;
-  refresh.onclick = () => location.reload();
+  const splash = document.getElementById("splash")!;
+  const progress = splash.querySelector("progress")!;
+  const status = document.getElementById("bootStatus")!;
+  const skip = document.getElementById("skipBoot")!;
+  function reveal() {
+    if (!document.body.classList.contains("booting")) return;
+    const moveCloud = () =>
+      document
+        .getElementById("start")!
+        .prepend(document.getElementById("daylight")!);
+    if (!document.documentElement.classList.contains("resuming")) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) moveCloud();
+      else setTimeout(moveCloud, 400);
+    }
+    document.documentElement.classList.remove("resuming");
+    document.body.classList.remove("booting");
+    splash.inert = true;
+  }
+  skip.onclick = reveal;
+  function reload() {
+    if (updated) {
+      window.dispatchEvent(new Event("yobina-upgrade"));
+      if (splash.inert) {
+        try {
+          sessionStorage.setItem("yobina.upgrade", String(Date.now()));
+        } catch {}
+      }
+    }
+    location.reload();
+  }
+  refresh.onclick = reload;
   let updating = false,
     updated = false,
     installed = false,
     extras: number | undefined,
     failedSetup = false,
+    recognitionFailed = false,
     stage = 5;
   const paint = (message: string, value?: number) => {
     label.dataset.state =
@@ -22,12 +53,21 @@ export function startup(ready: () => void) {
             : "unavailable";
     label.textContent =
       t(message) + (value !== undefined ? " · " + value + "%" : "");
+    if (!splash.inert) {
+      status.textContent = label.textContent;
+      if (value === undefined) progress.removeAttribute("value");
+      else progress.value = value;
+    }
     bar.hidden = value === undefined;
     if (value !== undefined) bar.value = value;
   };
   window.addEventListener("sora-language", () => local());
   function local() {
     if (updating) return;
+    if (recognitionFailed) {
+      refresh.hidden = false;
+      return paint("Recognition failed · Reload to retry");
+    }
     refresh.hidden = !updated;
     if (updated) paint("Update ready");
     else if (stage < 100) paint("Starting recognition", stage);
@@ -41,31 +81,28 @@ export function startup(ready: () => void) {
     updating = false;
     updated = true;
     local();
-    // Only refresh a visible, idle Home.
-    let idleSince = performance.now();
-    const activity = () => {
-      idleSince = performance.now();
-    };
-    for (const type of ["pointerdown", "keydown", "visibilitychange"])
-      document.addEventListener(type, activity, true);
-    const timer = window.setInterval(() => {
+    // Never swap a visible Home out from under a tap. If activation
+    // misses the launch screen, wait for an idle Home to leave view.
+    function applyWhenSafe() {
+      if (splash.inert && (!document.hidden || stage < 100)) return;
       if (
-        document.hidden ||
         document.querySelector(
           "body.scanning,dialog[open],.page:not([hidden]),.speaking,.generating",
         ) ||
         history.state?.soraDepth
       )
-        return activity();
-      if (performance.now() - idleSince < 1800) return;
-      clearInterval(timer);
-      location.reload();
-    }, 500);
+        return;
+      document.removeEventListener("visibilitychange", applyWhenSafe);
+      reload();
+    }
+    document.addEventListener("visibilitychange", applyWhenSafe);
+    applyWhenSafe();
   }
   async function install() {
     if (!("serviceWorker" in navigator)) return local();
     const sw = navigator.serviceWorker;
     const existing = !!sw.controller;
+    let controlled = existing;
     if (existing) local();
     else paint("Preparing offline files", 0);
     sw.addEventListener("message", (e) => {
@@ -84,15 +121,17 @@ export function startup(ready: () => void) {
       );
     });
     sw.addEventListener("controllerchange", () => {
-      if (existing && !updated) updating = true;
+      if (controlled && !updated) updating = true;
+      controlled = true;
       finishUpdate();
     });
     try {
       // An offline launch already has a controller. Avoid waiting for
       // a network update check before loading local recognition assets.
-      const reg = existing && !navigator.onLine
-        ? await sw.ready
-        : await sw.register(import.meta.env.BASE_URL + "sw.js");
+      const reg =
+        existing && !navigator.onLine
+          ? await sw.ready
+          : await sw.register(import.meta.env.BASE_URL + "sw.js");
       let checked = Date.now();
       document.addEventListener("visibilitychange", () => {
         if (
@@ -146,10 +185,16 @@ export function startup(ready: () => void) {
     installation: install(),
     stage(value: number) {
       stage = value;
+      if (stage >= 18) skip.hidden = false;
+      if (stage >= 100) reveal();
       local();
     },
     failed() {
-      if (stage < 100) paint("Recognition failed · Reload to retry");
+      if (stage < 100) {
+        recognitionFailed = true;
+        reveal();
+        local();
+      }
     },
   };
 }
