@@ -1533,3 +1533,32 @@ html[data-study="zh"] .scene {
 #ocrOutput #ocrMatches {margin-top:14px}
 #ocr #sendImage {margin-top:0}
 #ocr #ocrText {white-space:normal}
+
+#addRecord {display:none}
+.scanning #addRecord {
+ display:grid;place-items:center;position:fixed;top:max(16px,env(safe-area-inset-top));left:70px;
+ width:46px;height:46px;padding:0;border:1px solid #fff4;border-radius:50%;color:white;background:#17191bdd;z-index:5
+}
+#addRecord svg {width:24px;height:24px}
+#manual {width:min(440px,94vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) var(--pad)}
+#manualStage {position:relative;max-width:100%;max-height:36dvh;width:auto;margin:0 auto 8px;touch-action:none;cursor:crosshair}
+#manualCanvas {width:100%;height:100%;display:block;border-radius:16px}
+#manualPin,#manualBubble {position:absolute;pointer-events:none;box-shadow:0 2px 8px #0003}
+#manualPin {background:var(--camera);border:2px solid white;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%)}
+#manualBubble {max-width:96%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:7px 12px;border-radius:13px;background:var(--surface);color:var(--ink);transform:translateX(-50%)}
+#manual>small {display:block;text-align:center}
+#manualForm {display:grid;gap:10px;margin-top:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#manualForm input {min-height:46px;width:100%;min-width:0;font:inherit;padding:10px 12px;background:var(--wash);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+#manualMatches {display:flex;flex-wrap:wrap;gap:6px}
+#manualMatches:empty,#manual [hidden],.exampleTitle[hidden]{display:none}
+#manualMatches button {font-size:13px;min-height:38px;padding:6px 10px;white-space:normal;background:var(--wash);color:var(--ink)}
+#manual #manualSave {width:100%;min-height:46px;background:var(--camera);color:#191a1b;font-weight:650}
+#manual #manualSave:disabled {opacity:.5}
+.tag button,.bubbleOverlay {max-width:calc(100vw - 32px);overflow-wrap:anywhere}
+#manualForm,#lockForm {float:none;width:100%}
+#manualForm button,#lockForm button {width:auto;font-size:15px;min-height:42px}
+#lockForm {display:grid;gap:12px}
+#lockForm input {width:100%;min-width:0;background:var(--wash);color:var(--ink);padding:12px;border-radius:12px;border:1px solid var(--line);font-size:16px}
+#lockForm input[hidden]{display:none}
+#manualStage {width:min(100%,var(--stageWidth))}
+#manualMatches button {font-size:13px}

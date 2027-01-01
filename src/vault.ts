@@ -59,3 +59,53 @@ export async function unlock(
     );
   }
 }
+
+const backup = "yobina-encrypted-backup-v1";
+function base64(bytes: Uint8Array) {
+  let value = "";
+  for (let i = 0; i < bytes.length; i += 32768)
+    value += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(value);
+}
+export async function protectBackup(json: string, pass: string) {
+  const vault = await seal(backup, json, pass);
+  return JSON.stringify({
+    format: backup,
+    salt: base64(vault.salt),
+    iv: base64(vault.iv),
+    cipher: base64(new Uint8Array(vault.cipher)),
+  });
+}
+export function isProtected(pack: any) {
+  return pack?.format === backup;
+}
+export async function openBackup(pack: any, pass: string) {
+  function bytes(s: string) {
+    if (typeof s !== "string") throw Error();
+    const decoded = atob(s),
+      out = new Uint8Array(decoded.length);
+    for (let i = 0; i < out.length; i++) out[i] = decoded.charCodeAt(i);
+    return out;
+  }
+  try {
+    if (!isProtected(pack)) throw Error();
+    const salt = bytes(pack.salt),
+      iv = bytes(pack.iv);
+    if (salt.length !== 16 || iv.length !== 12) throw Error();
+    return JSON.parse(
+      await unlock(
+        backup,
+        {
+          repo: backup,
+          version: 1,
+          salt,
+          iv,
+          cipher: bytes(pack.cipher).buffer,
+        },
+        pass,
+      ),
+    );
+  } catch {
+    throw Error("Wrong passphrase or damaged backup.");
+  }
+}

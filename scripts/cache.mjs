@@ -1,5 +1,28 @@
 import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { projection } from "./projection.mjs";
+const kgPath = "dist/kg.json";
+writeFileSync(
+  kgPath,
+  JSON.stringify(projection(JSON.parse(readFileSync(kgPath, "utf8")))),
+);
+const html = readFileSync("dist/index.html", "utf8");
+const inline = html.match(/<script>([^]*?)<\/script>/)?.[1];
+if (!inline) throw Error("Missing theme initialization");
+const themeHash = createHash("sha256").update(inline).digest("base64");
+const policy =
+  "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-" +
+  themeHash +
+  "'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com blob: data:; img-src 'self' blob: data:; media-src 'self' blob: data:";
+writeFileSync(
+  "dist/index.html",
+  html.replace(
+    "<head>",
+    '<head>\n    <meta http-equiv="Content-Security-Policy" content="' +
+      policy +
+      '">',
+  ),
+);
 const files = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile() && f.name !== "sw.js")
   .map((f) => (f.parentPath + "/" + f.name).slice(5))
@@ -157,6 +180,10 @@ e.respondWith((async()=>{
 writeFileSync(
   "dist/_headers",
   `/*
+  Content-Security-Policy: ${policy}; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Resource-Policy: same-origin

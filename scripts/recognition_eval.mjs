@@ -3,7 +3,7 @@ import { vocabulary } from "../src/recognition.ts";
 import { locate, region } from "../src/detector.ts";
 import { decode, search, match } from "../src/grounding.ts";
 const kg = JSON.parse(readFileSync("public/kg.json"));
-const { recognize, parent } = vocabulary(kg);
+const { recognize, parent, pair } = vocabulary(kg);
 const bank = decode(new Int8Array(readFileSync("public/text.bin")));
 function read(n) {
   const buf = Buffer.alloc(n);
@@ -65,15 +65,15 @@ for (let i = 0; i < count; i++) {
     result.n++;
     if (d && !j) result.detected++;
     const correct = (index) => kg[parent[index]]?.name === target;
-    if (a.index < 0 || a.index !== b.index) {
+    const decision =
+      j === 0
+        ? pair(a, b, mode === "tap")
+        : { index: a.index === b.index ? a.index : -1, choices: [] };
+    if (decision.index < 0) {
       result.silent++;
-      if (
-        a.choices.some(
-          (c) => correct(c.index) && b.choices.some((t) => t.index === c.index),
-        )
-      )
+      if (decision.choices.some((c) => correct(c.index)))
         result.suggestedTarget++;
-    } else if (correct(a.index)) {
+    } else if (correct(decision.index)) {
       result.hits++;
       if (target === "鞄") result.bagHits++;
     } else result.other++;

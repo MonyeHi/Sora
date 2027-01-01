@@ -79,9 +79,34 @@ Gallery search normalizes kana and ranks direct matches before related results. 
 
 - Automatic labels require repeat agreement. With weaker evidence, up to three possible matches can appear. Recognition pauses while suggestions are visible. Choose one to confirm it or tap **Retry** to scan again. Moving the camera and tapping the background leave the choices in place. Suggestions alone do not create Gallery entries or learning evidence.
 - The first 785 entries in the existing projection form the base vocabulary. Eligible later entries need a larger lead for a direct label. Reviewed families in `src/recognition.ts` share a parent when subtype evidence is ambiguous. Unobservable concepts are available only for study. Family members in word details are language suggestions.
-- **Settings → Personal visual memory** defaults to on with photo saving. Existing opt-outs are respected. Each saved photo reuses the recognition crop’s vector. On upgrade, existing photos are processed locally one at a time outside camera use when memory is enabled. Select a suggestion, tap **Correct** on a live result or choose **Remember this photo** in Gallery. One 768-value embedding per sense adds 3 KiB plus database overhead, with no duplicate image. A new confirmation replaces that example. Personal matches still need supporting text similarity. Confusingly similar objects may match incorrectly.
+- **Settings → Personal visual memory** defaults to on with photo saving. Existing opt-outs are respected. Each saved photo reuses the recognition crop’s vector. On upgrade, existing photos are processed locally one at a time outside camera use when memory is enabled. Select a suggestion, tap **Correct** on a live result or choose **Remember this photo** in Gallery. One 768-value embedding per sense adds 3 KiB plus database overhead, with no duplicate image. A new confirmation replaces that example. Automatic matches to existing vocabulary still need supporting text similarity. Confusingly similar objects may match incorrectly.
 - Disable memory to pause it, use **Forget visual example** on a saved photo, or **Clear visual examples** to remove all examples. Marking the result incorrect or deleting its photo also removes the example. Turning off photos suspends memory. Examples are excluded from exports and GitHub. Clearing site data removes them.
 - Run `python scripts/recognition_eval.py` after preparing the datasets and `bash scripts/fixtures.sh`. The evaluation uses desktop ONNX and the TypeScript decision functions with COCO128. It checks the initial pair of observations. It simulates a tap using the annotated center, without giving the detector the object size.
+
+## Add an object yourself
+
+Tap **+** in the camera or after importing an image. The preview freezes. Place the pin by tapping or dragging, then type the word. Pick an existing vocabulary match to record that sense, or save your own label with an optional reading and meaning. The new record is available in the current study language. Photo saving and tag visibility follow Settings. The reader stores a single compressed image, preserving the first photo when linking a word that already has one.
+
+With photo saving and visual memory enabled, the app encodes a crop around the pin. A strong, distinct match to a custom label in two views can offer it for confirmation. Custom labels are separate from the shared vocabulary and excluded from account sync and Yomu exports. Local backups include them. Normal object scanning can separately record a recognized word before you press **+**.
+
+## Object recognition check
+
+The desktop evaluation compared the previous release (0f211e7) and the two-view rule on the same 91 object targets from COCO128. Each row is a target, and one image can have several targets. The prior and revised evaluations use the same model chunks. For the previous revision the setup loaded the model by concatenating the four chunks. The targets were used for development, so this is a regression check. It cannot establish accuracy on unseen mobile camera footage.
+
+| Mode | Correct automatic | Other automatic | Target suggested only | Neither |
+| --- | ---: | ---: | ---: | ---: |
+| Previous center | 20 | 18 | 10 | 43 |
+| Revised center | 21 | 18 | 10 | 42 |
+| Previous simulated tap | 28 | 14 | 15 | 34 |
+| Revised simulated tap | 34 | 11 | 12 | 34 |
+
+A different automatic label can be another visible object. The evaluation counts it as off target. Automatic bag recognition still missed every evaluated bag. Suggestions and later tighter crops are separate from automatic success. The test scores the first two crops and excludes personal examples and lesson ranking.
+
+## Privacy and backups
+
+**Settings → Learning backups → Encrypted backup** downloads an authenticated AES-256-GCM archive with a random salt and IV. The key is derived from your passphrase with PBKDF2-SHA256 at 600,000 iterations. Use **Import JSON** to restore missing records. There is no password recovery for this file. IndexedDB, regular JSON, word lists and automatic folder copies remain readable on the device. Use a separate OS or browser profile on shared devices.
+
+The production build keeps the vocabulary fields required by offline study, recognition and Yomu export. It drops training descriptions, build fields and external graph IDs. The browser can still read the shipped terms, stable sense IDs, glosses, examples, in-pack references and model files. Keep the source graph private. Older deployments, downloads and browser caches may still have previous projections. The app restricts scripts and network destinations with a content security policy.
 
 ## Concepts
 

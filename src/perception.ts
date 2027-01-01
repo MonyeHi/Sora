@@ -73,7 +73,7 @@ async function init() {
     const norm = Math.hypot(...vector);
     return vector.map((v) => v / norm);
   }
-  const { recognize } = vocabulary(kg);
+  const { recognize, pair } = vocabulary(kg);
   const detectorCanvas = new OffscreenCanvas(416, 416);
   const dc = detectorCanvas.getContext("2d", { willReadFrequently: true })!;
   let detector: ort.InferenceSession | undefined,
@@ -81,10 +81,10 @@ async function init() {
   async function detect(frame: ImageBitmap, point: Point) {
     if (disabled) return;
     try {
-      detector ??= await ort.InferenceSession.create(
-        asset("nanodet.onnx"),
-        { executionProviders: ["wasm"], logSeverityLevel: 3 },
-      );
+      detector ??= await ort.InferenceSession.create(asset("nanodet.onnx"), {
+        executionProviders: ["wasm"],
+        logSeverityLevel: 3,
+      });
       const w = frame.width,
         h = frame.height,
         ratio = 416 / Math.max(w, h);
@@ -108,7 +108,14 @@ async function init() {
     }
   }
   let global: number[] = [];
-  let prior: Choice[] = [];
+  let prior:
+    | {
+        result: ReturnType<typeof recognize>;
+        x: number;
+        y: number;
+        size: number;
+      }
+    | undefined;
   async function scan(
     frame: ImageBitmap,
     pass: number,
@@ -120,15 +127,18 @@ async function init() {
       h = frame.height;
     if (!pass) {
       global = [];
-      prior = [];
+      prior = undefined;
     }
     const point = tap ?? { x: w / 2, y: h / 2 };
-    const detection = await detect(frame, point);
+    // If a tap stays unresolved, inspect a smaller region under the finger.
+    const detail = !!tap && pass % 4 >= 2;
+    const detection = detail ? undefined : await detect(frame, point);
     const boxes = schedule(w, h, pass, focus);
     if (detection || tap) {
       const side = detection
         ? detection.size * (pass % 2 ? 1.05 : 1.25)
-        : Math.min(w, h) * (pass % 2 ? 0.42 : 0.56);
+        : Math.min(w, h) *
+          (detail ? (pass % 2 ? 0.28 : 0.36) : pass % 2 ? 0.42 : 0.56);
       boxes.splice(0, boxes.length, region(w, h, detection ?? point, side));
     }
     const context = !tap && !detection && pass % 12 === 2 && !focus;
@@ -137,7 +147,8 @@ async function init() {
       global = search(await encode(), bank);
     }
     const hits = [];
-    let choices: Choice[] = [],
+    let own = "",
+      choices: Choice[] = [],
       proposalVector: Float32Array | undefined;
     for (const [j, box] of boxes.entries()) {
       const { x, y, size } = box;
@@ -164,13 +175,28 @@ async function init() {
         // detected object (or the tap) instead of the padded crop center.
         box.x = detection?.x ?? point.x;
         box.y = detection?.y ?? point.y;
-        choices = result.choices.filter((c) =>
-          prior.some((p) => p.index === c.index),
-        );
-        prior = result.choices;
-        if (choices.length) proposalVector = vector;
-      }
-      if (result.index >= 0)
+        const previous = prior;
+        prior = { ...box, result };
+        if (
+          !previous ||
+          Math.hypot(previous.x - box.x, previous.y - box.y) >
+            0.45 * Math.min(previous.size, box.size)
+        )
+          continue;
+        const paired = pair(previous.result, result, !!tap);
+        choices = paired.choices;
+        own = paired.own;
+        if (choices.length || own) proposalVector = vector;
+        if (paired.index >= 0)
+          hits.push({
+            ...box,
+            index: paired.index,
+            score: result.score || result.evidence,
+            context: global[paired.index] ?? 0,
+            vector,
+            confirmed: true,
+          });
+      } else if (result.index >= 0) {
         hits.push({
           ...box,
           index: result.index,
@@ -178,12 +204,14 @@ async function init() {
           context: global[result.index] ?? 0,
           vector,
         });
+      }
     }
     return {
       hits,
       boxes,
       choices,
       proposalVector,
+      own,
       detected: detection?.label,
       detectorAvailable: !disabled,
       provider,

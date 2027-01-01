@@ -1,6 +1,6 @@
 import type { Concept } from "./knowledge.ts";
 export type Box = { x: number; y: number; size: number };
-export type Hit = Box & { index: number; score: number; context: number };
+export type Hit = Box & { index: number; score: number; context: number; confirmed?: boolean };
 export function search(x: Float32Array, bank: Float32Array) {
   const n = Math.hypot(...x);
   if (!n || x.length !== 768) throw Error("Invalid image encoding");

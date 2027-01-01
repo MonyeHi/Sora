@@ -27,7 +27,7 @@ export function merge(prev: Track[], hits: Hit[], now: number, boxes?: Box[]) {
         t.index === h.index &&
         Math.hypot(h.x - t.x, h.y - t.y) < 0.58 * Math.max(h.size, t.size),
     );
-    if (!a) tracks.push({ ...h, age: 1, miss: 0, since: now, key: next++ });
+    if (!a) tracks.push({ ...h, age: h.confirmed ? 2 : 1, miss: 0, since: now, key: next++ });
     else if (a.since !== now && !used.has(a.key)) {
       used.add(a.key);
       a.checked = now;

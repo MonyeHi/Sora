@@ -33,6 +33,7 @@
       </svg>
     </button>
     <button disabled id="readText" aria-label="Read text"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9V8h10v1m-5-1v8m-2 0h4"/></svg></button>
+    <button id="addRecord" disabled aria-label="Add a word" title="Add a word"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <div id="labels"></div>
     <header>
       <b
@@ -178,6 +179,38 @@
           </button>
         </div>
       </details>
+    </dialog>
+    <dialog id="backupLock" aria-labelledby="lockTitle">
+      <div class="sheetHead">
+        <h2 id="lockTitle">Encrypted backup</h2>
+        <form method="dialog"><button aria-label="Close">×</button></form>
+      </div>
+      <form id="lockForm" method="dialog">
+        <p>Use a separate passphrase of at least 12 characters. It cannot be recovered.</p>
+        <input type="password" id="lockPassword" required minlength="12" autocomplete="new-password" placeholder="Backup passphrase" aria-label="Backup passphrase">
+        <input type="password" id="lockConfirm" minlength="12" autocomplete="new-password" placeholder="Confirm passphrase" aria-label="Confirm passphrase">
+        <small id="lockError" role="status"></small>
+        <button id="lockSubmit" value="ok">Download</button>
+      </form>
+    </dialog>
+    <dialog id="manual" aria-labelledby="manualTitle">
+      <div class="sheetHead">
+        <h2 id="manualTitle">Add a word</h2>
+        <form method="dialog"><button aria-label="Close">×</button></form>
+      </div>
+      <div id="manualStage" tabindex="0" aria-label="Tap or drag to place the pin">
+        <canvas id="manualCanvas"></canvas>
+        <span id="manualPin"></span><b id="manualBubble"></b>
+      </div>
+      <small>Tap or drag to place the pin</small>
+      <form id="manualForm" autocomplete="off">
+        <input id="manualWord" aria-label="Your word" placeholder="Your word" maxlength="40" required>
+        <div id="manualMatches"></div>
+        <input id="manualReading" aria-label="Reading (optional)" placeholder="Reading (optional)" maxlength="60">
+        <input id="manualMeaning" aria-label="Meaning (optional)" placeholder="Meaning (optional)" maxlength="160">
+        <small id="manualStatus" role="status"></small>
+        <button id="manualSave" type="submit">Save to Gallery</button>
+      </form>
     </dialog>
     <dialog id="ocr" aria-labelledby="ocrTitle">
       <div class="sheetHead">
@@ -439,6 +472,8 @@
           <div class="row">
             <button id="json">JSON</button><button id="words">Word list</button>
           </div>
+          <div class="row"><button id="secureBackup">Encrypted backup</button><button id="restoreBackup">Import JSON</button></div>
+          <p>Includes photos and custom labels. Other downloads and folder copies are unencrypted.</p>
           <button id="folder">Choose backup folder</button>
           <button id="disconnect" hidden>Stop folder copies</button>
           <p>

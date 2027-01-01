@@ -76,3 +76,22 @@ test("letterbox coordinates, focus and clipped crops", () => {
   const pixels = tensor(new Uint8ClampedArray(416 * 416 * 4));
   assert.ok(Math.abs(pixels[0] + 103.53 / 57.375) < 1e-6);
 });
+test("two views can agree on an everyday word and abstain on a disputed tap", () => {
+  const { pair } = vocabulary(kg);
+  const cup = { label: 41, confidence: 0.65 };
+  const a = recognize(scores({ カップ: 0.16 }), v, [], cup);
+  const b = recognize(scores({ カップ: 0.11, コーヒーマグ: 0.17 }), v, [], cup);
+  assert.equal(pair(a, b, true).index, index("カップ"));
+  const disputed = recognize(scores({ 猫: 0.15, カップ: 0.04 }), v, [], cup);
+  assert.equal(pair(disputed, disputed, true).index, -1);
+  assert.equal(pair(disputed, disputed, false).index, index("猫"));
+});
+test("private examples need two matching views and never create an automatic label", () => {
+  const { pair } = vocabulary(kg);
+  const e = { uid: "local:" + crypto.randomUUID(), vector: v };
+  const a = recognize(scores({ 猫: 0.04 }), v, [e]);
+  const b = recognize(scores({ 猫: 0.04 }), v, []);
+  assert.equal(pair(a, b, true).own, "");
+  assert.equal(pair(a, a, true).own, e.uid);
+  assert.equal(pair(a, a, true).index, -1);
+});

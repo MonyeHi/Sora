@@ -1,3 +1,4 @@
+import { localID, validLabel } from "./personal.ts";
 import { migrateScans, statusOf, type State, type Memory } from "./learning.ts";
 import type { Concept } from "./knowledge.ts";
 // Atlas photos live in IndexedDB under picture:/labeled: keys, separate
@@ -56,8 +57,9 @@ export function restoreMissing(state: State, pack: any) {
   const additions: State = {};
   for (const [uid, m] of Object.entries(pack.state) as [string, Memory][]) {
     if (
-      !/^word:\d+:sense:\d+$/.test(uid) ||
+      (!/^word:\d+:sense:\d+$/.test(uid) && !localID(uid)) ||
       !m ||
+      (localID(uid) ? !validLabel(m.own) : m.own !== undefined) ||
       ![m.mastery, m.confidence, m.last_day, m.half_life, m.encounters].every(
         Number.isFinite,
       ) ||
@@ -69,29 +71,31 @@ export function restoreMissing(state: State, pack: any) {
       !Number.isSafeInteger(m.encounters) ||
       m.encounters < 0 ||
       Object.entries(m).some(([k, v]) =>
-        k === "trash"
-          ? !v ||
-            typeof v !== "object" ||
-            Array.isArray(v) ||
-            Object.entries(v).some(
-              ([language, item]) =>
-                !["ja", "en"].includes(language) ||
-                !Number.isFinite(item?.at) ||
-                !Array.isArray(item?.scans) ||
-                item.scans.some((x: unknown) => !Number.isFinite(x)),
-            )
-          : k === "langScans"
+        k === "own"
+          ? !validLabel(v)
+          : k === "trash"
             ? !v ||
               typeof v !== "object" ||
-              Object.entries(v as object).some(
-                ([lang, times]) =>
-                  !["ja", "en"].includes(lang) ||
-                  !Array.isArray(times) ||
-                  times.some((x) => !Number.isFinite(x)),
+              Array.isArray(v) ||
+              Object.entries(v).some(
+                ([language, item]) =>
+                  !["ja", "en"].includes(language) ||
+                  !Number.isFinite(item?.at) ||
+                  !Array.isArray(item?.scans) ||
+                  item.scans.some((x: unknown) => !Number.isFinite(x)),
               )
-            : typeof v !== "boolean" &&
-              typeof v !== "string" &&
-              !Number.isFinite(v),
+            : k === "langScans"
+              ? !v ||
+                typeof v !== "object" ||
+                Object.entries(v as object).some(
+                  ([lang, times]) =>
+                    !["ja", "en"].includes(lang) ||
+                    !Array.isArray(times) ||
+                    times.some((x) => !Number.isFinite(x)),
+                )
+              : typeof v !== "boolean" &&
+                typeof v !== "string" &&
+                !Number.isFinite(v),
       )
     )
       throw Error("Invalid learning record in backup");
@@ -119,8 +123,7 @@ export async function writeCopies(
 }
 
 const point = (v: any) =>
-  v === undefined ||
-  (!!v && Number.isFinite(v.x) && Number.isFinite(v.y));
+  v === undefined || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y));
 /** Validated atlas photos from a backup pack, keyed by concept UID. */
 export function restorePhotos(pack: any): Record<string, PhotoRecord> {
   const photos = pack?.photos ?? {};
@@ -128,10 +131,12 @@ export function restorePhotos(pack: any): Record<string, PhotoRecord> {
     throw Error("Invalid photos in backup");
   for (const [uid, photo] of Object.entries(photos) as [string, any][]) {
     if (
-      !/^word:\d+:sense:\d+$/.test(uid) ||
+      (!/^word:\d+:sense:\d+$/.test(uid) && !localID(uid)) ||
       !photo ||
       typeof photo.url !== "string" ||
-      !photo.url.startsWith("data:image/") ||
+      !/^data:image\/(?:jpeg|png|webp);base64,[a-zA-Z0-9+/]+=*$/.test(
+        photo.url,
+      ) ||
       !Number.isFinite(photo.at) ||
       !point(photo.bubble) ||
       !point(photo.focus) ||

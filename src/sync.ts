@@ -1,3 +1,4 @@
+import {graphState} from "./personal.ts";
 import type { State, Memory } from "./learning.ts";
 import { readLocal, storeLocal } from "./evidence.ts";
 const equal = (a: unknown, b: unknown) =>
@@ -87,13 +88,13 @@ export function syncHistory(
   ) => {
     const key = "history-base:" + owner;
     const base = (await readLocal<State>(db, key)) ?? {};
-    const local = structuredClone(state);
+    const local = structuredClone(graphState(state));
     const remote = await post({ owner });
     const merged = reconcile(base, local, remote.state);
     if (!equal(remote.state, merged))
       await post({ owner, version: remote.version, state: merged });
     // Preserve activity that occurred while the upload was in flight.
-    Object.assign(state, reconcile(local, state, merged));
+    Object.assign(state, reconcile(local, graphState(state), merged));
     await persist();
     await storeLocal(db, key, merged);
   };

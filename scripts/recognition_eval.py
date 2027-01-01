@@ -61,7 +61,7 @@ assert samples
 options = ort.SessionOptions()
 options.intra_op_num_threads = 3
 model = ort.InferenceSession(
-    "public/image.onnx", options, providers=["CPUExecutionProvider"]
+    b"".join((Path("public") / chunk).read_bytes() for chunk in json.loads(Path("public/image-model.json").read_text())["chunks"]), options, providers=["CPUExecutionProvider"]
 )
 
 

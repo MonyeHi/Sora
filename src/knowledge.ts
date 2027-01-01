@@ -1,6 +1,6 @@
 import { asset, studyPack } from "./pack.ts";
 export type Concept = {
-  id: string;
+  id?: string;
   uid: string;
   name: string;
   english: string;
@@ -13,9 +13,9 @@ export type Concept = {
   kind: string;
   temporal: boolean;
   utility: number;
-  offset: number;
+  offset?: number;
   affix: string[];
-  links: { uid: string; name: string; type: string }[];
+  links: { uid: string; name: string; type?: string }[];
   phrase?: string;
 };
 export const knowledge = async (): Promise<Concept[]> =>

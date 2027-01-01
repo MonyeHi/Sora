@@ -133,6 +133,7 @@ export function cloudReader(
     const words = " " + value.replace(/[^a-z0-9]+/g, " ").trim() + " ";
     const seen = new Set<string>();
     const found = kg
+      .filter(r=>r.kind!=="personal")
       .map((r) => {
         const term = r.english
           ?.toLowerCase()

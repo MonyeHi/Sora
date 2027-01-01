@@ -120,7 +120,7 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     };
     status.textContent = "";
     if (!text) return;
-    if (signedIn()) {
+    if (signedIn() && word?.kind!=="personal") {
       const source = word && !parts && lang === "ja" ? word.name : text;
       const excerpt = source.length > 22 ? source.slice(0, 22) + "…" : source;
       cloudAction.textContent = t("Cloud voice") + " · " + excerpt;

@@ -14,6 +14,7 @@ export type Action =
   | "quiz-right"
   | "quiz-wrong";
 export type Memory = {
+  own?: import("./personal.ts").OwnLabel;
   mastery: number;
   confidence: number;
   encounters: number;
@@ -172,7 +173,7 @@ export function exportYomu(state: State, kg: Concept[], now = new Date()) {
   const stamp = `${now.getTime()}-yomu_local_sora`;
   const iso = now.toISOString();
   const rows = kg
-    .filter((r) => state[r.uid])
+    .filter((r) => state[r.uid] && !state[r.uid].own)
     .map((r) => {
       const m = state[r.uid];
       const data: Record<string, unknown> = {
@@ -293,7 +294,7 @@ export function importYomu(state: State, kg: Concept[], pack: any): number {
   return n;
 }
 export function quizChoices(r: Concept, kg: Concept[], rand = Math.random) {
-  const pool = kg.filter((x) => x.uid !== r.uid && x.meaning !== r.meaning);
+  const pool = kg.filter((x) => x.kind!=="personal" && x.uid !== r.uid && x.meaning !== r.meaning);
   const picks: Concept[] = [];
   while (picks.length < 2 && pool.length)
     picks.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);

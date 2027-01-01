@@ -1,3 +1,5 @@
+import {manualRecord} from "./manual.ts";
+import {loadPersonal} from "./personal.ts";
 import { syncHistory } from "./sync.ts";
 import { connectAccount } from "./retry.ts";
 import { cloudReader } from "./cloud.ts";
@@ -26,7 +28,7 @@ import { navigation } from "./navigation.ts";
 import { capture, composite } from "./composition.ts";
 import { gallery } from "./gallery.ts";
 import { readLocal, storeLocal } from "./evidence.ts";
-import { seal, unlock, type Vault } from "./vault.ts";
+import { protectBackup,openBackup,isProtected,seal, unlock, type Vault } from "./vault.ts";
 import { restoreMissing, restorePhotos, type Folder } from "./backups.ts";
 import { crops } from "./grounding.ts";
 import { pullArchive } from "./github.ts";
@@ -70,6 +72,7 @@ async function run() {
     state = await load(db),
     kg = await knowledge(),
     usageBySense = await usage();
+  loadPersonal(kg,state);
   const policy = {
     profiles: await (
       await fetch(import.meta.env.BASE_URL + "profiles.json")
@@ -92,8 +95,8 @@ async function run() {
     lastReport = text;
     el("#backup").textContent = t(text);
   };
-  const persist = () =>
-    save(db, state, kg, report).catch((e) => {
+  const persist = (purge?:string[]) =>
+    save(db, state, kg, report, purge).catch((e) => {
       report("Save failed. " + String(e));
       throw e;
     });
@@ -150,19 +153,24 @@ async function run() {
     report("Folder copies stopped. Existing files preserved.");
   };
   for (const [id, name] of [
+    ["secureBackup","yobina-learning.json"],
     ["json", "yobina-learning.json"],
     ["words", "yobina-words.txt"],
   ]) {
     el("#" + id).onclick = async () => {
-      const body = await readLocal<string>(db, name);
+      let body = await readLocal<string>(db, name);
       if (!body) return report("No backup available.");
+      if(id==="secureBackup"){
+        const pass=await backupPassword(false);if(!pass)return;
+        try{body=await protectBackup(body,pass)}catch{return report("Couldn’t save · Try again")}
+      }
       const link = document.createElement("a");
       link.href = URL.createObjectURL(
         new Blob([body], {
-          type: id === "json" ? "application/json" : "text/plain;charset=utf-8",
+          type: id !== "words" ? "application/json" : "text/plain;charset=utf-8",
         }),
       );
-      link.download = name;
+      link.download = id==="secureBackup"?"yobina-encrypted.json":name;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     };
@@ -184,6 +192,25 @@ async function run() {
   };
   const exit = el<HTMLButtonElement>("#exit");
   const nav = navigation(video, exit);
+  const lock=el<HTMLDialogElement>("#backupLock"), password=el<HTMLInputElement>("#lockPassword"),confirmPass=el<HTMLInputElement>("#lockConfirm");
+  function backupPassword(restore:boolean){
+    return new Promise<string>(resolve=>{
+      confirmPass.hidden=restore;confirmPass.required=!restore;
+      password.autocomplete=restore?"current-password":"new-password";
+      el("#lockSubmit").textContent=t(restore?"Restore":"Download");
+      el("#lockError").textContent="";
+      lock.returnValue="";
+      el<HTMLFormElement>("#lockForm").onsubmit=e=>{
+        if(!restore&&password.value!==confirmPass.value){e.preventDefault();el("#lockError").textContent=t("Passwords do not match.")}
+      };
+      lock.onclose=()=>{
+        const value=lock.returnValue==="ok"?password.value:"";
+        password.value=confirmPass.value="";
+        resolve(value)
+      };
+      nav.show(lock)
+    })
+  }
   const ask = confirmations(nav.show);
   connectAccount(ask,syncHistory(db,state,persist));
   installer.connect(nav.show);
@@ -260,18 +287,25 @@ async function run() {
     a.click();
     URL.revokeObjectURL(a.href);
   };
-  el("#import").onclick = () => el<HTMLInputElement>("#importfile").click();
+  el("#restoreBackup").onclick = el("#import").onclick = () => el<HTMLInputElement>("#importfile").click();
   el<HTMLInputElement>("#importfile").onchange = async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];
+    (e.target as HTMLInputElement).value="";
     if (!f) return;
     try {
-      const data = JSON.parse(await f.text());
+      let data=JSON.parse(await f.text());
+      if(isProtected(data)){
+        const pass=await backupPassword(true);if(!pass)return;
+        try{data=await openBackup(data,pass)}catch{el("#sync").textContent=t("Wrong passphrase or damaged backup.");return}
+      }
       let n: number;
       if (["yobina-learning", "sora-learning"].includes(data.format)) {
+        const photos=restorePhotos(data);
         n = restoreMissing(state, data);
+        loadPersonal(kg,state);
         // Restore atlas photos that are missing here (new origin);
         // never overwrite a photo already on this device.
-        for (const [uid, photo] of Object.entries(restorePhotos(data)))
+        for (const [uid, photo] of Object.entries(photos))
           if (!(await readLocal(db, "picture:" + uid)))
             await storeLocal(db, "picture:" + uid, photo);
       } else n = importYomu(state, kg, data);
@@ -338,7 +372,7 @@ async function run() {
     clean.trash![lang] = { at: day(), scans: [...scans] };
     remove.disabled = true;
     try {
-      await save(db, { ...state, [uid]: clean }, kg, report, uid);
+      await save(db, { ...state, [uid]: clean }, kg, report);
       state[uid] = clean;
       album.render();
       album.renderTrash();
@@ -370,7 +404,7 @@ async function run() {
     lang: string,
     target: HTMLElement,
   ) => {
-    if (!signedIn()) return;
+    if (!signedIn() || current?.kind==="personal") return;
     voice.stop();
     translate(source, lang, target, el("#speechStatus"));
   };
@@ -392,17 +426,21 @@ async function run() {
     const index = kg.indexOf(r);
     el<HTMLDetailsElement>("#more").open = false;
     const entry = usageBySense[r.uid];
-    el("#kind").textContent = english ? "EN" : r.level || "日本語";
+    const custom=r.kind==="personal";
+    el(".exampleTitle").hidden=!entry?.examples?.length;
+    el("#quizbtn").hidden=custom&&!r.meaning;
+    if(custom)el("#recognitionFeedback").hidden=true;
+    el("#kind").textContent = custom?t("My word"):english ? "EN" : r.level || "日本語";
     el("#headword").lang = english ? "en" : "ja";
     el("#surface").textContent = label(r);
     el("#reading").textContent =
       english || r.reading === r.name ? "" : r.reading;
     el("#meaning").lang = secondary();
     el("#meaning").textContent =
-      locale === "zh" && entry?.zh ? entry.zh : english ? japanese(r) : r.meaning;
+      custom?r.meaning:locale === "zh" && entry?.zh ? entry.zh : english ? japanese(r) : r.meaning;
     const list = el("#sentences");
     list.replaceChildren();
-    for (const [ja, en, zh, parts] of entry.examples) {
+    for (const [ja, en, zh, parts] of entry?.examples??[]) {
       const button = document.createElement("button"),
         line = document.createElement("span"),
         translation = document.createElement("small");
@@ -591,12 +629,12 @@ async function run() {
       seen.add(r.english);
       title.lang = english ? "en" : "ja";
       title.textContent = label(r);
-      subtitle.textContent = english
+      subtitle.textContent = r.kind==="personal"?r.meaning||t("My word"):english
         ? locale === "zh"
-          ? usageBySense[r.uid].zh
+          ? usageBySense[r.uid]?.zh??r.meaning
           : r.name
         : locale === "zh" && usageBySense[r.uid]?.zh
-          ? usageBySense[r.uid].zh
+          ? usageBySense[r.uid]?.zh??r.meaning
           : r.meaning.split(",")[0].split(" (")[0];
       btn.append(title, subtitle);
       btn.onclick = () => {
@@ -673,6 +711,41 @@ async function run() {
       : t("Drag to position · Photos off");
     paint();
   }
+  let manualPhoto=false;
+  // Imported photos are shown with contain bars on screen, but stored without them.
+  function photoPin(p:{x:number;y:number},screen:boolean){
+    if(!(source instanceof HTMLImageElement))return p;
+    const ratio=(source.naturalWidth/source.naturalHeight)/(innerWidth/innerHeight);
+    const width=Math.min(1,ratio),height=Math.min(1,1/ratio);
+    const map=(n:number,scale:number)=>Math.min(1,Math.max(0,.5+(n-.5)*(screen?scale:1/scale)));
+    return {x:map(p.x,width),y:map(p.y,height)}
+  }
+  const manual=manualRecord(db,state,kg,memory,report,nav.show,canvas=>{
+    if(!source)return;
+    epoch++;pass=0;
+    if(source instanceof HTMLImageElement){
+      const scale=Math.min(1,1280/Math.max(source.naturalWidth,source.naturalHeight));
+      canvas.width=Math.max(1,Math.round(source.naturalWidth*scale));canvas.height=Math.max(1,Math.round(source.naturalHeight*scale));
+      canvas.getContext("2d")!.drawImage(source,0,0,canvas.width,canvas.height);
+      return placement?photoPin(placement,false):tap?{x:tap.x/view.width,y:tap.y/view.height}:{x:.5,y:.5}
+    }
+    if(placement){
+      canvas.width=still.width;canvas.height=still.height;
+      canvas.getContext("2d")!.drawImage(still,0,0);return {...placement}
+    }
+    capture(canvas,source);
+    return tap?{x:tap.x/view.width,y:tap.y/view.height}:{x:.5,y:.5};
+  },(r,canvas,p)=>{
+    reset();
+    still.width=canvas.width;still.height=canvas.height;
+    still.getContext("2d")!.drawImage(canvas,0,0);still.hidden=false;
+    if(source instanceof HTMLImageElement)capture(still,source);
+    manualPhoto=true;
+    placement=photoPin(p,true);document.body.classList.add("frozen");
+    picked=true;
+    tracks=merge([],[{index:kg.indexOf(r),score:1,context:0,x:0,y:0,size:1}],performance.now());
+    pause("Saved to Gallery");paint()
+  });
   stop.onclick = freeze;
   exit.onclick = () => finish(false);
   advance.onclick = () => finish(true);
@@ -689,8 +762,8 @@ async function run() {
         await album.saveView(
           kg[tracks[0].index],
           composite(still),
-          placement,
-          album.tags.checked ? placement : undefined,
+          manualPhoto?photoPin(placement!,false):placement,
+          album.tags.checked ? (manualPhoto?photoPin(placement!,false):placement) : undefined,
         );
         const { index, vector } = tracks[0];
         if (vector) await memory.remember(kg[index].uid, vector)?.catch(fail);
@@ -741,6 +814,7 @@ async function run() {
     previousItem = undefined;
     advance.hidden = true;
     misses = 0;
+    manualPhoto=false;
     placement = undefined;
     still.hidden = true;
     still.width = 0;
@@ -930,7 +1004,7 @@ async function run() {
       document.hidden ||
       !settings.hidden ||
       !album.sheet.hidden ||
-      dialog.open || document.getElementById("ocr")?.hasAttribute("open")
+      manual.open || dialog.open || document.getElementById("ocr")?.hasAttribute("open")
     )
       return;
     last = now;
@@ -1069,6 +1143,14 @@ async function run() {
       return;
     }
     if (locked || data.epoch !== epoch) return;
+    if(data.own && memory.active() && !placement){
+      const index=kg.findIndex(r=>r.uid===data.own && r.kind==="personal");
+      const m=state[data.own],lang=english?"en":"ja";
+      if(index>=0&&m?.own?.lang===lang&&m.langScans?.[lang]?.length){
+        suggest([{index,score:1},...data.choices].slice(0,3),data.boxes[0],data.proposalVector);
+        if(!choices.hidden)return;
+      }
+    }
     tracks = merge(tracks, data.hits, performance.now(), data.boxes);
     // Revisit previously collected senses even if the ranker hides known words.
     if (
@@ -1110,7 +1192,7 @@ async function run() {
     nav.leaveCamera();
     document.body.classList.remove("scanning");
     source = null;
-    el<HTMLButtonElement>("#readText").disabled = true;
+    el<HTMLButtonElement>("#addRecord").disabled = el<HTMLButtonElement>("#readText").disabled = true;
     reset();
     (video.srcObject as MediaStream | null)
       ?.getTracks()
@@ -1164,7 +1246,7 @@ async function run() {
         source = video;
       }
       status.textContent = t("Tap an object to focus");
-      el<HTMLButtonElement>("#readText").disabled = false;
+      el<HTMLButtonElement>("#addRecord").disabled = el<HTMLButtonElement>("#readText").disabled = false;
       requestAnimationFrame(frame);
     } catch (e) {
       if (main.hidden) {

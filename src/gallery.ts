@@ -79,7 +79,7 @@ export function gallery(
   usageBySense: Record<string, Usage>,
   neighbors: number[][],
   ask: Ask,
-  persist: () => Promise<void> = async () => {},
+  persist: (purge?:string[]) => Promise<void> = async () => {},
 ) {
   const sheet = el("album"),
     grid = el("cards"),
@@ -332,6 +332,7 @@ export function gallery(
     updateStats(found);
     const query = kana(search.value.trim());
     const matches = match(query);
+    if(query)for(const r of found)if(r.kind==="personal"&&kana([r.name,r.reading,r.meaning].join(" ")).includes(query))matches.set(r.uid,4);
     const rows = found.filter(
       (r) =>
         (order.value !== "favorite" || state[r.uid].favorite) &&
@@ -542,7 +543,7 @@ export function gallery(
       meaning.textContent =
         locale === "zh" && usageBySense[r.uid]?.zh
           ? usageBySense[r.uid].zh
-          : english
+          : english && r.kind!=="personal"
             ? ""
             : r.meaning.split(/,| \(/)[0];
       meaning.className = "gloss";
@@ -580,8 +581,7 @@ export function gallery(
           picture.replaceChildren(thumbnail(p, label(r)));
           // Legacy photos have the bubble burned in; clean photos get a
           // live bubble in the current study language at the dragged spot.
-          if (p.bubble) picture.append(bubbleOverlay(r, p.bubble));
-          else picture.append(bubbleOverlay(r, p.focus));
+          if (p.bubble || !p.clean) picture.append(bubbleOverlay(r, p.bubble??p.focus));
         })
         .catch(fail);
     return item;
@@ -590,8 +590,21 @@ export function gallery(
   // Recycle bin lives in Settings > Data & backups, not in the gallery.
   const trashSummary = el("trashSummary");
   const trashPanel = el("trashPanel");
+  async function forgetEmpty(r:Concept){
+    const m=state[r.uid];
+    if(m.trash||Object.values(m.langScans??{}).some(a=>a?.length))return;
+    await memory.remove(r.uid);
+    await replacePhoto(db,r);
+    if(m.own){delete state[r.uid];r.name=r.english=r.meaning=r.reading=""}
+    else{delete m.firstSeen;delete m.seenDay;delete m.sightings;delete m.lastSeen}
+  }
   async function renderTrash() {
-    purgeTrash(state);
+    const expired=purgeTrash(state);
+    for(const uid of expired){
+      const row=kg.find(r=>r.uid===uid);
+      if(row)await forgetEmpty(row);
+    }
+    if(expired.length)await persist(expired);
     const language = lang();
     const rows = kg
       .filter((r) => state[r.uid]?.trash?.[language])
@@ -665,9 +678,9 @@ export function gallery(
           const m = state[r.uid]; delete m.trash![language];
           const other = (m.langScans && Object.values(m.langScans).some((x)=>x?.length)) || Object.keys(m.trash!).length;
           if (!Object.keys(m.trash!).length) delete m.trash;
-          if (!other) { await memory.remove(r.uid).catch(()=>{}); await replacePhoto(db, r).catch(()=>{}); delete m.firstSeen; delete m.seenDay; delete m.sightings; delete m.lastSeen; }
+          if (!other) await forgetEmpty(r);
         }
-        await persist(); render(); renderTrash();
+        await persist(rows.map(r=>r.uid)); render(); renderTrash();
       };
       trashPanel.append(clear);
     }

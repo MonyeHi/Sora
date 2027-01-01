@@ -46,6 +46,7 @@ const categories: Record<number, string> = {
   6: "電車",
   7: "トラック",
   8: "船",
+  10: "消火栓",
   13: "ベンチ",
   14: "鳥",
   15: "猫",
@@ -68,9 +69,11 @@ const categories: Record<number, string> = {
   42: "フォーク",
   43: "ナイフ",
   44: "スプーン",
+  45: "碗",
   46: "バナナ",
   47: "林檎",
   48: "サンドイッチ",
+  49: "オレンジ",
   51: "人参",
   52: "ホットドッグ",
   53: "ピザ",
@@ -78,6 +81,7 @@ const categories: Record<number, string> = {
   55: "ケーキ",
   56: "椅子",
   57: "ソファ",
+  58: "鉢植え",
   59: "ベッド",
   60: "食卓",
   61: "トイレ",
@@ -98,7 +102,9 @@ const categories: Record<number, string> = {
 };
 // A portrait cannot establish kinship, social status or medical history.
 const studyOnly = new Set(
-  "師弟 死人 警視 力持ち 捜査官 研究員 盲 小説家 寮生 捨て子 子役 サウスポー 皇太后 塾長 勇士 名優 眼科医 高僧 教育者 遺児 坊ちゃん 管長 署長 住職 教頭 人気者 脇役 １年生 師範 早乙女 女流 親父 君子 戦友 家庭教師 原住民 会社員 浮浪者 寡婦 元帥 父子 文学者 イケ面 姫君 優等生 義姉 軟禁 左利き 空腹 腰痛 満腹 骨折 皮膚病".split(" "),
+  "師弟 死人 警視 力持ち 捜査官 研究員 盲 小説家 寮生 捨て子 子役 サウスポー 皇太后 塾長 勇士 名優 眼科医 高僧 教育者 遺児 坊ちゃん 管長 署長 住職 教頭 人気者 脇役 １年生 師範 早乙女 女流 親父 君子 戦友 家庭教師 原住民 会社員 浮浪者 寡婦 元帥 父子 文学者 イケ面 姫君 優等生 義姉 軟禁 左利き 空腹 腰痛 満腹 骨折 皮膚病".split(
+    " ",
+  ),
 );
 export function observable(r: Concept) {
   return eligible(r) && !studyOnly.has(r.name);
@@ -146,7 +152,9 @@ export function vocabulary(kg: Concept[]) {
       if (prior === undefined || scores[i] > scores[prior])
         winners.set(root, i);
     }
-    const detected = det ? (names.get(categories[det.label]) ?? -1) : -1;
+    const detected = det
+      ? (parent[names.get(categories[det.label]) ?? -1] ?? -1)
+      : -1;
     const shortlist: Choice[] = [];
     const offer = (index: number, score: number) => {
       if (shortlist.length >= 4 && score <= shortlist[3].score) return;
@@ -161,19 +169,24 @@ export function vocabulary(kg: Concept[]) {
           : 0;
       offer(index, scores[child] + bonus);
     }
-    let personal = -1,
+    let own = "",
+      personal = -1,
       similarity = -1,
       runner = -1;
     for (const e of examples) {
       const i = ids.get(e.uid);
-      if (i === undefined || parent[i] < 0 || e.vector.length !== vector.length)
+      if (
+        (i === undefined ? !e.uid.startsWith("local:") : parent[i] < 0) ||
+        e.vector.length !== vector.length
+      )
         continue;
       let dot = 0;
       for (let j = 0; j < vector.length; j++) dot += e.vector[j] * vector[j];
       if (dot > similarity) {
         runner = similarity;
         similarity = dot;
-        personal = i;
+        personal = i ?? -1;
+        own = i === undefined ? e.uid : "";
       } else runner = Math.max(runner, dot);
     }
     const first = shortlist[0],
@@ -208,9 +221,16 @@ export function vocabulary(kg: Concept[]) {
           ? best
           : first.index
         : -1;
+    // Two views must agree on a candidate before the user can select it.
+    // A near miss can be offered, but cannot become an automatic label here.
     const suggestions = shortlist.filter(
-      (c) => scores[winners.get(c.index)!] >= kg[c.index].threshold,
+      (c) =>
+        scores[winners.get(c.index)!] >=
+        Math.max(0.085, kg[c.index].threshold - 0.015),
     );
+    const evidence = detected >= 0 ? scores[winners.get(detected)!] : 0;
+    if (det && det.confidence >= 0.4 && evidence >= 0.075)
+      suggestions.unshift({ index: detected, score: evidence });
     if (personal >= 0 && similarity >= 0.8 && similarity - runner >= 0.04) {
       const evidence = scores[winners.get(parent[personal])!];
       if (
@@ -224,6 +244,11 @@ export function vocabulary(kg: Concept[]) {
     }
     return {
       index,
+      own: similarity >= 0.82 && similarity - runner >= 0.05 ? own : "",
+      detected,
+      raw,
+      confidence: det?.confidence ?? 0,
+      evidence,
       score: index >= 0 ? scores[winners.get(parent[index])!] : 0,
       choices: suggestions
         .filter(
@@ -232,5 +257,49 @@ export function vocabulary(kg: Concept[]) {
         .slice(0, 3),
     };
   }
-  return { recognize, tier, parent, members };
+  type Result = ReturnType<typeof recognize>;
+  function pair(a: Result, b: Result, tapped: boolean) {
+    const choices = b.choices.filter((c) =>
+      a.choices.some((p) => p.index === c.index),
+    );
+    const d = b.detected;
+    let index = -1;
+    if (a.index >= 0 && a.index === b.index) index = a.index;
+    else if (
+      a.index >= 0 &&
+      b.index >= 0 &&
+      parent[a.index] === parent[b.index] &&
+      d === parent[b.index]
+    )
+      index = d;
+    if (
+      d >= 0 &&
+      a.detected === d &&
+      tapped &&
+      Math.min(a.confidence, b.confidence) >= 0.4 &&
+      Math.min(a.evidence, b.evidence) >= kg[d].threshold
+    ) {
+      if (
+        parent[a.index] === d ||
+        parent[b.index] === d ||
+        (Math.min(a.evidence, b.evidence) >= 0.11 &&
+          a.raw - a.evidence < 0.015 &&
+          b.raw - b.evidence < 0.015)
+      ) {
+        if (parent[index] !== d) index = d;
+      } else if (index >= 0 && choices.some((c) => c.index === d)) index = -1;
+    }
+    if (
+      tapped &&
+      index >= 0 &&
+      d >= 0 &&
+      a.detected === d &&
+      parent[index] !== d &&
+      b.confidence >= 0.4 &&
+      Math.max(a.raw, b.raw) < 0.16
+    )
+      index = -1;
+    return { index, choices, own: a.own && a.own === b.own ? a.own : "" };
+  }
+  return { recognize, pair, tier, parent, members };
 }

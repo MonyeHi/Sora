@@ -69,7 +69,7 @@ export function navigation(camera: HTMLElement, exit: HTMLButtonElement) {
         e.touches.length === 1 &&
         stack.length &&
         !(e.target as Element).closest(
-          ".tag,#ocrPreview,input:not([type=checkbox]),textarea",
+          ".tag,#manualStage,#ocrPreview,input:not([type=checkbox]),textarea",
         )
           ? e.touches[0]
           : undefined;

@@ -57,6 +57,27 @@ System|跟随系统|システム設定
 Light|浅色|ライト
 Dark|深色|ダーク
 Cloud OCR|云端识字|クラウド読取
+Encrypted backup|加密备份|暗号化バックアップ
+Includes photos and custom labels. Other downloads and folder copies are unencrypted.|含照片和自定义标签。其他下载和文件夹副本未加密。|写真と個人ラベルを含みます。他のダウンロードとフォルダのコピーは暗号化されません。
+Use a separate passphrase of at least 12 characters. It cannot be recovered.|请使用单独的至少 12 位密码，丢失后无法找回。|専用の12文字以上のパスフレーズをご使用ください。復元はできません。
+Backup passphrase|备份密码|バックアップのパスフレーズ
+Confirm passphrase|确认备份密码|パスフレーズの確認
+Download|下载|ダウンロード
+Wrong passphrase or damaged backup.|密码错误或备份已损坏。|パスフレーズが違うか、バックアップが破損しています。
+Add a word|添加单词|単語を追加
+Your word|输入单词|単語を入力
+My word|我的单词|自分の単語
+Reading (optional)|读音（选填）|読み方（任意）
+Meaning (optional)|释义（选填）|意味（任意）
+Save to Gallery|保存到图鉴|ギャラリーに保存
+Saved to Gallery|已保存到图鉴|ギャラリーに保存しました
+Tap or drag to place the pin|点按或拖动定位|タップまたはドラッグで位置を指定
+Check the word and try again.|请检查单词后重试。|入力を確認してください。
+Private label · Included in local backups|私人标签 · 包含在本地备份中|個人ラベル · 端末のバックアップに含まれます
+Link to existing word|关联现有单词|既存の単語にリンク
+Photos off|不保存照片|写真保存オフ
+Tagged photo|带标签照片|ラベル付き写真
+Photo without tag|无标签照片|ラベルなしの写真
 Read text|识别文字|文字を読む
 Read on device|本机识别|端末で読み取る
 Drag to crop|拖动裁剪|ドラッグで切り抜き

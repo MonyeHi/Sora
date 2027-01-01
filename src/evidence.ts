@@ -44,28 +44,29 @@ export function save(
   state: State,
   kg: Concept[],
   report: (msg: string) => void,
-  removeScan?: string,
+  purge?: string[],
+  newPhoto?: { uid: string; photo: import("./backups.ts").PhotoRecord },
 ) {
   const pending = structuredClone(state);
   return new Promise<void>((resolve, reject) => {
     const tx = db.transaction("memory", "readwrite", { durability: "strict" });
     const store = tx.objectStore("memory");
-    if (removeScan) {
-      store.delete("picture:" + removeScan);
-      store.delete("labeled:" + removeScan);
-    }
+    if (newPhoto) store.put(newPhoto.photo, "picture:" + newPhoto.uid);
     const prior = store.get("state");
     const keys = store.getAllKeys();
     const values = store.getAll();
     let files: ReturnType<typeof snapshots>;
     values.onsuccess = () => {
       const merged = { ...prior.result, ...pending };
+      // Explicitly purged personal entries cannot be merged back from prior storage.
+      for (const id of purge ?? [])
+        if (id.startsWith("local:") && !pending[id]) delete merged[id];
       // Atlas photos ride along in the JSON backup (clean picture:
       // wins over a legacy labeled: copy), so an origin move keeps them.
       const photos: Record<string, any> = {};
       (keys.result as string[]).forEach((key, i) => {
         const uid = String(key).replace(/^(picture|labeled):/, "");
-        if (uid === key || uid === removeScan) return;
+        if (uid === key) return;
         if (String(key).startsWith("picture:") || !photos[uid])
           photos[uid] = values.result[i];
       });
