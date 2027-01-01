@@ -5,33 +5,9 @@
   font-display: swap;
 }
 :root {
-  --paper: #faf8f4;
-  --surface: #fffefa;
-  --wash: #f2efe9;
-  --ink: #202729;
-  --muted: #62686a;
-  --accent: #de502c;
-  --sora-orange: #e75734;
-  --camera: #ff7045;
-  --on-camera: #26160f;
-  --rust: #a9381e;
-  --edge: #e4e0d8;
-  --danger: #ab372c;
-  --ui:
-    "DM Sans", system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP",
-    sans-serif;
-  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
-  --space: clamp(16px, 5vw, 24px);
-  --radius: 18px;
-  --quick: 140ms;
-  --enter: 240ms;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  font: 15px/1.52 var(--ui);
+  font: var(--type-body) / 1.52 var(--ui);
   color: var(--ink);
   background: var(--paper);
-}
-:root:lang(zh) {
-  --ui: "DM Sans", system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif;
 }
 :lang(ja) {
   font-family:
@@ -39,7 +15,7 @@
 }
 header b {
   font-family: system-ui, sans-serif;
-  color: #19191b;
+  color: var(--ink);
 }
 header b svg {
   color: var(--sora-orange);
@@ -66,8 +42,8 @@ header button,
 }
 .pageBar h2,
 h1 {
-  letter-spacing: -0.045em;
-  font-weight: 730;
+  letter-spacing: var(--title-tracking);
+  font-weight: var(--title-weight);
 }
 :lang(zh) h1,
 :lang(ja) h1 {
@@ -83,7 +59,7 @@ h1 {
   border-radius: var(--radius);
 }
 #prefs h3 {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 #prefs select,
 #prefs button:not(.pageBar button),
@@ -97,16 +73,16 @@ dialog button {
 #accept,
 :is(#photos, #tags, #remember):checked {
   background: var(--ink);
-  color: white;
+  color: var(--paper);
 }
 :is(#photos, #tags, #remember):checked:before {
-  color: white;
+  color: var(--paper);
 }
 #start,
 #choose {
   min-height: 54px;
   border-radius: 16px;
-  font-size: 16px;
+  font-size: var(--type-control);
   font-weight: 650;
 }
 button,
@@ -114,8 +90,6 @@ select,
 input,
 summary {
   transition:
-    background var(--quick),
-    color var(--quick),
     box-shadow var(--quick),
     scale var(--quick) var(--ease);
 }
@@ -135,13 +109,13 @@ summary {
   gap: 7px;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 #install[data-state="ready"]:before {
   display: inline-block;
 }
 #refresh {
-  font-size: 13px;
+  font-size: var(--type-caption);
   min-height: 36px;
   color: var(--rust);
 }
@@ -171,7 +145,7 @@ summary {
   background: var(--edge);
 }
 #labels .tag button {
-  color: #19191b;
+  color: var(--ink);
 }
 html:has(dialog[open]) {
   overflow: hidden;
@@ -180,7 +154,7 @@ html:has(dialog[open]) {
 dialog {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 24px 90px #1b232933;
+  box-shadow: 0 24px 90px var(--shadow);
   border-radius: 24px;
   --pad: var(--space);
   overscroll-behavior: contain;
@@ -188,7 +162,7 @@ dialog {
   max-height: calc(100dvh - 40px);
 }
 dialog::backdrop {
-  background: #14202233;
+  background: var(--backdrop);
   backdrop-filter: none;
 }
 .sheetHead {
@@ -234,7 +208,7 @@ dialog::backdrop {
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.045em;
-  background: #f9e7db;
+  background: var(--tint);
   color: var(--rust);
   padding: 5px 10px;
 }
@@ -268,7 +242,7 @@ dialog::backdrop {
 }
 #reading {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--type-control);
   font-weight: 450;
   letter-spacing: 0.035em;
 }
@@ -300,8 +274,8 @@ dialog::backdrop {
 #wordCard #foldPhoto[aria-expanded="true"] {
   position: absolute;
   z-index: 1;
-  background: #182022aa;
-  color: white;
+  background: var(--photo-control);
+  color: var(--photo-ink);
   backdrop-filter: blur(10px);
   border: none;
   min-height: 40px;
@@ -317,7 +291,7 @@ dialog::backdrop {
 #wordCard #foldPhoto {
   border: none;
   box-shadow: none;
-  font-size: 13px;
+  font-size: var(--type-caption);
   border-radius: 99px;
   padding: 8px 14px;
   min-height: 40px;
@@ -346,7 +320,7 @@ dialog::backdrop {
   margin: 20px 0 6px;
 }
 .exampleTitle h3 {
-  font-size: 14px;
+  font-size: var(--type-label);
   font-weight: 720;
 }
 .exampleTitle small {
@@ -376,7 +350,7 @@ dialog::backdrop {
 #sentences button small {
   display: block;
   font-weight: 420;
-  font-size: 14px;
+  font-size: var(--type-label);
   margin-top: 3px;
   overflow-wrap: anywhere;
 }
@@ -392,7 +366,7 @@ dialog::backdrop {
   padding: 0 0 6px;
 }
 #more summary {
-  font-size: 14px;
+  font-size: var(--type-label);
   list-style: none;
   padding: 16px 6px 12px 0;
   color: var(--muted);
@@ -419,7 +393,7 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 5px 10px;
-  font-size: 13px;
+  font-size: var(--type-caption);
   margin: 6px 0;
 }
 #photoPanel dt {
@@ -440,7 +414,7 @@ dialog::backdrop {
 }
 #confirmation p {
   margin: 10px 0 20px;
-  font-size: 15px;
+  font-size: var(--type-body);
   overflow-wrap: anywhere;
 }
 #confirmation form {
@@ -450,17 +424,17 @@ dialog::backdrop {
   flex-wrap: wrap;
 }
 #confirmation button {
-  font-size: 14px;
+  font-size: var(--type-label);
   font-weight: 600;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--control-radius);
   flex: 1 1 110px;
   min-height: 46px;
   padding: 10px;
 }
 #confirmation button.danger {
   background: var(--danger);
-  color: white;
+  color: var(--on-danger);
 }
 @keyframes rise {
   from {
@@ -511,25 +485,6 @@ dialog::backdrop {
     font-size: 12px;
   }
 }
-:root {
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #121516;
-  --surface: #1c2021;
-  --ink: #f4f1ea;
-  --edge: #3a4243;
-  --wash: #292e30;
-  --muted: #c0c9c9;
-  --accent: #ff805f;
-  --camera: #f17a50;
-  --rust: #ffa382;
-  --danger: #ff9385;
-}
-[data-theme="dark"] dialog::backdrop {
-  background: #0005;
-}
 [data-theme="dark"]
   :is(
     header b,
@@ -550,9 +505,6 @@ dialog::backdrop {
   ) {
   color: var(--ink);
 }
-[data-theme="dark"] :is(#accept, #known) {
-  color: var(--paper);
-}
 [data-theme="dark"]
   :is(
     #prefs input:not([type="checkbox"]),
@@ -571,9 +523,6 @@ dialog::backdrop {
 }
 [data-theme="dark"] :is(#photos, #tags, #remember):checked {
   background: var(--accent);
-}
-[data-theme="dark"] #kind {
-  background: #412d26;
 }
 [data-theme="dark"]
   :is(
@@ -654,7 +603,7 @@ dialog::backdrop {
 #wordCard {
   padding-bottom: max(14px, env(safe-area-inset-bottom));
   --pad: clamp(18px, 5.4vw, 26px);
-  box-shadow: 0 12px 54px #1115;
+  box-shadow: 0 12px 54px var(--shadow);
 }
 #wordCard .sheetHead {
   padding-block: 16px 8px;
@@ -677,7 +626,7 @@ dialog::backdrop {
   line-height: 1.22;
 }
 #reading {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .definition {
   display: flex;
@@ -686,7 +635,7 @@ dialog::backdrop {
   margin: 0 0 16px;
 }
 #meaning {
-  font-size: 16px;
+  font-size: var(--type-control);
   line-height: 1.48;
   margin: 0;
   color: var(--muted);
@@ -706,7 +655,7 @@ dialog::backdrop {
 }
 #sentences button {
   padding: 14px 0 12px;
-  transition: background-color 0.22s ease;
+  transition: background-color var(--enter) ease;
 }
 #sentences button > span {
   font-weight: 450;
@@ -721,12 +670,12 @@ dialog::backdrop {
 }
 #sentences button small {
   line-height: 1.45;
-  font-size: 14px;
+  font-size: var(--type-label);
 }
 #sentences .unit {
   transition:
-    color 0.15s,
-    background-color 0.15s;
+    color var(--quick),
+    background-color var(--quick);
   border-radius: 4px;
 }
 #sentences button {
@@ -744,7 +693,7 @@ dialog::backdrop {
   color: var(--rust);
 }
 #more summary {
-  font-size: 13px;
+  font-size: var(--type-caption);
   padding-bottom: 6px;
 }
 @media (max-width: 560px) {
@@ -799,19 +748,19 @@ dialog::backdrop {
 }
 @media (prefers-reduced-motion: no-preference) {
   #wordCard[open] {
-    animation: sheetIn 285ms cubic-bezier(0.18, 0.8, 0.24, 1);
+    animation: sheetIn var(--sheet-enter) var(--sheet-ease);
   }
   dialog[open]::backdrop {
-    animation: shade 0.24s ease;
+    animation: shade var(--enter) ease;
   }
   .page:not([hidden]) {
-    animation: pageIn 0.25s var(--ease);
+    animation: pageIn var(--enter) var(--ease);
   }
   .page:not([hidden]) .pageBody {
     animation: none;
   }
   #search:not([hidden]) {
-    animation: pageIn 0.18s var(--ease);
+    animation: pageIn var(--quick) var(--ease);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -844,7 +793,7 @@ dialog::backdrop {
 }
 [data-study="en"] #cards strong,
 [data-study="en"] #candidates b {
-  font-size: 16px;
+  font-size: var(--type-control);
   overflow-wrap: anywhere;
 }
 [data-study="en"] #sentences button > span {
@@ -858,8 +807,8 @@ dialog::backdrop {
   max-width: calc(100% - 90px);
 }
 #cloudSettings .accountRow {padding-top:10px;display:flex; align-items:center; justify-content:space-between;gap:12px}
-#cloudSettings strong {font-size:15px;overflow-wrap:anywhere}
-#prefs #cloudSettings #accountButton {width:auto;flex:none;min-height:44px;padding:8px 15px;color:var(--rust)}
+#cloudSettings strong {font-size: var(--type-body);overflow-wrap:anywhere}
+#prefs #cloudSettings #accountButton {width:auto;flex:none;min-height: var(--tap);padding:8px 15px;color:var(--rust)}
 #cloudSettings #accountHint {margin:8px 0 2px;color:var(--muted)}
 
 #meaning,
@@ -900,7 +849,7 @@ dialog::backdrop {
     display: none;
   }
   #gallery {
-    font-size: 13px;
+    font-size: var(--type-caption);
     padding-inline: 7px;
   }
 }
@@ -941,8 +890,8 @@ dialog::backdrop {
   height: 52px;
   margin: 0;
   padding: 10px 8px;
-  border-radius: 14px;
-  font-size: 15px;
+  border-radius: var(--control-radius);
+  font-size: var(--type-body);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -950,8 +899,8 @@ dialog::backdrop {
   width: auto;
   margin: 0;
   border: none;
-  background: color-mix(in srgb, var(--danger, #ab372c) 12%, transparent);
-  color: var(--danger, #ab372c);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
   box-shadow: none;
 }
 #detailBottomActions #deleteScan[hidden] {
@@ -974,7 +923,7 @@ html[data-study="zh"] .scene {
 #order {
   appearance: none;
   padding-right: 40px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23828b8a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: var(--select-chevron);
   background-repeat: no-repeat;
   background-size: 18px;
   background-position: right 13px center;
@@ -984,29 +933,13 @@ html[data-study="zh"] .scene {
   background-position: right 6px center;
   max-width: 140px;
 }
-[data-theme="dark"] :focus-visible {
-  outline-color: #c88168;
-}
-[data-theme="dark"] :is(#accept, #known) {
-  background: #713e31;
-  color: #ffede6;
-  border-color: #92533f;
-}
-[data-theme="dark"]
-  :is(#accept, #known):is(
-    :hover,
-    :active,
-    :focus-visible
-  ) {
-  background: #854734;
-}
 [data-theme="dark"]
   :is(header button, .pageBar button, .views button, #choose):is(
     :hover,
     :active,
     :focus-visible
   ) {
-  background: #303839;
+  background: var(--wash);
   color: var(--ink);
 }
 [data-theme="dark"] :is(input, select) {
@@ -1023,7 +956,7 @@ html[data-study="zh"] .scene {
   color: inherit;
 }
 :is(#prefs, #wordCard, #album) button.cloudVoice {
-  font-size: 13px;
+  font-size: var(--type-caption);
   line-height: 1.35;
   font-weight: 550;
   display: flex;
@@ -1044,10 +977,10 @@ html[data-study="zh"] .scene {
 [data-theme="dark"] #cards .picture .bubbleOverlay,
 [data-theme="dark"] #photoFrame .bubbleOverlay,
 [data-theme="dark"] .scene .sample {
-  color: #faf8f4;
-  background: #151b1df5;
-  border: 1px solid #ffffff45;
-  box-shadow: 0 2px 10px #0004;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--photo-edge);
+  box-shadow: 0 2px 10px var(--shadow);
 }
 [data-theme="dark"]
   :is(
@@ -1056,29 +989,29 @@ html[data-study="zh"] .scene {
     #photoFrame .bubbleOverlay small,
     #cards .picture .bubbleOverlay small
   ) {
-  color: #d3dada;
+  color: var(--muted);
 }
 [data-theme="dark"] #candidates button {
-  background: #303638;
+  background: var(--wash);
   color: var(--ink);
-  border-color: #495254;
+  border-color: var(--edge);
 }
 [data-theme="dark"] #candidates small {
   color: var(--muted);
 }
 [data-theme="dark"] :is(#next, footer:has(#next[hidden]) #stop) {
-  color: #fff3ee;
-  background: #753e2f;
-  border: 1px solid #ae6751;
+  color: var(--on-camera);
+  background: var(--camera);
+  border: 1px solid transparent;
 }
 [data-theme="dark"]
   :is(#again, #exit, footer:has(#next:not([hidden])) #stop) {
-  color: #fff;
-  background: #111819e6;
+  color: var(--photo-ink);
+  background: var(--photo-control);
 }
 [data-theme="dark"] .views button[aria-pressed="true"] {
   color: var(--ink);
-  background: #394345;
+  background: var(--edge);
 }
 [data-theme="dark"] #cards .picture .related {
   background: var(--paper);
@@ -1090,10 +1023,10 @@ html[data-study="zh"] .scene {
   border-color: var(--muted);
 }
 [data-theme="dark"] input::placeholder {
-  color: #aebbbc;
+  color: var(--muted);
 }
 [data-theme="dark"] #prefs input[type="checkbox"]:not(:checked) {
-  background: #536062;
+  background: var(--muted);
 }
 [data-theme="dark"] #prefs #forget,
 [data-theme="dark"] #prefs #forgetExamples {
@@ -1121,7 +1054,7 @@ html[data-study="zh"] .scene {
   min-height: 58px;
   padding-block: 12px;
   line-height: 1.5;
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 #prefs .group > label:has(input) {
   min-height: 54px;
@@ -1138,7 +1071,7 @@ html[data-study="zh"] .scene {
   margin: 0;
 }
 #prefs select {
-  min-height: 44px;
+  min-height: var(--tap);
   padding-left: 13px;
   max-width: 100%;
   border: 1px solid transparent;
@@ -1161,7 +1094,7 @@ html[data-study="zh"] .scene {
   align-items: stretch;
 }
 #prefs details input:not([type="file"]) {
-  min-height: 44px;
+  min-height: var(--tap);
   width: 100%;
   max-width: 100%;
   padding-inline: 12px;
@@ -1186,7 +1119,7 @@ html[data-study="zh"] .scene {
   height: 21px;
 }
 #previewText {
-  font-size: 14px;
+  font-size: var(--type-label);
   line-height: 1.55;
   font-weight: 500;
 }
@@ -1200,8 +1133,8 @@ html[data-study="zh"] .scene {
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   color: var(--danger);
   border: 1px solid color-mix(in srgb, var(--danger) 22%, transparent);
-  border-radius: 14px;
-  font-size: 14px;
+  border-radius: var(--control-radius);
+  font-size: var(--type-label);
   gap: 9px;
 }
 @media (max-width: 430px) {
@@ -1261,7 +1194,7 @@ html[data-study="zh"] .scene {
 #cards .picture .bubbleOverlay {
   padding: 6px 10px;
   line-height: 1.25;
-  font-size: 14px;
+  font-size: var(--type-label);
   gap: 5px;
 }
 #cards .picture .bubbleOverlay small {
@@ -1285,8 +1218,8 @@ html[data-study="zh"] .scene {
   padding: 0;
   border: none;
   z-index: 3;
-  background: #151b1dcc;
-  color: white;
+  background: var(--photo-control);
+  color: var(--photo-ink);
   backdrop-filter: blur(10px);
 }
 #wordCard #removePhoto,
@@ -1361,18 +1294,18 @@ html[data-study="zh"] .scene {
 }
 @media (hover: hover) {
   .launch #start:enabled:hover {
-    background: color-mix(in srgb, var(--camera) 90%, white);
+    background: color-mix(in srgb, var(--camera) 90%, var(--photo-ink));
   }
 }
 .launch #start:enabled:active {
-  background: color-mix(in srgb, var(--camera) 92%, black);
+  background: color-mix(in srgb, var(--camera) 92%, var(--on-camera));
 }
 .launch :is(#start, #choose) {
   flex: 1 1 0;
   padding-inline: 9px;
   min-height: 50px;
   gap: 7px;
-  border-radius: 14px;
+  border-radius: var(--control-radius);
 }
 #labels .tag button {
   align-items: baseline;
@@ -1407,10 +1340,10 @@ html[data-study="zh"] .scene {
   }
   #album #selectMode {
     padding-inline: 4px;
-    font-size: 13px;
+    font-size: var(--type-caption);
   }
   #album #order {
-    font-size: 13px;
+    font-size: var(--type-caption);
   }
   #album .pageBar {
     gap: 6px;
@@ -1426,9 +1359,9 @@ html[data-study="zh"] .scene {
  padding:0; border-radius:0; box-shadow:none
 }
 #prefs #cloudSettings summary {padding:14px 0; min-height:48px; font-weight:600}
-#prefs #cloudSettings form label { display:grid; gap:6px; padding:0; font-size:14px }
-#prefs #cloudSettings input {width:100%; min-width:0; font-size:16px; min-height:46px; padding:10px 12px}
-#prefs #cloudSettings button {min-height:44px; margin:0; padding:9px 12px}
+#prefs #cloudSettings form label { display:grid; gap:6px; padding:0; font-size: var(--type-label) }
+#prefs #cloudSettings input {width:100%; min-width:0; font-size: var(--type-control); min-height:46px; padding:10px 12px}
+#prefs #cloudSettings button {min-height: var(--tap); margin:0; padding:9px 12px}
 #prefs #cloudSettings .accountRow button {width:auto;flex-shrink:0}
 #prefs #cloudSettings p {margin:4px 0 8px; line-height:1.5}
 #prefs #cloudSettings details>button {margin-top:6px}
@@ -1441,28 +1374,28 @@ html[data-study="zh"] .scene {
 #addRecord {display:none}
 .scanning #addRecord {
  display:grid;place-items:center;position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;
- width:46px;height:46px;padding:0;border:1px solid #fff4;border-radius:50%;color:white;background:#17191bdd;z-index:5
+ width:46px;height:46px;padding:0;border:1px solid var(--photo-edge);border-radius:50%;color:var(--photo-ink);background:var(--photo-control);z-index:5
 }
 #addRecord svg {width:24px;height:24px}
 #manual {width:min(440px,94vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) var(--pad)}
 #manualStage {position:relative;max-width:100%;max-height:36dvh;width:auto;margin:0 auto 8px;touch-action:none;cursor:crosshair}
 #manualCanvas {width:100%;height:100%;display:block;border-radius:16px}
-#manualPin,#manualBubble {position:absolute;pointer-events:none;box-shadow:0 2px 8px #0003}
-#manualPin {background:var(--camera);border:2px solid white;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%)}
+#manualPin,#manualBubble {position:absolute;pointer-events:none;box-shadow:0 2px 8px var(--shadow)}
+#manualPin {background:var(--camera);border:2px solid var(--photo-ink);width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%)}
 #manualBubble {max-width:96%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:7px 12px;border-radius:13px;background:var(--surface);color:var(--ink);transform:translateX(-50%)}
 #manual>small {display:block;text-align:center}
 #manualForm {display:grid;gap:10px;margin-top:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
 #manualForm input {min-height:46px;width:100%;min-width:0;font:inherit;padding:10px 12px;background:var(--wash);color:var(--ink);border:1px solid var(--line);border-radius:12px}
 #manualMatches {display:flex;flex-wrap:wrap;gap:6px}
 #manualMatches:empty,#manual [hidden],.exampleTitle[hidden]{display:none}
-#manualMatches button {font-size:13px;min-height:38px;padding:6px 10px;white-space:normal;background:var(--wash);color:var(--ink)}
-#manual #manualSave {width:100%;min-height:46px;background:var(--camera);color:#191a1b;font-weight:650}
+#manualMatches button {font-size: var(--type-caption);min-height:38px;padding:6px 10px;white-space:normal;background:var(--wash);color:var(--ink)}
+#manual #manualSave {width:100%;min-height:46px;background:var(--camera);color:var(--on-camera);font-weight:650}
 #manual #manualSave:disabled {opacity:.5}
 .tag button,.bubbleOverlay {max-width:calc(100vw - 32px);overflow-wrap:anywhere}
 #manualForm,#lockForm {float:none;width:100%}
-#manualForm button,#lockForm button {width:auto;font-size:15px;min-height:42px}
+#manualForm button,#lockForm button {width:auto;font-size: var(--type-body);min-height:42px}
 #lockForm {display:grid;gap:12px}
-#lockForm input {width:100%;min-width:0;background:var(--wash);color:var(--ink);padding:12px;border-radius:12px;border:1px solid var(--line);font-size:16px}
+#lockForm input {width:100%;min-width:0;background:var(--wash);color:var(--ink);padding:12px;border-radius:12px;border:1px solid var(--line);font-size: var(--type-control)}
 #lockForm input[hidden]{display:none}
 #manualStage {width:min(100%,var(--stageWidth))}
-#manualMatches button {font-size:13px}
+#manualMatches button {font-size: var(--type-caption)}

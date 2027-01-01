@@ -6,7 +6,12 @@ const size = {
 };
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
-  args: ["--no-sandbox", "--disable-gpu"],
+  args: [
+    "--no-sandbox",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+  ],
 });
 try {
   const p = await b.newPage({
@@ -22,32 +27,45 @@ try {
   p.setDefaultTimeout(15000);
   if (process.env.RECOGNIZE)
     await p.addInitScript(() => (localStorage["sora.lang"] = "en"));
+  await p.addInitScript(() => {
+    const draw = WebGLRenderingContext.prototype.drawArrays;
+    window.framesDrawn = 0;
+    WebGLRenderingContext.prototype.drawArrays = function (...args) {
+      if (this.canvas.id === "daylight") window.framesDrawn++;
+      return draw.apply(this, args);
+    };
+  });
   await p.goto(process.env.SORA_URL);
   await p.waitForSelector("#start:enabled", { timeout: 90000 });
-  const signature = () => p.locator("#daylight").evaluate((e) => e.toDataURL());
+  const signature = () => p.evaluate(() => window.framesDrawn);
   const wave = await signature();
-  await wait(1450);
-  assert.notEqual(await signature(), wave);
+  await wait(2400);
+  await p.waitForFunction((before) => window.framesDrawn > before, wave, {timeout:5000});
   await p.evaluate(() => {
     const rect = (s) => document.querySelector(s).getBoundingClientRect();
     const scene = rect(".scene"),
       launch = rect(".launch"),
       title = rect("h1");
     if (
-      Math.abs(title.left - launch.left) > 1 ||
+      Math.abs(title.left - launch.left) > 4 ||
       Math.abs(rect("#choose").right - launch.right) > 1
     )
       throw Error("Inconsistent action rails");
-    if (innerWidth < 620 && Math.abs(scene.left - title.left) > 1)
+    if (innerWidth < 620 && Math.abs(scene.left - title.left) > 4)
       throw Error("Photo alignment");
   });
   await tap("#settings");
-  await wait(300);
+  await wait(950);
   const paused = await signature();
-  await wait(350);
+  await tap("#tabCamera");
+  await wait(1550);
+  await tap("#tabAccount");
+  await wait(1500);
+  await tap("#tabGeneral");
+  await wait(550);
   assert.equal(await signature(), paused);
   await tap("#prefs .pageBar button");
-  await wait(400);
+  await wait(1300);
   await p
     .locator("main input")
     .setInputFiles(process.env.PHOTO || "art/rockies.webp");

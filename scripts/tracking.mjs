@@ -117,6 +117,7 @@ try {
     window.uncertain = true;
   });
   await click("#settings");
+  await click("#tabCamera");
   await loc("#remember").check();
   await click("#prefs .pageBar button");
   await click("#start");
@@ -159,6 +160,7 @@ try {
   await page.waitForFunction(() => window.saved === 1);
   await click("#exit");
   await click("#settings");
+  await click("#tabCamera");
   await click("#forgetExamples");
   await click("#accept");
   await page.waitForFunction(() => window.saved === 0);
@@ -301,6 +303,7 @@ try {
   await depth(0);
   assert.equal(await loc("dialog[open]").count(), 0);
   await click("#settings");
+  await click("#tabCamera");
   assert.equal(await loc("#tags").isChecked(), true);
   await loc("#photos").uncheck();
   assert.equal(await loc("#tags").isVisible(), false);

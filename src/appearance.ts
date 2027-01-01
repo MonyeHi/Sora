@@ -20,9 +20,9 @@ export function appearance() {
             ? dark
               ? "#0c0e0f"
               : "#cccdca"
-            : dark
-              ? "#121516"
-              : "#faf8f4";
+            : getComputedStyle(document.documentElement)
+                .getPropertyValue("--paper")
+                .trim();
   }
   menu.onchange = () => {
     localStorage["sora.theme"] = menu.value;

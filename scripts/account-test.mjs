@@ -46,6 +46,7 @@ try {
   });
   await p.goto(process.env.SORA_URL);
   await p.click("#settings");
+  await p.click("#tabAccount");
   await p.click("#guestAuth summary");
   await p.fill("#loginEmail", "case@example.org");
   await p.fill("#loginPass", "example password");

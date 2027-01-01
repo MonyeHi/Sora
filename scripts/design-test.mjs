@@ -53,6 +53,7 @@ try {
   }
   await p.setViewportSize({ width: 320, height: 568 });
   await p.emulateMedia({ colorScheme: "dark" });
+  await tap("#tabAccount");
   await p.getByText("GitHub & Yomu", { exact: true }).click();
   assert.ok(
     await loc("#pull").evaluate(

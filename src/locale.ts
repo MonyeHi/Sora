@@ -1,6 +1,8 @@
 // Authored interface copy only. Never translate a user string or a KG identifier.
 const messages = new Map(
   `
+General|通用|一般
+Account & data|账户与数据|アカウント・データ
 Account|账户|アカウント
 If no code arrives, sign out first, then choose Email code.|如果未收到验证码，请先退出登录，再选择邮箱验证码。|コードが届かない場合はログアウトしてからメール認証を選んでください。
 Email code|邮箱验证码|メール認証
@@ -193,12 +195,12 @@ Interface|界面语言|表示言語
 Study language|学习语言|学習言語
 Gallery & privacy|图鉴与隐私|ギャラリーとプライバシー
 Save photos locally|在本机保存照片|端末に写真を保存
-Keep one photo per word. Turn off for a text-only Gallery.|每个词保留一张照片。关闭后图鉴只显示文字。|単語ごとに写真を1枚保存します。オフにすると文字だけ表示します。
+Save one photo per word, or turn off to keep words only.|每个词保留一张照片。关闭后图鉴只显示文字。|単語ごとに写真を1枚保存します。オフにすると文字だけ表示します。
 Include word tag|在照片上添加单词标签|単語タグを入れる
 Personal visual memory|个人视觉记忆|自分の視覚記憶
 Clear visual examples|清空视觉记忆|視覚記憶を消去
 Clear visual examples? Your Gallery and learning history will stay.|清空视觉记忆？图鉴和学习记录将保留。|視覚記憶を消去しますか？ギャラリーと学習履歴は残ります。
-{0} saved · New photos are remembered on this device. About 3 KB per word.|已保存 {0} 条。新照片会在本机自动记忆，每个词约 3 KB。|{0}件保存済み。新しい写真は端末に記憶されます。単語ごとに約3 KBです。
+{0} saved locally · About 3 KB per word.|本机已保存 {0} 条，每个词约 3 KB。|端末に{0}件保存済み。1語あたり約3 KB。
 Learning & camera|学习与相机|学習とカメラ
 Japanese level|日语水平|日本語レベル
 Beginner|初级|初級

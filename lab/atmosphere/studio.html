@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Sora · Atmosphere</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5f1;
+      color: #222729;
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+      --rule: #21212421;
+      --accent: #b4492c;
+    }
+    header,
+    nav,
+    .line,
+    .stack,
+    .tabs,
+    footer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header,
+    .line,
+    footer {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid var(--rule);
+      padding: 16px 3vw;
+    }
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.045em;
+    }
+    .brand i {
+      display: block;
+      width: 23px;
+      height: 23px;
+      border: 2px solid #e9572c;
+      border-radius: 7px;
+      position: relative;
+    }
+    .brand i:after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 2px solid #e9572c;
+      border-radius: 50%;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      max-width: 100%;
+    }
+    button,
+    select,
+    input:not([type="range"]) {
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid var(--rule);
+      padding: 8px 12px;
+      min-height: 38px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      background: #16171708;
+    }
+    button[aria-pressed="true"],
+    #save {
+      background: #252b2e;
+      color: white;
+      border-color: #252b2e;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 312px;
+      max-width: 1580px;
+      margin: auto;
+    }
+    section,
+    aside {
+      min-width: 0;
+      padding: 26px 3vw;
+    }
+    section {
+      align-self: start;
+      position: sticky;
+      top: 0;
+    }
+    aside {
+      border-left: 1px solid var(--rule);
+      padding-inline: 24px;
+    }
+    h1 {
+      font:
+        normal clamp(30px, 4.3vw, 60px)/1.1 Georgia,
+        serif;
+      letter-spacing: -0.045em;
+      margin: 0 0 18px;
+    }
+    h2 {
+      font: 600 15px system-ui;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    small,
+    output,
+    footer {
+      font-size: 12px;
+      color: #5e6264;
+      font-variant-numeric: tabular-nums;
+    }
+    #stage {
+      height: clamp(268px, 49svh, 620px);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+      border-radius: 18px;
+      background: #15191c;
+      margin-bottom: 14px;
+    }
+    #stage[data-theme="paper"] {
+      background: #fffefa;
+    }
+    #stage[data-theme="alpha"] {
+      background: repeating-conic-gradient(#ebeae6 0 25%, #fff 0 50%) 0 0/26px
+        26px;
+    }
+    canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    [data-form="card"] canvas {
+      width: min(80%, 390px);
+      height: 78%;
+      border-radius: 24px;
+    }
+    [data-form="button"] canvas {
+      width: 180px;
+      height: 58px;
+      border-radius: 18px;
+    }
+    [data-form="logo"] canvas {
+      width: 82%;
+      height: 61%;
+      mask: var(--logo) center/contain no-repeat;
+    }
+    #caption {
+      position: relative;
+      color: #15191c;
+      font-weight: 700;
+      font-size: 17px;
+      pointer-events: none;
+      text-shadow: 0 0 8px #fff9;
+    }
+    #stage:not([data-form="button"]) #caption {
+      display: none;
+    }
+    nav {
+      justify-content: space-between;
+    }
+    nav button,
+    nav select,
+    .tabs button {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    #clock {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+    #time {
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      margin: 0;
+      cursor: pointer;
+      height: 24px;
+    }
+    #hour {
+      margin: 14px 0 0;
+    }
+    .tabs {
+      gap: 4px;
+    }
+    #params {
+      margin-top: 14px;
+      display: grid;
+      gap: 9px;
+    }
+    #params label {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      font-size: 13px;
+    }
+    #params input {
+      grid-column: 1/-1;
+    }
+    #colors {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 20px;
+    }
+    #colors input {
+      width: 100%;
+      height: 38px;
+      padding: 1px;
+      min-width: 0;
+    }
+    #seed {
+      width: 98px;
+    }
+    #saved {
+      max-width: 100%;
+      width: 100%;
+      margin-top: 12px;
+    }
+    #name {
+      min-width: 0;
+      flex: 1;
+      width: 100px;
+    }
+    hr {
+      margin: 18px 0;
+      border: 0;
+      border-top: 1px solid var(--rule);
+    }
+    #note {
+      display: block;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+    @media (max-width: 920px) {
+      main {
+        display: block;
+      }
+      section {
+        position: static;
+      }
+      aside {
+        border: 0;
+        border-top: 1px solid var(--rule);
+      }
+      #params {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 26px;
+      }
+      section,
+      aside {
+        padding: 20px;
+      }
+      #stage {
+        height: 36svh;
+      }
+    }
+    @media (max-width: 540px) {
+      header {
+        padding: 12px 16px;
+      }
+      .brand {
+        font-size: 16px;
+      }
+      section,
+      aside {
+        padding: 16px;
+      }
+      .tabs {
+        flex-wrap: nowrap;
+        gap: 0;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .tabs button {
+        padding: 8px 4px;
+        border: none;
+      }
+      nav {
+        gap: 12px;
+      }
+      #stage {
+        min-height: 210px;
+      }
+      .stack {
+        gap: 4px;
+      }
+      header small {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand"><i></i>Sora <small>Atmospheric material</small></div>
+    <div class="stack">
+      <button id="pause">Pause</button><button id="reset">Reset</button
+      ><button id="save">Save preset</button>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h1 id="heading">Sunset cloud</h1>
+      <div id="stage" data-theme="paper" data-form="free">
+        <canvas aria-label="Procedural light preview"></canvas
+        ><span id="caption">Camera</span>
+      </div>
+      <nav>
+        <div class="stack">
+          <select id="variant" aria-label="Direction"></select
+          ><select id="form" aria-label="Application">
+            <option value="free">Isolated</option>
+            <option value="card">Card</option>
+            <option value="button">Button</option>
+            <option value="logo">Wordmark</option>
+          </select>
+        </div>
+        <div class="stack">
+          <button data-bg="paper">Light</button
+          ><button data-bg="ink">Dark</button
+          ><button data-bg="alpha">Alpha</button>
+        </div>
+      </nav>
+      <div id="clock">
+        <div class="line">
+          <h2>Light cycle</h2>
+          <output id="time" for="hour">18:00</output>
+          <div class="stack">
+            <button id="local">Local time</button
+            ><button id="play">Play 24h</button>
+          </div>
+        </div>
+        <input
+          type="range"
+          aria-label="Time of day"
+          id="hour"
+          min="0"
+          max="1440"
+          step="1"
+          value="1080"
+        />
+        <div class="tabs">
+          <button data-h="0">Night</button><button data-h="6">Dawn</button
+          ><button data-h="12">Daylight</button
+          ><button data-h="18">Sunset</button><button data-h="24">Night</button>
+        </div>
+      </div>
+      <hr />
+      <footer>
+        <span id="status"></span><span>Offline · Local presets</span>
+      </footer>
+    </section>
+    <aside>
+      <div class="line">
+        <h2>Palette</h2>
+        <select id="palette" aria-label="Palette"></select>
+      </div>
+      <div id="colors"></div>
+      <div class="line">
+        <h2>Material</h2>
+        <label
+          >Seed <input id="seed" type="number" min="1" max="99999" value="79"
+        /></label>
+      </div>
+      <div id="params"></div>
+      <hr />
+      <div class="line">
+        <input
+          id="name"
+          placeholder="Preset name"
+          maxlength="45"
+          aria-label="Preset name"
+        /><button id="download">Export JSON</button>
+      </div>
+      <select id="saved" aria-label="Saved presets">
+        <option value="">Saved presets</option>
+      </select>
+      <small id="note" role="status"></small>
+    </aside>
+  </main>
+  <script type="module">import { Atmosphere } from "../../src/atmosphere.js";
+    const $ = (s) => document.querySelector(s),
+      A = Atmosphere;
+    const canvas = $("canvas"),
+      stage = $("#stage"),
+      variant = $("#variant"),
+      palette = $("#palette"),
+      hour = $("#hour");
+    const spec = [
+      ["angle", "Light angle", -180, 180, 1, "°"],
+      ["warmth", "Warmth", 0, 1, 0.01],
+      ["density", "Density", 0, 2, 0.01],
+      ["softness", "Softness", 0.05, 1.5, 0.01],
+      ["turbulence", "Turbulence", 0, 2, 0.01],
+      ["direction", "Flow direction", -180, 180, 1, "°"],
+      ["speed", "Flow speed", 0, 0.35, 0.005],
+      ["glow", "Glow", 0, 2, 0.01],
+      ["opacity", "Opacity", 0, 1, 0.01],
+    ];
+    for (const key in A.variants) variant.add(new Option(key, key));
+    for (const key in A.palettes)
+      palette.add(new Option(key[0].toUpperCase() + key.slice(1), key));
+    palette.add(new Option("Custom", "custom"));
+    palette.lastChild.disabled = true;
+    variant.value = "Sunset cloud";
+    let p,
+      renderer,
+      mode = "manual",
+      paused = false,
+      minute = 1080,
+      last = 0,
+      raf = 0;
+    const copy = (v) => JSON.parse(JSON.stringify(v)),
+      normalize = (c) => (typeof c === "string" ? c : A.hex(c));
+    const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+    const colors = ["Shadow", "Transition", "Light", "Highlight"].map(
+      (label, i) => {
+        const input = document.createElement("input");
+        input.type = "color";
+        input.title = label;
+        input.setAttribute("aria-label", label);
+        input.oninput = () => {
+          manual();
+          p.colors[i] = input.value;
+          palette.value = "custom";
+          renderer.sync();
+        };
+        $("#colors").append(input);
+        return input;
+      },
+    );
+    const sliders = spec.map(([key, title, min, max, step, suffix = ""]) => {
+      const label = document.createElement("label"),
+        input = document.createElement("input"),
+        out = document.createElement("output");
+      Object.assign(input, { type: "range", min, max, step });
+      input.setAttribute("aria-label", title);
+      const display = () => (out.textContent = input.value + suffix);
+      input.oninput = () => {
+        manual();
+        p[key] = Number(input.value);
+        display();
+        renderer.sync();
+      };
+      label.append(title, out, input);
+      $("#params").append(label);
+      return () => {
+        input.value = p[key];
+        display();
+      };
+    });
+    function fields() {
+      $("#seed").value = p.seed;
+      colors.forEach((el, i) => (el.value = normalize(p.colors[i])));
+      palette.value =
+        Object.keys(A.palettes).find(
+          (k) => A.palettes[k].join() === p.colors.map(normalize).join(),
+        ) || "custom";
+      sliders.forEach((refresh) => refresh());
+      hour.value = Math.round(minute);
+      $("#time").value = [Math.floor(hour.value / 60), hour.value % 60]
+        .map((n) => String(n).padStart(2, "0"))
+        .join(":");
+    }
+    function state() {
+      $("#local").setAttribute("aria-pressed", mode === "local");
+      $("#play").setAttribute("aria-pressed", mode === "cycle");
+      $("#play").textContent = mode === "cycle" ? "Stop cycle" : "Play 24h";
+      $("#pause").textContent = paused ? "Resume" : "Pause";
+      $("#heading").textContent = variant.value;
+    }
+    function manual() {
+      mode = "manual";
+      cancelAnimationFrame(raf);
+      state();
+    }
+    function select() {
+      manual();
+      minute = [0, 1080, 0][A.variants[variant.value].id];
+      p = copy(A.variants[variant.value]);
+      fields();
+      renderer?.reset();
+    }
+    function scrub() {
+      p = A.cycle(minute / 60, p);
+      fields();
+      if (paused || reduced.matches) renderer.sync();
+    }
+    function advance(now) {
+      if (mode === "manual" || paused || document.hidden) return;
+      if (mode === "local") minute = A.localHour() * 60;
+      else if (last)
+        minute = (minute + Math.min(now - last, 100) * 0.06) % 1440;
+      if (!last || Math.floor(now / 100) !== Math.floor(last / 100)) scrub();
+      last = now;
+      raf = requestAnimationFrame(advance);
+    }
+    function restart() {
+      cancelAnimationFrame(raf);
+      last = 0;
+      raf = requestAnimationFrame(advance);
+      state();
+    }
+    function theme(name) {
+      stage.dataset.theme = name;
+      document
+        .querySelectorAll("[data-bg]")
+        .forEach((b) => b.setAttribute("aria-pressed", b.dataset.bg === name));
+    }
+    function info() {
+      $("#status").textContent =
+        canvas.dataset.renderer === "static"
+          ? "Static fallback"
+          : reduced.matches
+            ? "Reduced motion"
+            : canvas.width + " × " + canvas.height + " · WebGL";
+    }
+    variant.onchange = select;
+    $("#seed").onchange = (e) => {
+      p.seed = Math.max(1, Math.min(99999, Math.round(+e.target.value)));
+      fields();
+      renderer.reset();
+    };
+    palette.onchange = () => {
+      manual();
+      p.colors = A.palettes[palette.value].slice();
+      fields();
+      renderer.sync();
+    };
+    $("#reset").onclick = () => {
+      select();
+      $("#name").value = "";
+      $("#saved").value = "";
+    };
+    $("#pause").onclick = () => {
+      paused = !paused;
+      renderer.pause(paused);
+      restart();
+    };
+    $("#local").onclick = () => {
+      mode = mode === "local" ? "manual" : "local";
+      if (mode === "local") {
+        minute = 60 * A.localHour();
+        scrub();
+      }
+      restart();
+    };
+    $("#play").onclick = () => {
+      mode = mode === "cycle" ? "manual" : "cycle";
+      paused = false;
+      renderer.pause(false);
+      restart();
+    };
+    hour.oninput = () => {
+      manual();
+      minute = +hour.value;
+      scrub();
+      renderer.sync();
+    };
+    document.querySelectorAll("[data-h]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          hour.value = 60 * b.dataset.h;
+          hour.oninput();
+        }),
+    );
+    document
+      .querySelectorAll("[data-bg]")
+      .forEach((b) => (b.onclick = () => theme(b.dataset.bg)));
+    $("#form").onchange = (e) => {
+      stage.dataset.form = e.target.value;
+      renderer.sync();
+    };
+    const logo =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170"><text x="240" y="140" text-anchor="middle" font-family="sans-serif" font-size="170" font-weight="900">Sora</text></svg>';
+    stage.style.setProperty(
+      "--logo",
+      'url("data:image/svg+xml,' + encodeURIComponent(logo) + '")',
+    );
+    document.addEventListener("visibilitychange", restart);
+    const key = "sora.atmosphere.v1";
+    let presets = [];
+    try {
+      presets = JSON.parse(localStorage.getItem(key) || "[]");
+    } catch {}
+    function list() {
+      const menu = $("#saved");
+      menu.length = 1;
+      presets.forEach((v, i) => menu.add(new Option(v.name, String(i))));
+    }
+    function snapshot() {
+      return {
+        name: $("#name").value.trim() || variant.value + " · " + p.seed,
+        variant: variant.value,
+        minute,
+        params: copy(p),
+      };
+    }
+    $("#save").onclick = () => {
+      const item = snapshot();
+      presets.unshift(item);
+      list();
+      $("#saved").value = "0";
+      try {
+        localStorage.setItem(key, JSON.stringify(presets));
+        $("#note").textContent = "Saved in this browser.";
+      } catch {
+        $("#note").textContent =
+          "Session only. Export JSON to keep this preset.";
+      }
+    };
+    $("#saved").onchange = (e) => {
+      if (!e.target.value) return;
+      const item = presets[+e.target.value];
+      variant.value = item.variant;
+      manual();
+      p = copy(item.params);
+      minute = item.minute;
+      $("#name").value = item.name;
+      fields();
+      renderer.reset();
+    };
+    $("#download").onclick = () => {
+      const a = document.createElement("a");
+      a.download = "sora-" + p.seed + ".json";
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(snapshot(), null, 2)], {
+          type: "application/json",
+        }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    list();
+    theme("paper");
+    select();
+    renderer = A.mount(canvas, {
+      pixels: 240000,
+      read: () => ({ ...p, feather: stage.dataset.form === "free" ? 1 : 0 }),
+    });
+    new ResizeObserver(info).observe(canvas);
+    reduced.addEventListener("change", info);
+    info();
+  </script>
+</html>

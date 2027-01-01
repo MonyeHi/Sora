@@ -37,6 +37,7 @@ try {
     await page.selectOption("#language", lang);
     await page.selectOption("#study", study);
     if (lang === "ja" && study === "en") {
+      await page.click("#tabCamera");
       await page
         .locator("#scan")
         .evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -46,7 +47,7 @@ try {
     const [x, y, url] = await page.evaluate(async () => {
       const scene = document.querySelector(".scene"),
         bubble = document.querySelector(".sample").getBoundingClientRect();
-      const url = getComputedStyle(scene).backgroundImage.slice(5, -2);
+      const url = getComputedStyle(scene, document.documentElement.dataset.study === "ja" ? "::before" : null).backgroundImage.slice(5, -2);
       const img = new Image();
       img.src = url;
       await img.decode();

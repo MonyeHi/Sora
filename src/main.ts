@@ -1,3 +1,4 @@
+import { preferences } from "./preferences.ts";
 import { homeLight } from "./light.ts";
 import { disclosures } from "./disclosure.ts";
 import {manualRecord} from "./manual.ts";
@@ -217,11 +218,12 @@ async function run() {
   const ask = confirmations(nav.show);
   connectAccount(ask,syncHistory(db,state,persist));
   installer.connect(nav.show);
+  const prefs = preferences(settings, () => voice.stop());
   el("#settings").onclick = () => nav.showPage(settings);
   if (location.hash === "#account") {
     history.replaceState(history.state, "", location.pathname);
     nav.showPage(settings);
-    el("#cloudSettings").scrollIntoView({ block: "center" });
+    prefs.account();
   }
   settings.addEventListener("pageclose", () => {
     voice.stop();

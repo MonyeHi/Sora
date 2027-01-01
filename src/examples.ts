@@ -28,7 +28,7 @@ export async function visualMemory(
     enabled.parentElement!.hidden = !photos.checked;
     status.hidden = !active();
     status.textContent = t(
-      "{0} saved · New photos are remembered on this device. About 3 KB per word.",
+      "{0} saved locally · About 3 KB per word.",
       rows.length,
     );
     clear.hidden = !rows.length;

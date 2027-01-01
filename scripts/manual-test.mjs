@@ -61,6 +61,7 @@ try {
   await click("#wordCard .sheetHead form button");
   await click("#album .pageBar button");
   await click("#settings");
+  await click("#tabAccount");
   await p.getByText("Learning backups", { exact: true }).click();
   await click("#secureBackup");
   await p.fill("#lockPassword", "public test phrase");

@@ -296,6 +296,8 @@ progress::-webkit-progress-bar {
 progress::-webkit-progress-value {
   background: var(--accent);
 }
+/* An empty camera status region must not extend the Home viewport. */
+body:not(.scanning) > footer:has(output:empty) { display: none; }
 footer {
   justify-content: center;
   padding: 8px 16px max(18px, env(safe-area-inset-bottom));

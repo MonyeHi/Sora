@@ -124,6 +124,7 @@ try {
   ]);
   assert.equal(await loc("#apiKey,#cloudKey").count(), 0);
   assert.equal(await loc("#apiStatus").textContent(), "student@example.test");
+  await tap("#tabAccount");
   await loc("#accountButton").scrollIntoViewIfNeeded();
   await shot("account");
   await tap("#prefs .pageBar button");
@@ -211,13 +212,14 @@ try {
   await loc("#photoFrame .bubbleOverlay").waitFor();
   assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
   await shot("reveal");
-  await loc("#wordCard").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  await loc("#wordCard").evaluate((el) => Promise.all(el.getAnimations({subtree:true}).map((a) => a.finished)));
   const detailPin = await pin("#photoFrame .bubbleOverlay");
   await tap("#photoFrame .labelToggle");
-  assert.deepEqual(await pin("#photoFrame .bubbleOverlay"), {
-    ...detailPin,
-    stem: "hidden",
-  });
+  const hiddenPin = await pin("#photoFrame .bubbleOverlay");
+  assert.equal(hiddenPin.stem, "hidden");
+  assert.equal(hiddenPin.dot, "visible");
+  // Composited transforms can differ from the final layout by fractions of a CSS pixel.
+  assert.ok(Math.hypot(hiddenPin.x-detailPin.x,hiddenPin.y-detailPin.y)<0.05);
   await shot("detail-pin");
   await loc("#photoFrame img").waitFor();
   assert.equal(await loc("#photoFrame .bubbleOverlay").isVisible(), false);
@@ -243,8 +245,10 @@ try {
   await tap("#wordCard form button");
   await tap("#album form button");
   await tap("#settings");
+  await tap("#tabCamera");
   await loc("#forgetExamples").scrollIntoViewIfNeeded();
   await shot("data");
+  await tap("#tabGeneral");
   await loc("#study").selectOption("ja");
   await tap("#prefs .pageBar button");
   await tap("#gallery");

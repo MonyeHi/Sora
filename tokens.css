@@ -1,0 +1,79 @@
+/* The vermilion pin and its lighter camera fill share one hue.
+   Use rust for small text. Camera ink stays dark in both themes. */
+:root {
+  color-scheme: light;
+  --paper: #faf7f0;
+  --surface: #fffdf8;
+  --wash: #f1ede5;
+  --edge: #dfdacf;
+  --line: var(--edge);
+  --ink: #222522;
+  --muted: #605f59;
+  --mark: #ed5028;
+  --sora-orange: var(--mark);
+  --accent: var(--mark);
+  --camera: #ff7045;
+  --on-camera: #22150f;
+  --rust: #9d3318;
+  --focus-ring: var(--rust);
+  --danger: #a02b29;
+  --on-danger: #fff;
+  --action-fill: var(--ink);
+  --action-text: var(--paper);
+  --ready: #147252;
+  --tint: color-mix(in srgb, var(--mark) 12%, var(--surface));
+
+  /* Constant across themes when superimposed on a photograph. */
+  --photo-control: #171a19d9;
+  --photo-ink: #fff;
+  --photo-edge: #ffffff45;
+  --shadow: #171a1933;
+  --backdrop: var(--shadow);
+
+  --ui:
+    "DM Sans", system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP",
+    sans-serif;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --type-caption: 13px;
+  --type-label: 14px;
+  --type-body: 15px;
+  --type-control: 16px;
+  --title-tracking: -0.045em;
+  --title-weight: 730;
+  --unit: 4px;
+  --rail: clamp(16px, 5vw, 32px);
+  --space: min(24px, var(--rail));
+  --radius: 18px;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2381817a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  --control-radius: 14px;
+  --tap: 44px;
+  --quick: 140ms;
+  --enter: 240ms;
+  --sheet-enter: 285ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-ease: cubic-bezier(0.18, 0.8, 0.24, 1);
+}
+:root:lang(zh) {
+  --ui: "DM Sans", system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+:root:lang(zh),
+:root:lang(ja) {
+  --title-tracking: 0;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151716;
+  --surface: #1f2220;
+  --wash: #2b2e2b;
+  --edge: #424540;
+  --ink: #f8f4eb;
+  --muted: #c4c3ba;
+  --mark: #ff8059;
+  --rust: #ffab8a;
+  --danger: #ff998e;
+  --on-danger: var(--paper);
+  --action-fill: var(--tint);
+  --action-text: var(--rust);
+  --ready: #78d6b0;
+  --shadow: #0005;
+}

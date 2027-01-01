@@ -61,6 +61,7 @@ try {
   await page.waitForFunction(() => window.playbacks.length === 1);
   const [duration, rate] = await page.evaluate(() => window.playbacks[0]);
   assert.ok(duration > 0.25 && rate === 1);
+  await page.click("#tabCamera");
   await page.locator("#scan").selectOption("focus");
   await page.locator("#scan").selectOption("auto");
   await page.locator("#prefs .pageBar button").click();
@@ -111,7 +112,9 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("#memoryStatus").textContent.startsWith("1 saved"),
   );
+  await page.click("#tabCamera");
   await page.locator("#photos").uncheck();
+  await page.click("#tabAccount");
   await page.getByText("Learning backups", { exact: true }).click();
   for (const id of ["json", "words"]) {
     const download = page.waitForEvent("download");
