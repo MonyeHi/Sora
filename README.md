@@ -11,7 +11,7 @@ ONNX, Apache-2.0); no account, backend, or runtime LLM. Camera frames stay on th
 [Open Yobina](https://yobina.quest/) · [Interface principles](DESIGN.md)
 
 The Cloudflare Pages workflow in `.github/workflows/cloudflare-pages.yml` targets an existing project on pushes to main. Set `CLOUDFLARE_PAGES_ENABLED` to `true` and configure the account ID and API token as Actions secrets. Deployment targets the Pages project `yobina` at <https://yobina.pages.dev/>. First load downloads the
-92 MB vision model. The installed PWA then works offline. The service worker
+92 MB vision model and approximately 21 MB of text recognition models. The installed PWA then works offline. The service worker
 keeps the model and WASM runtime in separate caches keyed by each file's SHA-256.
 It checks and reuses files in the previous offline installation. A changed file
 or cleared browser storage requires a fresh download. Persistent storage is
@@ -34,11 +34,29 @@ The progress bar separates preparing offline files, updating Yobina and starting
 
 Settings offers English, Simplified Chinese and Japanese interfaces. Use Study language in Settings to select Japanese or English independently of the interface. Examples include English and Simplified Chinese translations. Japanese mode shows the original sentence with furigana. Chinese glosses combine reviewed entries and automated translations, which can misinterpret ambiguous senses. Settings → Appearance follows the system by default, with light and dark overrides. Future packs in other language subdirectories of `packs/` are excluded from the Japanese precache. Both modes share the same recognition model, sense IDs, photos, mastery and visual memory. Yomu export is hidden in English mode. English speech prefers a local en-US system voice. Without one, Yobina loads Kitten TTS 2 nano in a dedicated single-threaded WASM worker. The bundled model, voice and lexicon are cached for offline use. Run `node scripts/voice-check.mjs` with SORA_URL set to test both voice previews offline with system voices disabled. English frequency ranks appear under scan details where an exact match survives the audit.
 
+## Offline text reader
+
+Tap the text icon in the upper left of the camera or imported photo. The reader freezes the visible frame and runs locally for guests and members. Drag a rectangle on the preview to read a smaller region, rotate a sideways sign or reset to the original. Tap a line for pronunciation or hold for slower playback. Choose a language to override automatic voice selection. Chinese and Japanese can share identical characters. Edit the transcript to correct mistakes and refresh the suggested vocabulary. Tap a match to open its study card.
+
+PP-OCRv5 mobile detection and recognition run in a dedicated ONNX Runtime Web worker. The build downloads the official Apache-2.0 releases by revision, verifies SHA-256 and converts the character dictionary. See scripts/ocr-assets.mjs for sources and checksums. The service worker stores these files for offline use. The reader releases the OCR worker and image when closed. Normal camera photo-saving settings still apply separately.
+
+The detector uses a 960-pixel long-edge limit. Connected components provide line masks and a principal axis for tilted crops. The recognizer samples the higher-resolution frame, decodes CTC outputs and retries weak lines with an alternate orientation or a wider glyph crop. Up to 36 regions are read per pass. Dense layouts, columns, unusual handwriting, single glyphs and mixed-language spacing can require cropping or editing. Confidence is a heuristic.
+
+To reproduce the browser smoke test, serve dist on localhost after building and run the following from the repository root. The test uses public EasyOCR examples, with no uploads. It installs the PWA and reloads offline. It checks key text, cropping, editing, vocabulary matching and cancellation. This is a small regression set, not a mobile accuracy benchmark.
+
+```sh
+mkdir -p fixtures/ocr
+for file in japanese.jpg chinese.jpg english.png; do
+  curl -fsSL "https://raw.githubusercontent.com/JaidedAI/EasyOCR/master/examples/$file" -o "fixtures/ocr/$file"
+done
+OCR_FIXTURES=fixtures/ocr OFFLINE=1 SORA_URL=http://localhost:4197/ node scripts/ocr-test.mjs
+```
+
 ## DeepSeek retries
 
 Choose Email code in Settings → Account to register or recover access. Within ten minutes of verification, open Password & security and save a 12–128 character password. This signs out all app sessions. Use Sign in with password on subsequent visits. If Cloudflare reuses an old email session, sign out and request another email code. App sessions last up to seven days. Cloudflare Access maintains a separate 24-hour session.
 
-- Hold Retry to preview a frame, then choose Send frame to submit the JPEG for OCR.
+- Hold Retry to preview a frame, then choose Send image to submit the JPEG for OCR.
 - Hold a translation to request a new one. The packaged example remains unchanged.
 - Choose Cloud voice during playback to prepare pronunciation with DeepSeek. Playback uses the device voice or the bundled English model. Japanese and Chinese cloud readings need an installed local voice.
 - Translation, OCR and pronunciation requests can incur charges for the site owner. Cloudflare limits requests per user at each location. This is not a spending cap.

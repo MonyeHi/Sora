@@ -548,7 +548,7 @@ async function run() {
     reference: Uint8Array | undefined,
     follow: ReturnType<typeof anchor> = null;
   cloudReader(
-    () => (placement ? still : source),
+    () => (placement && source === video ? still : source),
     nav.show,
     kg,
     (r) => {
@@ -725,7 +725,7 @@ async function run() {
     reset();
     status.textContent = t("Hold steady · Tap an object to focus");
   };
-  press(again, retry, () => (signedIn() ? el("#cloud").click() : retry()));
+  press(again, retry, () => el(signedIn() ? "#cloud" : "#readText").click());
   for (const id of ["#gallery", "#settings"])
     el<HTMLButtonElement>(id).disabled = false;
   boot.stage(18);
@@ -930,7 +930,7 @@ async function run() {
       document.hidden ||
       !settings.hidden ||
       !album.sheet.hidden ||
-      dialog.open
+      dialog.open || document.getElementById("ocr")?.hasAttribute("open")
     )
       return;
     last = now;
@@ -1110,6 +1110,7 @@ async function run() {
     nav.leaveCamera();
     document.body.classList.remove("scanning");
     source = null;
+    el<HTMLButtonElement>("#readText").disabled = true;
     reset();
     (video.srcObject as MediaStream | null)
       ?.getTracks()
@@ -1163,6 +1164,7 @@ async function run() {
         source = video;
       }
       status.textContent = t("Tap an object to focus");
+      el<HTMLButtonElement>("#readText").disabled = false;
       requestAnimationFrame(frame);
     } catch (e) {
       if (main.hidden) {

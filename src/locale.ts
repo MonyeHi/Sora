@@ -57,6 +57,23 @@ System|跟随系统|システム設定
 Light|浅色|ライト
 Dark|深色|ダーク
 Cloud OCR|云端识字|クラウド読取
+Read text|识别文字|文字を読む
+Read on device|本机识别|端末で読み取る
+Drag to crop|拖动裁剪|ドラッグで切り抜き
+Reset|重置|リセット
+Rotate|旋转|回転
+Send image|发送图片|画像を送信
+Send this image to DeepSeek to read printed text?|将这张图片发送至 DeepSeek 识别印刷文字？|印刷文字を読み取るために、この画像を DeepSeek に送りますか？
+Edit|编辑|編集
+Edit text|编辑文字|テキストを編集
+Copy|复制|コピー
+Copied|已复制|コピーしました
+Reading language|朗读语言|読み上げ言語
+No text found. Crop closer or rotate the image.|未找到文字。请裁剪文字区域或旋转图片。|文字を検出できません。切り抜きや回転をお試しください。
+First 36 regions scanned. Crop to read more.|已识别前 36 个区域。可裁剪后继续识别。|最初の36領域を読み取りました。続きは切り抜いてください。
+Check unclear text before using it.|部分文字不够清晰，请核对。|不鮮明な文字があります。内容をご確認ください。
+On-device reading failed. Try a smaller crop.|本机识别失败，请缩小裁剪范围。|読み取れませんでした。範囲を小さくしてお試しください。
+Crop or edit to translate up to 2,400 characters.|请裁剪或编辑至 2,400 字以内再翻译。|2,400文字以内に切り抜くか編集してから翻訳してください。
 Send frame|发送画面|画像を送信
 Reading text…|正在识别文字…|読み取り中…
 No text found.|未检测到文字。|文字が見つかりません。

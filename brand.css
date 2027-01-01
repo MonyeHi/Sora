@@ -1505,3 +1505,31 @@ html[data-study="zh"] .scene {
 #prefs #cloudSettings small:empty {display:none}
 #prefs #cloudSettings #authNotice:not(:empty) {display:block;padding:12px;background:var(--wash);border-radius:12px;color:var(--ink);margin-top:12px}
 #prefs #cloudSettings [hidden] {display:none}
+
+#readText {display:none}
+.scanning #readText {
+ display:grid;place-items:center;position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;
+ width:46px;height:46px;border-radius:50%;padding:0;background:#17191bdd;color:white;border:1px solid #fff4;z-index:5;
+}
+#readText svg {width:24px;height:24px}
+#ocr [hidden] {display:none!important}
+#ocr {max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+#ocrPreview {touch-action:none;cursor:crosshair;max-height:31dvh}
+#ocr .ocrTools {display:flex;align-items:center;gap:6px;margin:10px 0}
+.ocrTools small {margin-right:auto}
+#ocr .ocrTools button,#ocr #ocrMatches button {min-height:40px;padding:7px 12px;font-size:14px;background:var(--wash);color:var(--ink);border-radius:14px}
+#ocrLanguage {margin-right:auto;width:auto;max-width:42%;padding:8px 30px 8px 10px}
+#ocr #readLocal {width:100%;background:var(--camera);color:#1c1918;min-height:46px}
+#ocrProgress {display:block;width:100%;height:5px;margin:12px 0;accent-color:var(--accent)}
+#ocrText,#ocrEditor {margin:8px 0;font-size:18px;line-height:1.55}
+#ocrEditor {width:100%;color:var(--ink);background:var(--wash);padding:12px;border-radius:12px;border:1px solid var(--line)}
+#sendFrame {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#sendFrame p {font-size:14px;color:var(--muted);margin:0}
+#ocrText {color:var(--ink)}
+#ocr #ocrText button {display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;background:none;border:0;box-shadow:none;padding:5px 0;text-align:left;color:inherit;font:inherit;line-height:1.45;touch-action:pan-y}
+#ocr #ocrText button:active {color:var(--rust)}
+#ocr:not([aria-busy=true]):has(#ocrOutput:not([hidden])) #readLocal {display:none}
+#ocrOutput {margin-top:12px}
+#ocrOutput #ocrMatches {margin-top:14px}
+#ocr #sendImage {margin-top:0}
+#ocr #ocrText {white-space:normal}
