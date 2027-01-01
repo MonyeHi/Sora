@@ -63,7 +63,7 @@ export function startup(ready: () => void) {
     sw.addEventListener("message", (e) => {
       if (e.data?.type !== "sora-download" || updated) return;
       updating = !!e.data.update || existing;
-      paint(updating ? "Updating Sora" : "Preparing offline files", e.data.pct);
+      paint(updating ? "Updating Yobina" : "Preparing offline files", e.data.pct);
     });
     sw.addEventListener("controllerchange", () => {
       if (existing && !updated) updating = true;
@@ -88,7 +88,7 @@ export function startup(ready: () => void) {
         const worker = reg.installing;
         if (!worker || !reg.active) return;
         updating = true;
-        paint("Updating Sora", 0);
+        paint("Updating Yobina", 0);
         worker.addEventListener("statechange", () => {
           if (worker.state === "activated") finishUpdate();
           if (worker.state === "redundant" && updating) {

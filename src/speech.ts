@@ -336,8 +336,8 @@ export function pronunciation(onPlay: (r: Concept) => void) {
     // Japanese even when the interface locale is Chinese.
     const lang = english ? "en" : "ja";
     const text = english
-      ? "Welcome to Sora, your world of English."
-      : "ソラへようこそ。日本語の世界です";
+      ? "Welcome to Yobina, your world of English."
+      : "ヨビナへようこそ。日本語の世界です";
     return play(
       text,
       document.querySelector("#voiceInfo")!,

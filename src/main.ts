@@ -25,7 +25,7 @@ import { capture, composite } from "./composition.ts";
 import { gallery } from "./gallery.ts";
 import { readLocal, storeLocal } from "./evidence.ts";
 import { seal, unlock, type Vault } from "./vault.ts";
-import { restoreMissing, type Folder } from "./backups.ts";
+import { restoreMissing, restorePhotos, type Folder } from "./backups.ts";
 import { crops } from "./grounding.ts";
 import { pullArchive } from "./github.ts";
 import { knowledge, expand, type Concept } from "./knowledge.ts";
@@ -132,7 +132,7 @@ async function run() {
     if (!choose) return;
     try {
       const root = await choose.call(window, { mode: "readwrite" });
-      const folder = await root.getDirectoryHandle("Sora-" + Date.now(), {
+      const folder = await root.getDirectoryHandle("Yobina-" + Date.now(), {
         create: true,
       });
       await storeLocal(db, "folder", folder);
@@ -148,8 +148,8 @@ async function run() {
     report("Folder copies stopped. Existing files preserved.");
   };
   for (const [id, name] of [
-    ["json", "sora-learning.json"],
-    ["words", "sora-words.txt"],
+    ["json", "yobina-learning.json"],
+    ["words", "yobina-words.txt"],
   ]) {
     el("#" + id).onclick = async () => {
       const body = await readLocal<string>(db, name);
@@ -249,7 +249,7 @@ async function run() {
     });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "sora-yomu-update.json";
+    a.download = "yobina-yomu-update.json";
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -259,10 +259,15 @@ async function run() {
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      const n =
-        data.format === "sora-learning"
-          ? restoreMissing(state, data)
-          : importYomu(state, kg, data);
+      let n: number;
+      if (["yobina-learning", "sora-learning"].includes(data.format)) {
+        n = restoreMissing(state, data);
+        // Restore atlas photos that are missing here (new origin);
+        // never overwrite a photo already on this device.
+        for (const [uid, photo] of Object.entries(restorePhotos(data)))
+          if (!(await readLocal(db, "picture:" + uid)))
+            await storeLocal(db, "picture:" + uid, photo);
+      } else n = importYomu(state, kg, data);
       await persist();
 
       el("#sync").textContent = t("Imported {0} records", n);

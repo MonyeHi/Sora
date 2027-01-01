@@ -29,7 +29,7 @@ Gallery|图鉴|ギャラリー
 Settings|设置|設定
 English frequency rank|英语词频排名|英語の頻度順位
 English in view|镜头里的英语|カメラで学ぶ英語
-Play sample · Welcome to Sora, your world of English.|试听 · Welcome to Sora, your world of English.|試聴 · Welcome to Sora, your world of English.
+Play sample · Welcome to Yobina, your world of English.|试听 · Welcome to Yobina, your world of English.|試聴 · Welcome to Yobina, your world of English.
 Alphabetical|字母顺序|アルファベット順
 Tap to listen or hold for half speed. After playback starts, choose Cloud voice for DeepSeek and Qwen3-TTS. Hold a translation to translate again or Retry for OCR. DeepInfra may charge for requests.|点按朗读，长按半速。播放后可选云端朗读，使用 DeepSeek 和 Qwen3-TTS。长按译文重新翻译，长按重试识别文字。DeepInfra 可能收费。|タップで再生、長押しで半速。再生後にクラウド音声を選ぶと DeepSeek と Qwen3-TTS を使います。訳文を長押しで再翻訳、再試行を長押しで文字認識。DeepInfra の料金がかかる場合があります。
 Use for this session|仅本次使用|今回のみ使用
@@ -47,7 +47,7 @@ Preparing…|准备中…|準備中…
 Close camera|关闭相机|カメラを閉じる
 Preparing offline files|正在准备离线文件|オフラインデータを準備中
 Starting recognition|正在启动识别|認識を起動中
-Updating Sora|正在更新 Sora|Sora を更新中
+Updating Yobina|正在更新 Yobina|Yobina を更新中
 Update ready|更新就绪|更新準備完了
 Refresh|刷新|再読み込み
 Update failed · Using saved version|更新失败，继续使用已安装版本|更新できなかったため以前の版を使用します
@@ -161,7 +161,7 @@ Show photo labels|显示照片标签|写真のラベルを表示
 Slow|慢速|ゆっくり
 Normal|正常|標準
 Fast|快速|速い
-Play sample · Soraへようこそ。日本語の世界です。|试听 · Soraへようこそ。日本語の世界です。|試聴 · Soraへようこそ。日本語の世界です。
+Play sample · Yobinaへようこそ。日本語の世界です。|试听 · Yobinaへようこそ。日本語の世界です。|試聴 · Yobinaへようこそ。日本語の世界です。
 Data & backups|数据与备份|データとバックアップ
 GitHub & Yomu|GitHub 与 Yomu|GitHub と Yomu
 Import from a private GitHub repository on demand. Only the learning records are merged. No uploads. Use a fine-grained token with Contents read permission for this repository only.|从私有 GitHub 仓库导入并合并学习记录，不会上传数据。请使用仅可读取该仓库内容的细粒度令牌。|非公開の GitHub リポジトリから学習記録だけを取り込みます。アップロードはしません。対象のリポジトリの Contents 読み取り権限だけを持つトークンを使用してください。
@@ -199,13 +199,13 @@ Tap the star in a word’s details to add a favorite.|轻点单词详情中的�
 {0} of {1} collected|已收集 {0} / {1}|{1}語中 {0}語を発見
 {0} favorites · {1} known|收藏 {0} · 已掌握 {1}|お気に入り {0} · 習得済み {1}
 {0} results|{0} 条结果|{0}件
-Install Sora|安装 Sora|Sora をインストール
+Install Yobina|安装 Yobina|Yobina をインストール
 Close install guide|关闭安装指南|インストールガイドを閉じる
 In Chrome, open ⋮ and choose Add to Home screen, then Install.|在 Chrome 中打开 ⋮，选择“添加到主屏幕”，然后选择“安装”。|Chrome の ⋮ から「ホーム画面に追加」→「インストール」を選びます。
 In Safari, tap Share and choose Add to Home Screen. Turn on Open as Web App if shown, then tap Add.|在 Safari 中轻点“分享”，选择“添加到主屏幕”。如有“作为网页 App 打开”选项，请开启后轻点“添加”。|Safari の共有から「ホーム画面に追加」を選び、「Web アプリとして開く」があればオンにして追加します。
 Desktop|电脑|パソコン
-In Chrome or Edge, choose Install Sora from the address bar or browser menu.|在 Chrome 或 Edge 中，从地址栏或浏览器菜单选择安装 Sora。|Chrome または Edge のアドレスバーかメニューから Sora をインストールします。
-Open Sora from its icon once while online. Wait for “Available offline” before disconnecting.|联网时从图标打开 Sora，等到出现“离线可用”再断网。|オンラインでアイコンから一度開き、「オフラインで利用可能」と表示されるまで待ってください。
+In Chrome or Edge, choose Install Yobina from the address bar or browser menu.|在 Chrome 或 Edge 中，从地址栏或浏览器菜单选择安装 Yobina。|Chrome または Edge のアドレスバーかメニューから Yobina をインストールします。
+Open Yobina from its icon once while online. Wait for “Available offline” before disconnecting.|联网时从图标打开 Yobina，等到出现“离线可用”再断网。|オンラインでアイコンから一度開き、「オフラインで利用可能」と表示されるまで待ってください。
 `
     .trim()
     .split("\n")
@@ -247,7 +247,7 @@ export function localize() {
     });
   const apply = () => {
     document.documentElement.lang = locale === "zh" ? "zh-Hans" : locale;
-    document.title = "Sora · " + t("Japanese in view");
+    document.title = "Yobina · " + t("Japanese in view");
     for (const bind of bindings) bind();
   };
   apply();

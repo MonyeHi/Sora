@@ -1,9 +1,24 @@
 import { migrateScans, statusOf, type State, type Memory } from "./learning.ts";
 import type { Concept } from "./knowledge.ts";
-export function snapshots(state: State, kg: Concept[]) {
+// Atlas photos live in IndexedDB under picture:/labeled: keys, separate
+// from learning state. They are part of the backup so moving to a new
+// origin (e.g. a custom domain) does not lose the collection's photos.
+export type PhotoRecord = {
+  url: string;
+  at: number;
+  clean?: boolean;
+  bubble?: { x: number; y: number };
+  focus?: { x: number; y: number };
+  signature?: number[];
+};
+export function snapshots(
+  state: State,
+  kg: Concept[],
+  photos: Record<string, PhotoRecord> = {},
+) {
   const byID = new Map(kg.map((r) => [r.uid, r]));
   const lines = [
-    "Sora · Japanese / English word list",
+    "Yobina · Japanese / English word list",
     "Word · Reading · Meaning · Status · Encounters · Sense · English",
   ];
   for (const [uid, m] of Object.entries(state).sort()) {
@@ -21,23 +36,23 @@ export function snapshots(state: State, kg: Concept[]) {
     );
   }
   return {
-    "sora-learning.json": JSON.stringify(
-      { format: "sora-learning", version: 1, state },
+    "yobina-learning.json": JSON.stringify(
+      { format: "yobina-learning", version: 1, state, photos },
       null,
       2,
     ),
-    "sora-words.txt": lines.join("\n") + "\n",
+    "yobina-words.txt": lines.join("\n") + "\n",
   };
 }
 export function restoreMissing(state: State, pack: any) {
   if (
-    pack?.format !== "sora-learning" ||
+    !["yobina-learning", "sora-learning"].includes(pack?.format) ||
     pack.version !== 1 ||
     !pack.state ||
     typeof pack.state !== "object" ||
     Array.isArray(pack.state)
   )
-    throw Error("Expected a Sora JSON backup");
+    throw Error("Expected a Yobina JSON backup");
   const additions: State = {};
   for (const [uid, m] of Object.entries(pack.state) as [string, Memory][]) {
     if (
@@ -101,4 +116,31 @@ export async function writeCopies(
     await writer.write(body);
     await writer.close();
   }
+}
+
+const point = (v: any) =>
+  v === undefined ||
+  (!!v && Number.isFinite(v.x) && Number.isFinite(v.y));
+/** Validated atlas photos from a backup pack, keyed by concept UID. */
+export function restorePhotos(pack: any): Record<string, PhotoRecord> {
+  const photos = pack?.photos ?? {};
+  if (!photos || typeof photos !== "object" || Array.isArray(photos))
+    throw Error("Invalid photos in backup");
+  for (const [uid, photo] of Object.entries(photos) as [string, any][]) {
+    if (
+      !/^word:\d+:sense:\d+$/.test(uid) ||
+      !photo ||
+      typeof photo.url !== "string" ||
+      !photo.url.startsWith("data:image/") ||
+      !Number.isFinite(photo.at) ||
+      !point(photo.bubble) ||
+      !point(photo.focus) ||
+      (photo.clean !== undefined && typeof photo.clean !== "boolean") ||
+      (photo.signature !== undefined &&
+        (!Array.isArray(photo.signature) ||
+          photo.signature.some((x: unknown) => !Number.isFinite(x))))
+    )
+      throw Error("Invalid photo in backup");
+  }
+  return photos;
 }

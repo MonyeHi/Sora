@@ -91,7 +91,7 @@ test("kokoro ids map diphthongs to single symbols", () => {
 });
 
 test("welcome sentence uses misaki-style forms for Kokoro", () => {
-  assert.equal(phonemize("Welcome to Sora, your world of English.", lexicon), "wˈɛlkəm tə sˈɔɹə, jˈɔɹ wˈɜːld əv ˈɪŋɡlɪʃ.");
+  assert.equal(phonemize("Welcome to Yobina, your world of English.", lexicon), "wˈɛlkəm tə jˈoʊbinə, jˈɔɹ wˈɜːld əv ˈɪŋɡlɪʃ.");
   const vocab = { w: 65, "ˈ": 156, "ɜ": 87, "ɹ": 123, l: 54, d: 46, " ": 16 };
   assert.deepEqual(kokoroIds("wˈɜːld", vocab), [0, 65, 156, 87, 123, 54, 46, 0]);
 });

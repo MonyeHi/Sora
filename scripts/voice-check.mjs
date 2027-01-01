@@ -73,7 +73,7 @@ try {
   const requests = await p.evaluate(() => window.requests);
   if (
     requests.length !== 1 ||
-    requests[0] !== "Welcome to Sora, your world of English."
+    requests[0] !== "Welcome to Yobina, your world of English."
   )
     throw Error(JSON.stringify(requests));
   await p.selectOption("#study", "ja");

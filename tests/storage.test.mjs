@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { seal, unlock } from "../src/vault.ts";
-import { snapshots, restoreMissing, writeCopies } from "../src/backups.ts";
+import { snapshots, restoreMissing, restorePhotos, writeCopies } from "../src/backups.ts";
 import { different } from "../src/gallery.ts";
 import { update } from "../src/learning.ts";
 test("passphrase, repository and authentication tag must match", async () => {
@@ -18,7 +18,7 @@ test("backups contain text and restorable state, restore preserves newer entries
   const files = snapshots(state, [
     { name: "猫", reading: "ねこ", uid, meaning: "cat" },
   ]);
-  const pack = JSON.parse(files["sora-learning.json"]);
+  const pack = JSON.parse(files["yobina-learning.json"]);
   const back = {};
   assert.equal(restoreMissing(back, pack), 1);
   // Restore migrates legacy scan times into per-language langScans.
@@ -28,7 +28,7 @@ test("backups contain text and restorable state, restore preserves newer entries
   back[uid].mastery = 1;
   assert.equal(restoreMissing(back, pack), 0);
   assert.equal(back[uid].mastery, 1);
-  assert.match(files["sora-words.txt"], /猫 · ねこ · cat/);
+  assert.match(files["yobina-words.txt"], /猫 · ねこ · cat/);
   const disk = {};
   await writeCopies(
     {
@@ -57,11 +57,30 @@ test("recycled scan backups stay out of both collections after reload", () => {
     trash: { ja: { at: 11, scans: [10] } },
   };
   const backup = JSON.parse(
-    snapshots({ [id]: item }, [])["sora-learning.json"],
+    snapshots({ [id]: item }, [])["yobina-learning.json"],
   );
   restoreMissing(state, backup);
   assert.deepEqual(state[id].langScans, {});
   assert.deepEqual(state[id].trash.ja.scans, [10]);
   backup.state[id].trash.ja.scans = ["bad"];
   assert.throws(() => restoreMissing({}, backup));
+});
+
+test("backups carry atlas photos for origin moves, old packs still restore", () => {
+  const uid = "word:1:sense:1";
+  const photo = { url: "data:image/jpeg;base64,AAAA", at: 12, clean: true, bubble: { x: 0.5, y: 0.4 } };
+  const pack = JSON.parse(
+    snapshots({ [uid]: update(undefined, "seen", 10) }, [], { [uid]: photo })[
+      "yobina-learning.json"
+    ],
+  );
+  assert.equal(pack.format, "yobina-learning");
+  assert.deepEqual(restorePhotos(pack), { [uid]: photo });
+  assert.equal(restoreMissing({}, pack), 1);
+  // Pre-rebrand backups (no photos) still import.
+  const old = { format: "sora-learning", version: 1, state: pack.state };
+  assert.equal(restoreMissing({}, old), 1);
+  assert.deepEqual(restorePhotos(old), {});
+  pack.photos[uid] = { url: "https://example.com/x.jpg", at: 1 };
+  assert.throws(() => restorePhotos(pack));
 });

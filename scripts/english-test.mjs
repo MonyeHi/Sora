@@ -132,7 +132,7 @@ try {
   await p.evaluate(() => window.preview.onend());
   assert.equal(await loc("#previewVoice").getAttribute("data-state"), "idle");
   assert.deepEqual(await p.evaluate(() => window.spoken.splice(0)), [
-    ["Welcome to Sora, your world of English.", "en-US", 1],
+    ["Welcome to Yobina, your world of English.", "en-US", 1],
   ]);
   await tap("#cloudSettings summary");
   await loc("#apiKey").fill("fixture-only");

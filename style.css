@@ -119,7 +119,7 @@ main {
 .scene {
   position: relative;
   aspect-ratio: 2.05;
-  background: #cddce0 url(/fuji.jpg) 50% 36% / cover;
+  background: #cddce0 url(../fuji.jpg) 50% 36% / cover;
   border-radius: 22px;
   box-shadow:
     0 12px 34px -18px #26354777,

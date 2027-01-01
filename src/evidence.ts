@@ -55,10 +55,21 @@ export function save(
       store.delete("labeled:" + removeScan);
     }
     const prior = store.get("state");
+    const keys = store.getAllKeys();
+    const values = store.getAll();
     let files: ReturnType<typeof snapshots>;
-    prior.onsuccess = () => {
+    values.onsuccess = () => {
       const merged = { ...prior.result, ...pending };
-      files = snapshots(merged, kg);
+      // Atlas photos ride along in the JSON backup (clean picture:
+      // wins over a legacy labeled: copy), so an origin move keeps them.
+      const photos: Record<string, any> = {};
+      (keys.result as string[]).forEach((key, i) => {
+        const uid = String(key).replace(/^(picture|labeled):/, "");
+        if (uid === key || uid === removeScan) return;
+        if (String(key).startsWith("picture:") || !photos[uid])
+          photos[uid] = values.result[i];
+      });
+      files = snapshots(merged, kg, photos);
       store.put(merged, "state");
       for (const [name, body] of Object.entries(files)) store.put(body, name);
     };

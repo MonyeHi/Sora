@@ -15,7 +15,7 @@ export function configureStudy() {
     document.querySelector("h1")!.textContent = t(
       english ? "English in view" : "Japanese in view",
     );
-    document.title = "Sora · " + document.querySelector("h1")!.textContent;
+    document.title = "Yobina · " + document.querySelector("h1")!.textContent;
     const scene = document.querySelector<HTMLElement>(".scene")!;
     const sample = scene.querySelector<HTMLElement>(".sample")!;
     const title = {
@@ -44,8 +44,8 @@ export function configureStudy() {
     // Japanese study shows and speaks Japanese even in a Chinese UI.
     byId("previewText").lang = code;
     byId("previewText").textContent = english
-      ? "Welcome to Sora, your world of English."
-      : "Soraへようこそ。日本語の世界です。";
+      ? "Welcome to Yobina, your world of English."
+      : "Yobinaへようこそ。日本語の世界です。";
     byId("order").querySelector("[value=kana]")!.textContent = t(
       english ? "Alphabetical" : "Reading",
     );

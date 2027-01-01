@@ -129,15 +129,16 @@ function numberWords(token: string): string {
   return percent ? words + " percent" : words;
 }
 
-// Words the lexicon misses that Sora actually speaks, mostly Japanese
+// Words the lexicon misses that Yobina actually speaks, mostly Japanese
 // loanwords used as English headwords, plus common irregulars. Checked
 // against scripts/concepts-en.tsv; the grapheme fallback below covers the
 // rest approximately instead of spelling them letter by letter.
 const OVERRIDES: Record<string, string> = {
-  // Misaki-style forms for words Sora speaks constantly; the sherpa
+  // Misaki-style forms for words Yobina speaks constantly; the sherpa
   // lexicon forms (welcome wˈɛlkʌm, your jʊɹ, world wˈɜːld) sound off
   // through Kokoro, which was trained on misaki phonemes.
   sora: "sˈɔɹə",
+  yobina: "jˈoʊbinə",
   welcome: "wˈɛlkəm",
   your: "jˈɔɹ",
   english: "ˈɪŋɡlɪʃ",

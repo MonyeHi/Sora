@@ -202,14 +202,14 @@ export function exportYomu(state: State, kg: Concept[], now = new Date()) {
         notes: `sora: dismissed=${m.dismissed ?? 0} studied=${m.studied ?? 0} favorite=${m.favorite ? 1 : 0} confirmed=${m.confirmed ?? 0} wrong=${m.wrong ?? 0} listened=${m.listened ?? 0} quiz=${m.quizRight ?? 0}/${(m.quizRight ?? 0) + (m.quizWrong ?? 0)}`,
         variants: [],
         examples: r.phrase ? [{ ja: r.phrase, zh: "" }] : [],
-        sources: [{ id: "sora", title: "Sora camera" }],
+        sources: [{ id: "sora", title: "Yobina camera" }],
         encodings: [],
         seenCount: m.encounters,
         askedCount: (m.quizRight ?? 0) + (m.quizWrong ?? 0),
         evidence: [
           {
             at: iso,
-            text: `Sora ${m.lastAction ?? "seen"}; mastery=${m.mastery.toFixed(2)}`,
+            text: `Yobina ${m.lastAction ?? "seen"}; mastery=${m.mastery.toFixed(2)}`,
           },
         ],
         confidence: Math.round(m.confidence * 100),
@@ -217,7 +217,7 @@ export function exportYomu(state: State, kg: Concept[], now = new Date()) {
           uid: r.uid,
           origin: "sora",
           confidence: 1,
-          reason: "Sora concept bank",
+          reason: "Yobina concept bank",
           status: "confirmed",
         },
         createdAt: iso,
@@ -240,7 +240,7 @@ export function exportYomu(state: State, kg: Concept[], now = new Date()) {
     rows,
   };
 }
-/** Merge a yomu-update packet back into Sora state (by graph UID or exact lemma, reading and sense). */
+/** Merge a yomu-update packet back into Yobina state (by graph UID or exact lemma, reading and sense). */
 export function importYomu(state: State, kg: Concept[], pack: any): number {
   if (
     pack?.format !== "yomu-update" ||

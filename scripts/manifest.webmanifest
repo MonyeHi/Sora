@@ -1,7 +1,7 @@
 {
-  "name": "Sora · Japanese in view",
-  "short_name": "Sora",
-  "description": "Explore Japanese words with your camera, even offline.",
+  "name": "Yobina · Japanese in view",
+  "short_name": "Yobina",
+  "description": "Everything has a name. Point your camera at the world and collect the Japanese or English names of things, even offline.",
   "lang": "en",
   "id": "./",
   "start_url": "./",
