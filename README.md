@@ -10,7 +10,7 @@ ONNX, Apache-2.0); no account, backend, or runtime LLM. Camera frames stay on th
 
 [Open Yobina](https://yobina.quest/) · [Interface principles](DESIGN.md)
 
-The Cloudflare Pages workflow in `.github/workflows/cloudflare-pages.yml` targets an existing project on pushes to main. Set `CLOUDFLARE_PAGES_ENABLED` to `true` and configure the account ID and API token as Actions secrets. The optional repository variable `CLOUDFLARE_PAGES_PROJECT` selects the exact project. Otherwise the workflow checks for the custom domain first and the existing project named `yobina` second. First load downloads the
+The Cloudflare Pages workflow in `.github/workflows/cloudflare-pages.yml` targets an existing project on pushes to main. Set `CLOUDFLARE_PAGES_ENABLED` to `true` and configure the account ID and API token as Actions secrets. Deployment targets the Pages project `yobina` at <https://yobina.pages.dev/>. First load downloads the
 92 MB vision model. The installed PWA then works offline. The service worker
 keeps the model and WASM runtime in separate caches keyed by each file's SHA-256.
 It checks and reuses files in the previous offline installation. A changed file
