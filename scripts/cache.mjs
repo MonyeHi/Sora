@@ -16,7 +16,7 @@ const assets = Object.fromEntries(
         p === "english-lexicon.txt" ||
         p === "kitten-vocab.json" ||
         p === "kitten-voice.bin" ||
-        /\.(onnx|wasm)$/.test(p),
+        /(\.onnx(\.\d+)?|\.wasm)$/.test(p),
     )
     .map((p) => [
       p,
@@ -149,5 +149,22 @@ e.respondWith((async()=>{
  }
 })())
 })
+`,
+);
+// Cloudflare Pages reads _headers; GitHub Pages ignores it. COOP/COEP here
+// give crossOriginIsolated (multithreaded WASM) from the first response,
+// matching what the service worker injects on GitHub Pages.
+writeFileSync(
+  "dist/_headers",
+  `/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/image.onnx.*
+  Cache-Control: public, max-age=86400
+/kitten.onnx
+  Cache-Control: public, max-age=86400
 `,
 );

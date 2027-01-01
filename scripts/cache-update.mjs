@@ -42,7 +42,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage();
   await page.goto("http://127.0.0.1:" + server.address().port + "/Sora/");
-  assert.ok(assets.includes("image.onnx"));
+  assert.ok(assets.some((a) => a.startsWith("image.onnx.")));
   await page.evaluate(async (paths) => {
     window.progress = [];
     navigator.serviceWorker.addEventListener("message", (e) =>

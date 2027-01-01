@@ -1,0 +1,7 @@
+# Cloudflare Pages project for Yobina. No account id or secrets here:
+# deploys run from GitHub Actions with CLOUDFLARE_API_TOKEN /
+# CLOUDFLARE_ACCOUNT_ID repository secrets (see
+# .github/workflows/cloudflare-pages.yml).
+name = "yobina"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"

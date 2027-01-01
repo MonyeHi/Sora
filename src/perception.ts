@@ -9,6 +9,32 @@ const canvas = new OffscreenCanvas(256, 256);
 const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
 ctx.imageSmoothingQuality = "high";
 let provider = "webgpu";
+// image.onnx ships as <24 MiB chunks (Cloudflare Pages single-file cap is
+// 25 MiB); the service worker precaches them with aggregated progress, and
+// here they are reassembled into the exact original bytes for ORT.
+async function loadImageModel(): Promise<Uint8Array> {
+  if (import.meta.env.VITE_MODEL_URL)
+    return new Uint8Array(
+      await (await fetch(import.meta.env.VITE_MODEL_URL)).arrayBuffer(),
+    );
+  const base = import.meta.env.BASE_URL;
+  const manifest = await (await fetch(base + "image-model.json")).json();
+  const parts = await Promise.all(
+    manifest.chunks.map(async (name: string) => {
+      const res = await fetch(base + name);
+      if (!res.ok) throw Error(name + " " + res.status);
+      return new Uint8Array(await res.arrayBuffer());
+    }),
+  );
+  const model = new Uint8Array(manifest.size);
+  let offset = 0;
+  for (const part of parts) {
+    model.set(part, offset);
+    offset += part.length;
+  }
+  if (offset !== manifest.size) throw Error("Invalid image model size");
+  return model;
+}
 async function init() {
   const kg = await knowledge();
   const bank = decode(
@@ -18,14 +44,7 @@ async function init() {
   );
   if (bank.length !== 768 * kg.length) throw Error("Invalid vocabulary");
   self.postMessage({ stage: 38 });
-  const model = new Uint8Array(
-    await (
-      await fetch(
-        import.meta.env.VITE_MODEL_URL ||
-          import.meta.env.BASE_URL + "image.onnx",
-      )
-    ).arrayBuffer(),
-  );
+  const model = await loadImageModel();
   self.postMessage({ stage: 68 });
   async function create(ep: string) {
     provider = ep;
