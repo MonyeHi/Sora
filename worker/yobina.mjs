@@ -20,7 +20,7 @@ const decode = (s) =>
 const parse = (s) => JSON.parse(new TextDecoder().decode(decode(s)));
 let keys,
   expires = 0;
-async function identity(request) {
+export async function identity(request) {
   const parts = request.headers.get("Cf-Access-Jwt-Assertion")?.split(".");
   if (parts?.length !== 3) return;
   const [head, payload, signature] = parts;
@@ -98,6 +98,10 @@ export default {
       req.headers.get("Content-Type") !== "application/json"
     )
       return json({}, 403);
+    return provider(req,env,op,user);
+  },
+};
+export async function provider(req,env,op,user){
     if (!env.DEEPSEEK_API_KEY || !env.LIMIT) return json({}, 503);
     if (!["translate", "ocr", "reading"].includes(op)) return json({}, 404);
     const size = Number(req.headers.get("Content-Length"));
@@ -167,5 +171,5 @@ export default {
     } catch {
       return json({}, 502);
     }
-  },
-};
+}
+export {json,hosts};

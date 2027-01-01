@@ -1,5 +1,6 @@
 name = "yobina-cloud"
-main = "yobina.mjs"
+main = "index.mjs"
+compatibility_flags = ["nodejs_compat"]
 compatibility_date = "2026-01-01"
 workers_dev = false
 preview_urls = false
@@ -8,3 +9,8 @@ preview_urls = false
 name = "LIMIT"
 namespace_id = "48251"
 simple = { limit = 10, period = 60 }
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yobina-accounts"
+database_id = "0ef1caef-ab96-4854-a5d4-2d9cd8412d0b"

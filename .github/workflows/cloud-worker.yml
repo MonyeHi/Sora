@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - run: npm ci --prefix worker
+      - run: npm test --prefix worker
       - name: Test Access and provider boundary
         run: node --test tests/cloud.test.mjs
       - name: Publish Worker when a scoped Workers token is configured

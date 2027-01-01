@@ -1485,3 +1485,23 @@ html[data-study="zh"] .scene {
     gap: 6px;
   }
 }
+
+/* Account controls share the settings surface and keyboard-safe tap targets. */
+#prefs #cloudSettings :is(form, #memberAuth, #guestAuth):not([hidden]) {
+ display:grid; min-width:0; gap:10px; margin-top:12px;
+}
+#prefs #cloudSettings details {
+ margin:0; border:0; border-top:1px solid var(--line); background:none;
+ padding:0; border-radius:0; box-shadow:none
+}
+#prefs #cloudSettings summary {padding:14px 0; min-height:48px; font-weight:600}
+#prefs #cloudSettings form label { display:grid; gap:6px; padding:0; font-size:14px }
+#prefs #cloudSettings input {width:100%; min-width:0; font-size:16px; min-height:46px; padding:10px 12px}
+#prefs #cloudSettings button {min-height:44px; margin:0; padding:9px 12px}
+#prefs #cloudSettings .accountRow button {width:auto;flex-shrink:0}
+#prefs #cloudSettings p {margin:4px 0 8px; line-height:1.5}
+#prefs #cloudSettings details>button {margin-top:6px}
+#prefs #cloudSettings #removeAccount {color:var(--rust)}
+#prefs #cloudSettings small:empty {display:none}
+#prefs #cloudSettings #authNotice:not(:empty) {display:block;padding:12px;background:var(--wash);border-radius:12px;color:var(--ink);margin-top:12px}
+#prefs #cloudSettings [hidden] {display:none}

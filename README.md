@@ -6,7 +6,7 @@ Local-first PWA: point the camera at the world, discover Japanese or English wor
 what is in view. Vision runs on-device (SigLIP2 base patch32-256, static W8A8
 ONNX, Apache-2.0); no account, backend, or runtime LLM. Camera frames stay on the device during normal scans.
 
-**Optional account**. Guests can scan, listen and use the Gallery offline. Sign in through Settings → Account to request DeepSeek features. The account enables cloud operations only. Photos, progress and GitHub imports stay local. DeepSeek receives selected text or a confirmed frame when you request a cloud operation.
+**Optional account**. Guests can scan, listen and use the Gallery offline. Sign in through Settings → Account to request DeepSeek features. Sync now merges local learning history, including imported progress, with your account after confirmation. Photos, visual embeddings and credentials stay local. DeepSeek receives selected text or a confirmed frame when you request a cloud operation.
 
 [Open Yobina](https://yobina.quest/) · [Interface principles](DESIGN.md)
 
@@ -36,7 +36,7 @@ Settings offers English, Simplified Chinese and Japanese interfaces. Use Study l
 
 ## DeepSeek retries
 
-Use Cloudflare Access email codes on yobina.quest or www.yobina.quest. Sign out in Settings. A session lasts up to 24 hours.
+Choose Email code in Settings → Account to register or recover access. Within ten minutes of verification, open Password & security and save a 12–128 character password. This signs out all app sessions. Use Sign in with password on subsequent visits. If Cloudflare reuses an old email session, sign out and request another email code. App sessions last up to seven days. Cloudflare Access maintains a separate 24-hour session.
 
 - Hold Retry to preview a frame, then choose Send frame to submit the JPEG for OCR.
 - Hold a translation to request a new one. The packaged example remains unchanged.
@@ -47,7 +47,7 @@ Use Cloudflare Access email codes on yobina.quest or www.yobina.quest. Sign out 
 
 Cloudflare Access protects only `/api/yobina/*` on both custom hosts. Keep the audience and issuer in `worker/yobina.mjs` in sync with the Access application. The Worker verifies each token and uses its encrypted `DEEPSEEK_API_KEY` secret. Rotate the secret on the Worker in Cloudflare. Never put it in the frontend or a Vite variable. The service worker bypasses API and authentication paths.
 
-Pages deploys through the existing GitHub Actions workflow. The separate Worker workflow tests changes under `worker/` and publishes when the repository has a scoped `CLOUDFLARE_WORKERS_TOKEN` secret with Workers Scripts Edit. Without this secret the Worker stays on the last manually deployed version. The two Worker routes are managed in Cloudflare. Do not expose the Worker on workers.dev.
+Pages deploys through the existing GitHub Actions workflow. The separate Worker workflow tests changes under `worker/` and publishes when the repository has a scoped `CLOUDFLARE_WORKERS_TOKEN` secret with Workers Scripts Edit. Without this secret the Worker stays on the last manually deployed version. The four Worker routes are managed in Cloudflare. Do not expose the Worker on workers.dev.
 
 ## English projection
 
@@ -150,3 +150,19 @@ Swipe left or use Back to leave one dialog or the camera. Dragging a bubble move
 **Settings → Save photos locally** controls photo saving and visibility. **Include word tag** defaults to on and affects future photos. Gallery previews crop to fill the frame and use the saved pin as a focal point when available. Photos use WebP with a 640 px long edge and JPEG fallback. The recognition step uses an 8 × 8 color sample for the earlier-photo preview. It does not store a separate crop. For older entries with both images, Gallery shows the tagged view and consolidates the two records when you next save or delete the photo. Deleting the photo keeps learning history. Learning exports exclude photos, frames, location and tokens.
 
 Each learning save updates IndexedDB state, a restorable JSON snapshot and a UTF-8 word list in one transaction. Settings offers downloads and, on browsers with directory access, automatic copies in a new subfolder. Check permissions after restarts. Import JSON adds missing records while keeping current ones. Persistent storage is requested but browsers can evict data. Keep copies outside the browser. These text backups do not preserve photos.
+
+## Accounts and history
+
+Cloudflare Access supplies the verified email via the protected login URL. The Worker validates the signed assertion, then creates a Better Auth session with a secure, HTTP-only cookie. The Worker mounts selected operations under `/api/account/*` on both hosts. Keep these routes outside Access so password login and the signed Creem webhook work. D1 stores accounts, scrypt password hashes, sessions, history and subscription status. Account deletion requires a recent email verification and cascades to the D1 records. Cancel recurring billing and wait for expiry first. Deletion leaves device data and Creem's own transaction records intact. Sign out all devices revokes app sessions. Separate Access sessions on other devices may still allow email login until they expire.
+
+Use Sync now on the first device, then on the second. This is manual. Every confirmed sync transfers progress, favorites, language-specific timestamps and recycle bin records over HTTPS. Photos, audio, visual vectors and API tokens are excluded. Records remain readable by the service. Avoid shared devices because signing out leaves the merged library on the device. The current limit is 1,500,000 bytes per request. A version conflict requires another sync. The first merge uses the higher count for overlapping words. Later merges add counter changes against a local baseline and use newer study dates for mastery. Keep local JSON exports for recovery.
+
+Install with `npm ci --prefix worker` and run `npm test --prefix worker` and root `npm test`. To exercise the browser with mocked responses, serve dist on localhost and run `SORA_URL=http://localhost:4197/ node scripts/account-test.mjs`. Apply the D1 schema in worker/migrations/0001.sql before deployment. Supply a random, stable BETTER_AUTH_SECRET as a Worker secret. Avoid rotating it unless invalidating sessions. Monitor Access seat usage, Worker CPU and D1 quotas before broad release.
+
+## Creem setup
+
+1. Create Yobina Pro as a recurring USD 4.99 monthly product in Creem test mode. Use the customer's verified account email at checkout. The Worker checks the price before creating a checkout and matches the Creem customer email before enabling portal access.
+2. Configure `https://yobina.quest/api/account/webhook` for checkout.completed and all subscription events. Signed notifications update the paid-through date and status. Returning to the site alone grants no access.
+3. Set CREEM_API_KEY and CREEM_WEBHOOK_SECRET as encrypted secrets on yobina-cloud. Set CREEM_PRODUCT_ID and CREEM_MODE=test there too. Keep all four values out of the browser bundle and repository.
+4. Verify checkout, customer portal, renewal, failed payment, scheduled cancellation and expiry using test customers. Use a separate test D1 database or remove test subscriptions before switching environments. Confirm Pro benefits before enabling paid access. Existing signed-in tools and sync remain available without Pro.
+5. For production configure the live product, webhook and matching secrets together with CREEM_MODE=live. Monitor failed webhook deliveries. A customer email mismatch returns 409 for manual reconciliation. The portal handles payment methods, invoices and cancellation. Refunds and disputes that do not change subscription status require separate review.

@@ -1,3 +1,5 @@
+import { syncHistory } from "./sync.ts";
+import { connectAccount } from "./retry.ts";
 import { cloudReader } from "./cloud.ts";
 import { appearance } from "./appearance.ts";
 import { annotate } from "./reading.ts";
@@ -183,6 +185,7 @@ async function run() {
   const exit = el<HTMLButtonElement>("#exit");
   const nav = navigation(video, exit);
   const ask = confirmations(nav.show);
+  connectAccount(ask,syncHistory(db,state,persist));
   installer.connect(nav.show);
   el("#settings").onclick = () => nav.showPage(settings);
   if (location.hash === "#account") {

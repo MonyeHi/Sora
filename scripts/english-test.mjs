@@ -75,7 +75,7 @@ try {
     localStorage["yobina.signedIn"] = "1";
     const original = window.fetch;
     window.fetch = async (url, init) => {
-      if (!String(url).startsWith("/api/yobina/")) return original(url, init);
+      if (!String(url).startsWith("/api/account/")) return original(url, init);
       if (url.endsWith("/session"))
         return Response.json({
           authenticated: true,

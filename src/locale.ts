@@ -2,6 +2,47 @@
 const messages = new Map(
   `
 Account|账户|アカウント
+If no code arrives, sign out first, then choose Email code.|如果未收到验证码，请先退出登录，再选择邮箱验证码。|コードが届かない場合はログアウトしてからメール認証を選んでください。
+Email code|邮箱验证码|メール認証
+Use an email code to join, sign in or reset your password.|通过邮箱验证码注册、登录或重设密码。|メール認証で登録・ログイン・パスワードの再設定ができます。
+Sign in with password|使用密码登录|パスワードでログイン
+Email|邮箱|メールアドレス
+Password|密码|パスワード
+Forgot password?|忘记密码？|パスワードを忘れた場合
+Learning history|学习记录|学習履歴
+Sync now|立即同步|今すぐ同期
+Merge progress on demand. Photos and keys stay on this device.|手动合并学习进度。照片和密钥仅保存在本机。|手動で進捗を統合します。写真と鍵は端末に残ります。
+Password & security|密码与安全|パスワードとセキュリティ
+New password|新密码|新しいパスワード
+Confirm password|确认密码|パスワードの確認
+Use 12–128 characters. Saving signs out all devices.|请输入 12–128 个字符。保存后所有设备将退出登录。|12〜128文字で設定します。保存すると全端末からログアウトします。
+Save password|保存密码|パスワードを保存
+Verify by email to set a password or delete your account.|设置密码或注销账户前请验证邮箱。|パスワードの設定・退会にはメール認証が必要です。
+Verify by email|验证邮箱|メールで認証
+Sign out all devices|退出所有设备|全端末からログアウト
+Delete account|注销账户|アカウントを削除
+Yobina Pro · US$4.99 / month|Yobina Pro · 每月 4.99 美元|Yobina Pro · 月額4.99米ドル
+Subscribe with Creem|通过 Creem 订阅|Creem で登録
+Manage subscription|管理订阅|契約を管理
+Refresh status|刷新状态|状態を更新
+Last sync · {0}|上次同步 · {0}|最終同期 · {0}
+Test mode|测试模式|テストモード
+Billing is not available yet.|订阅暂未开放。|現在は登録できません。
+Pro ends {0}|Pro 将于 {0} 到期|Pro 終了日 {0}
+Pro active through {0}|Pro 有效期至 {0}|Pro 有効期限 {0}
+Check payment in Creem.|请在 Creem 查看付款状态。|Creem でお支払いをご確認ください。
+Renews monthly until canceled in Creem.|每月自动续订，可在 Creem 取消。|毎月自動更新。Creem で解約できます。
+Too many attempts. Try again later.|尝试次数过多，请稍后重试。|しばらくしてからお試しください。
+Check your email and password.|请检查邮箱和密码。|メールアドレスとパスワードをご確認ください。
+Finish checkout or end your subscription first.|请先完成支付或结束订阅。|先にお支払いまたは契約を終了してください。
+Account changed. Refresh and try again.|账户已更新，请刷新后重试。|更新して再度お試しください。
+History exceeds the cloud size limit.|记录超出云端容量限制。|履歴が同期の上限を超えています。
+Verify your email again.|请重新验证邮箱。|もう一度メール認証してください。
+Could not complete the request. Try again.|请求失败，请重试。|処理できませんでした。再度お試しください。
+Merge all learning history on this device with {0}? The merged history stays here after sign-out.|将本机全部学习记录与 {0} 合并？退出后合并记录仍会保留在本机。|端末の全学習履歴を {0} と統合しますか？ログアウト後も端末に残ります。
+History synced.|记录已同步。|同期しました。
+Permanently delete your account and cloud history? Local records will remain.|永久注销账户并删除云端记录？本机记录将保留。|アカウントとクラウド履歴を完全に削除しますか？端末の記録は残ります。
+Passwords do not match.|两次输入的密码不一致。|パスワードが一致しません。
 Sign in|登录|ログイン
 Guest|访客|ゲスト
 Sign out|退出登录|ログアウト

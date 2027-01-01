@@ -4,12 +4,214 @@ let email = "";
 let available = false;
 let generation = 0;
 const marker = "yobina.signedIn";
-const root = "/api/yobina/";
+const root = "/api/account/";
 const node = (id: string) => document.getElementById(id)!;
 export const signedIn = () => !!email && available && navigator.onLine;
+let account:
+  | {
+      id: string;
+      verifiedUntil: number;
+      pro: boolean;
+      portal: boolean;
+      ongoing: boolean;
+      billing: boolean;
+      test: boolean;
+      until?: number;
+      status?: string;
+      hasPassword: boolean;
+    }
+  | undefined;
+const input = (id: string) => node(id) as HTMLInputElement;
+const verify = () =>
+  location.assign(
+    location.hostname.endsWith(".pages.dev")
+      ? "https://yobina.quest/api/yobina/login"
+      : "/api/yobina/login",
+  );
+function drawAccount() {
+  node("guestAuth").hidden = !!email;
+  node("memberAuth").hidden = !email;
+  if (!account || !email) return;
+  const fresh = account.verifiedUntil > Date.now();
+  input("userEmail").value = email;
+  node("passwordSet").hidden = node("removeAccount").hidden = !fresh;
+  node("verify").hidden = node("verifyHint").hidden = fresh;
+  if (!fresh && sessionStorage["yobina.verifying"] === "1") {
+    node("verifyHint").textContent = t(
+      "If no code arrives, sign out first, then choose Email code.",
+    );
+  }
+  const last = localStorage["yobina.synced." + account.id];
+  node("lastSync").textContent = last
+    ? t("Last sync · {0}", new Date(+last).toLocaleString())
+    : "";
+  node("checkout").hidden = !account.billing || account.ongoing;
+  node("portal").hidden = !account.billing || !account.portal;
+  node("refreshPlan").hidden = !account.billing;
+  node("planStatus").textContent =
+    (account.test ? t("Test mode") + " · " : "") +
+    t(
+      !account.billing
+        ? "Billing is not available yet."
+        : account.pro
+          ? account.status === "scheduled_cancel"
+            ? "Pro ends {0}"
+            : "Pro active through {0}"
+          : account.ongoing
+            ? "Check payment in Creem."
+            : "Renews monthly until canceled in Creem.",
+      new Date(account.until ?? 0).toLocaleDateString(),
+    );
+}
+async function post(op: string, body: unknown = {}) {
+  const response = await fetch(root + op, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) {
+    if (response.status === 401 && op !== "login") reset();
+    throw Error(String(response.status));
+  }
+  return response.json();
+}
+function message(key: string) {
+  const out = node("authNotice");
+  out.textContent = t(key);
+  out.scrollIntoView({ block: "nearest" });
+}
+let busy = false;
+async function runAction(op: string, fn: () => Promise<void>) {
+  if (busy) return;
+  busy = true;
+  node("authNotice").textContent = "";
+  node("cloudSettings").setAttribute("inert", "");
+  try {
+    await fn();
+  } catch (e) {
+    const status = (e as Error).message;
+    message(
+      status === "429"
+        ? "Too many attempts. Try again later."
+        : status === "401" && op === "login"
+          ? "Check your email and password."
+          : status === "409" && op === "delete"
+            ? "Finish checkout or end your subscription first."
+            : status === "409"
+              ? "Account changed. Refresh and try again."
+              : status === "413"
+                ? "History exceeds the cloud size limit."
+                : status === "403"
+                  ? "Verify your email again."
+                  : "Could not complete the request. Try again.",
+    );
+  } finally {
+    busy = false;
+    node("cloudSettings").removeAttribute("inert");
+  }
+}
+function leave() {
+  sessionStorage.removeItem("yobina.verifying");
+  reset();
+  location.assign("/cdn-cgi/access/logout");
+}
+export function connectAccount(
+  ask: import("./confirm.ts").Ask,
+  sync: ReturnType<typeof import("./sync.ts").syncHistory>,
+) {
+  node("syncHistory").onclick = () =>
+    void runAction("sync", async () => {
+      const owner = account!.id;
+      if (
+        !(await ask(
+          "Sync now",
+          t(
+            "Merge all learning history on this device with {0}? The merged history stays here after sign-out.",
+            email,
+          ),
+          false,
+        ))
+      )
+        return;
+      await sync(owner, (body) => post("sync", body));
+      localStorage["yobina.synced." + owner] = String(Date.now());
+      drawAccount();
+      message("History synced.");
+    });
+  node("removeAccount").onclick = () =>
+    void runAction("delete", async () => {
+      const owner = account!.id;
+      if (
+        !(await ask(
+          "Delete account",
+          "Permanently delete your account and cloud history? Local records will remain.",
+        ))
+      )
+        return;
+      await post("delete", { owner });
+      localStorage.removeItem("yobina.synced." + owner);
+      leave();
+    });
+}
+function actions() {
+  node("accountButton").onclick = () =>
+    email
+      ? void runAction("logout", async () => {
+          await post("logout");
+          leave();
+        })
+      : verify();
+  node("forgot").onclick = verify;
+  node("prefs").addEventListener("pageclose", () => {
+    for (const id of ["newPass", "repeatPass", "loginPass"])
+      input(id).value = "";
+    node("authNotice").textContent = "";
+  });
+  node("verify").onclick = () => {
+    sessionStorage["yobina.verifying"] = "1";
+    verify();
+  };
+  node("passwordLogin").onsubmit = (e) => {
+    e.preventDefault();
+    void runAction("login", async () => {
+      const password = input("loginPass").value;
+      input("loginPass").value = "";
+      await post("login", { email: input("loginEmail").value, password });
+      localStorage.setItem(marker, "1");
+      await check();
+    });
+  };
+  node("passwordSet").onsubmit = (e) => {
+    e.preventDefault();
+    void runAction("password", async () => {
+      const password = input("newPass").value;
+      if (password !== input("repeatPass").value)
+        return message("Passwords do not match.");
+      await post("password", { owner: account!.id, password });
+      leave();
+    });
+  };
+  node("revoke").onclick = () =>
+    void runAction("revoke", async () => {
+      await post("revoke", { owner: account!.id });
+      leave();
+    });
+  node("refreshPlan").onclick = () => void check();
+  for (const op of ["checkout", "portal"])
+    node(op).onclick = () =>
+      void runAction(op, async () => {
+        const data = await post(op, { owner: account!.id });
+        location.assign(data.url);
+      });
+}
+
 function paint() {
+  drawAccount();
   node("cloud").hidden = !signedIn();
-  node("accountButton").textContent = t(email ? "Sign out" : "Sign in");
+  node("accountButton").textContent = t(email ? "Sign out" : "Email code");
   (node("accountButton") as HTMLButtonElement).disabled = !navigator.onLine;
   node("apiStatus").textContent = email || t("Guest");
   node("accountHint").textContent = t(
@@ -25,6 +227,15 @@ function paint() {
 function reset() {
   generation++;
   cancelCloud();
+  account = undefined;
+  for (const id of [
+    "newPass",
+    "repeatPass",
+    "loginPass",
+    "loginEmail",
+    "userEmail",
+  ])
+    input(id).value = "";
   email = "";
   available = false;
   localStorage.removeItem(marker);
@@ -48,7 +259,13 @@ async function check() {
     if (id !== generation) return;
     if (data.authenticated !== true || typeof data.email !== "string")
       return reset();
+    if (account?.id !== data.id) {
+      input("newPass").value = input("repeatPass").value = "";
+    }
+    account = data;
     email = data.email;
+    if (data.verifiedUntil > Date.now())
+      (node("security") as HTMLDetailsElement).open = true;
     available = data.available === true;
   } catch {
     if (id === generation) available = false;
@@ -57,17 +274,7 @@ async function check() {
 }
 export function settings() {
   if (location.hash === "#account") localStorage.setItem(marker, "1");
-  node("accountButton").onclick = () => {
-    if (email) {
-      reset();
-      location.assign("/cdn-cgi/access/logout");
-    } else
-      location.assign(
-        location.hostname.endsWith(".pages.dev")
-          ? "https://yobina.quest" + root + "login"
-          : root + "login",
-      );
-  };
+  actions();
   window.addEventListener("storage", (e) => {
     if (e.key === marker) e.newValue ? void check() : reset();
   });

@@ -322,6 +322,45 @@
           <div class="accountRow"><strong id="apiStatus" role="status"></strong>
           <button id="accountButton" type="button"></button></div>
           <p id="accountHint"></p>
+          <div id="guestAuth">
+            <p>Use an email code to join, sign in or reset your password.</p>
+            <details>
+              <summary>Sign in with password</summary>
+              <form id="passwordLogin" method="post">
+                <label>Email<input id="loginEmail" type="email" required autocomplete="username" maxlength="254"></label>
+                <label>Password<input id="loginPass" type="password" required autocomplete="current-password" maxlength="128"></label>
+                <button>Sign in</button>
+                <button id="forgot" type="button">Forgot password?</button>
+              </form>
+            </details>
+          </div>
+          <div id="memberAuth" hidden>
+            <div class="accountRow"><strong>Learning history</strong><button id="syncHistory">Sync now</button></div>
+            <p>Merge progress on demand. Photos and keys stay on this device.</p>
+            <small id="lastSync"></small>
+            <details id="security">
+              <summary>Password &amp; security</summary>
+              <form id="passwordSet" method="post" hidden>
+                <input id="userEmail" autocomplete="username" readonly hidden>
+                <label>New password<input id="newPass" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
+                <label>Confirm password<input id="repeatPass" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
+                <p>Use 12–128 characters. Saving signs out all devices.</p>
+                <button>Save password</button>
+              </form>
+              <p id="verifyHint">Verify by email to set a password or delete your account.</p>
+              <button id="verify">Verify by email</button>
+              <button id="revoke">Sign out all devices</button>
+              <button id="removeAccount" class="danger" hidden>Delete account</button>
+            </details>
+            <details>
+              <summary>Yobina Pro · US$4.99 / month</summary>
+              <p id="planStatus"></p>
+              <button id="checkout" hidden>Subscribe with Creem</button>
+              <button id="portal" hidden>Manage subscription</button>
+              <button id="refreshPlan" hidden>Refresh status</button>
+            </details>
+          </div>
+          <small id="authNotice" role="status"></small>
         </div>
         <h3>Data &amp; backups</h3>
         <details id="trashSettings">

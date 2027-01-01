@@ -83,7 +83,7 @@ try {
     };
   });
   await page.addInitScript(() => (localStorage["yobina.signedIn"] = "1"));
-  await page.route("**/api/yobina/session", (route) =>
+  await page.route("**/api/account/session", (route) =>
     route.fulfill({
       json: {
         authenticated: true,
@@ -122,7 +122,7 @@ try {
   await click("#start");
   await loc("#choices").waitFor();
   let calls = 0;
-  await page.route("**/api/yobina/ocr", async (route) => {
+  await page.route("**/api/account/ocr", async (route) => {
     const data = route.request().postDataJSON();
     assert.ok(data.image.startsWith("data:image/jpeg;base64,"));
     calls++;
