@@ -8,6 +8,7 @@ export function startup(ready: () => void) {
   let updating = false,
     updated = false,
     installed = false,
+    extras: number | undefined,
     failedSetup = false,
     stage = 5;
   const paint = (message: string, value?: number) => {
@@ -23,6 +24,8 @@ export function startup(ready: () => void) {
     if (updated) paint("Update ready");
     else if (stage < 100) paint("Starting recognition", stage);
     else if (failedSetup) paint("Offline setup unavailable");
+    else if (extras !== undefined)
+      paint("Saving voices and text recognition", extras);
     else if (installed) paint("Available offline");
     else paint("HTTPS required for offline use");
   }
@@ -59,9 +62,19 @@ export function startup(ready: () => void) {
     if (existing) local();
     else paint("Preparing offline files", 0);
     sw.addEventListener("message", (e) => {
+      if (e.data?.type === "yobina-extras") {
+        failedSetup = !!e.data.failed;
+        extras = e.data.pct === 100 ? undefined : e.data.pct;
+        installed = e.data.pct === 100;
+        local();
+        return;
+      }
       if (e.data?.type !== "sora-download" || updated) return;
       updating = !!e.data.update || existing;
-      paint(updating ? "Updating Yobina" : "Preparing offline files", e.data.pct);
+      paint(
+        updating ? "Updating Yobina" : "Preparing offline files",
+        e.data.pct,
+      );
     });
     sw.addEventListener("controllerchange", () => {
       if (existing && !updated) updating = true;
@@ -107,8 +120,11 @@ export function startup(ready: () => void) {
           worker.addEventListener("statechange", check);
           check();
         });
-      await sw.ready;
-      installed = true;
+      const active = await sw.ready;
+      const prepare = () => active.active?.postMessage("prepare-extras");
+      extras = 0;
+      prepare();
+      window.addEventListener("online", prepare);
       ready();
     } catch {
       failedSetup = true;

@@ -21,6 +21,11 @@ try {
   await page.waitForSelector("#choose:enabled");
   if (process.env.OFFLINE) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#install")
+        .textContent.includes("Available offline"),
+    );
     await page.context().setOffline(true);
     await page.reload();
     await page.waitForSelector("#choose:enabled");

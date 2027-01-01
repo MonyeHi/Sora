@@ -10,8 +10,8 @@ ONNX, Apache-2.0); no account, backend, or runtime LLM. Camera frames stay on th
 
 [Open Yobina](https://yobina.quest/) · [Interface principles](DESIGN.md)
 
-The Cloudflare Pages workflow in `.github/workflows/cloudflare-pages.yml` targets an existing project on pushes to main. Set `CLOUDFLARE_PAGES_ENABLED` to `true` and configure the account ID and API token as Actions secrets. Deployment targets the Pages project `yobina` at <https://yobina.pages.dev/>. First load downloads the
-92 MB vision model and approximately 21 MB of text recognition models. The installed PWA then works offline. The service worker
+The Cloudflare Pages workflow in `.github/workflows/cloudflare-pages.yml` targets an existing project on pushes to main. Set `CLOUDFLARE_PAGES_ENABLED` to `true` and configure the account ID and API token as Actions secrets. Deployment targets the Pages project `yobina` at <https://yobina.pages.dev/>. First load prioritizes object recognition. Voices and text recognition finish in the background while the app stays open. Wait for **Available offline** before disconnecting.
+Modern browsers fetch large assets in individually hashed pieces of up to 2 MiB, compressed when useful. Reloading resumes from verified pieces. Browsers without gzip stream support use the original files. Run `node scripts/download-test.mjs` after building to test interrupted transfers, corruption and offline reads in Chromium. The service worker
 keeps the model and WASM runtime in separate caches keyed by each file's SHA-256.
 It checks and reuses files in the previous offline installation. A changed file
 or cleared browser storage requires a fresh download. Persistent storage is

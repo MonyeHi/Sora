@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { projection } from "./projection.mjs";
@@ -61,117 +62,48 @@ const hash = createHash("sha256");
 for (const path of files)
   hash.update(path).update(readFileSync("dist/" + path));
 const id = "sora-app-" + hash.digest("hex").slice(0, 16);
+// Keep canonical URLs and hashes so installed clients can reuse the entire
+// previous release. Only the transport uses immutable, independently resumable parts.
+const parts = {};
+let coreBytes = 0,
+  allBytes = 0;
+const extras = files.filter((path) =>
+  /^(kitten|english-lexicon|japanese\.|sentences\.|ocr[.-])/.test(path),
+);
+for (const path of files) {
+  let bytes = sizes[path];
+  if (bytes >= 450000) {
+    const input = readFileSync("dist/" + path);
+    const pieces = (parts[path] = []);
+    bytes = 0;
+    const step = 2 * 1024 * 1024;
+    for (let start = 0; start < input.length; start += step) {
+      const raw = input.subarray(start, start + step);
+      const gzip = gzipSync(raw, { level: 6 });
+      const packed = gzip.length < raw.length * 0.99 ? gzip : raw;
+      const digest = createHash("sha256").update(packed).digest("hex");
+      writeFileSync("dist/assets/" + digest + ".bin", packed);
+      pieces.push([digest, packed.length, packed !== raw]);
+      bytes += packed.length;
+    }
+  }
+  allBytes += bytes;
+  if (!extras.includes(path)) coreBytes += bytes;
+}
+console.log("Offline transport bytes", {
+  coreBytes,
+  allBytes,
+  original: Object.values(sizes).reduce((a, b) => a + b),
+});
 writeFileSync(
   "dist/sw.js",
   `
 const id='${id}',files=${JSON.stringify(files)},sizes=${JSON.stringify(sizes)}
 const assets=${JSON.stringify(assets)}
 const integrity=${JSON.stringify(integrity)}
-const prefix='sora-model-'+new URL(self.registration.scope).pathname+'-'
-const bucket=path=>assets[path]?prefix+assets[path]:id
-// Cross-origin isolation unlocks SharedArrayBuffer, hence multithreaded
-// WASM for Kitten/SigLIP on GitHub Pages (which sends no COOP/COEP).
-const isolated=res=>{const h=new Headers(res.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h})}
-let total=Object.values(sizes).reduce((a,b)=>a+b,0)
-async function verified(bytes,hash){
- const digest=await crypto.subtle.digest('SHA-256',bytes)
- return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===hash
-}
-// Import the previous release's offline files once, without a network request.
-async function reuse(path){
- const target=await caches.open(bucket(path))
- const existing=await target.match(path)
- if(existing){
-   // A cached model is only reused after integrity verification; a
-   // truncated/corrupt entry is dropped so install can fetch it again
-   // instead of failing every offline launch.
-   if(await verified(await existing.arrayBuffer(),integrity[path]))return true
-   await target.delete(path)
- }
- for(const name of await caches.keys()){
-   if(name===id)continue
-   if(!name.startsWith('sora-app-')&&!name.startsWith(prefix))continue
-   const old=await caches.open(name)
-   const candidate=await old.match(path)
-   if(candidate&&await verified(await candidate.arrayBuffer(),integrity[path])){
-     await target.put(path,await old.match(path))
-     return true
-   }
- }
- return false
-}
-const update=!!self.registration.active
-async function report(loaded){for(const c of await clients.matchAll({includeUncontrolled:true}))if(c.url.startsWith(self.registration.scope))c.postMessage({type:'sora-download',update,loaded,total,pct:total?Math.min(100,Math.floor(loaded/total*100)):100})}
-self.addEventListener('install',e=>e.waitUntil((async()=>{
-const remaining=[]
-total=0
-for(const path of files){
- if(await reuse(path))continue
- remaining.push(path)
- total+=sizes[path]
-}
-let loaded=0;await report(0)
-let last=0
-const pending=remaining.sort((a,b)=>sizes[b]-sizes[a])
-async function download(){
- while(pending.length){
- const path=pending.shift()
- const res=await fetch(path,{cache:"reload"});if(!res.ok)throw Error(path+' '+res.status)
- const stream=res.body.pipeThrough(new TransformStream({transform(chunk,controller){
- loaded+=chunk.byteLength
- if(loaded-last>=Math.max(16384,total/120)){last=loaded;report(loaded)}
- controller.enqueue(chunk)
- }}))
- const headers=new Headers(res.headers)
- headers.delete('content-encoding');headers.delete('content-length')
- let response=new Response(stream,{headers})
- if(assets[path]||sizes[path]>100000){
-   const bytes=await response.arrayBuffer()
-   if(!await verified(bytes,integrity[path]))throw Error('Invalid model or runtime: '+path)
-   response=new Response(bytes,{headers})
- }
-await (await caches.open(bucket(path))).put(path,response)
- }
-}
-await Promise.all([download(),download(),download()])
-await report(total);await self.skipWaiting()
-})()))
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
-const keep=new Set([id,...Object.keys(assets).map(bucket)])
-for(const key of await caches.keys())if((key.startsWith('sora-app-')||key.startsWith(prefix))&&!keep.has(key))await caches.delete(key)
-await clients.claim()
-})()))
-self.addEventListener('fetch',e=>{
-const url=new URL(e.request.url)
-if(url.origin!==location.origin||e.request.method!=='GET'||url.pathname.startsWith('/api/')||url.pathname.startsWith('/cdn-cgi/'))return
-const scope=new URL(self.registration.scope).pathname
-if(!url.pathname.startsWith(scope))return
-const rel=url.pathname.slice(scope.length)||'index.html'
-e.respondWith((async()=>{
- const cache=await caches.open(bucket(rel))
- const hit=await cache.match(rel)
- if(hit)return isolated(hit)
- // Cache miss must not be a permanent 404: if we are online, fetch the
- // file (e.g. Kokoro model/voice/config after an interrupted install),
- // verify it when this release knows its hash, cache it for offline use,
- // and serve it. Only a genuinely offline miss returns 404.
- try{
-   const res=await fetch(e.request)
-   if(!res.ok||e.request.headers.has('range'))return isolated(res)
-   const headers=new Headers(res.headers)
-   headers.delete('content-encoding');headers.delete('content-length')
-   if(integrity[rel]){
-     const bytes=await res.clone().arrayBuffer()
-     if(await verified(bytes,integrity[rel]))await cache.put(rel,new Response(bytes,{headers}))
-     return isolated(new Response(bytes,{headers}))
-   }
-   await cache.put(rel,new Response(await res.clone().arrayBuffer(),{headers}))
-   return isolated(res)
- }catch{
-   return new Response('',{status:404})
- }
-})())
-})
+const parts=${JSON.stringify(parts)}
+const extras=${JSON.stringify(extras)}
+${readFileSync("scripts/offline.js", "utf8")}
 `,
 );
 // Cloudflare Pages reads _headers; GitHub Pages ignores it. COOP/COEP here

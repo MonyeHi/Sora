@@ -127,6 +127,7 @@ Import|导入|読み込む
 Install app|安装应用|インストール
 Preparing…|准备中…|準備中…
 Close camera|关闭相机|カメラを閉じる
+Saving voices and text recognition|正在保存离线语音和文字识别|音声と文字認識を保存中
 Preparing offline files|正在准备离线文件|オフラインデータを準備中
 Starting recognition|正在启动识别|認識を起動中
 Updating Yobina|正在更新 Yobina|Yobina を更新中
