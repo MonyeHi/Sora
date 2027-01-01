@@ -5,7 +5,7 @@ This work uses JMdict from the Electronic Dictionary Research and Development Gr
 Unofficial JLPT annotations by Jonathan Waller (tanos.co.uk). Web frequency source: Serge Sharoff / University of Leeds Internet Japanese Word Frequency List, CC BY per upstream metadata.
 NanoDet-m-plus-1.5x 416 from OpenCV Zoo (object_detection_nanodet_2022nov.onnx), Apache License 2.0. See APACHE-2.0.txt. Model source https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_nanodet
 Home artwork: Katsushika Hokusai, South Wind, Clear Sky (Red Fuji), ca. 1830–32. The Metropolitan Museum of Art, Open Access, public domain. https://images.metmuseum.org/CRDImages/as/web-large/DP141062.jpg
-English voice: Kitten TTS 2 nano (KittenML, Apache License 2.0), int8 ONNX from KittenML/kitten-tts-2-nano, "grace" voice pack. English pronunciations come from the sherpa-onnx English lexicon (same source), generated from CMUDict and related word lists. No eSpeak-ng code or data is included.
+English voice: Kitten TTS 2 nano (KittenML, Apache License 2.0), int8 ONNX from KittenML/kitten-tts-2-nano, "grace" voice pack. US pronunciations adapted from hexgrad/Misaki 0.9.4 (Apache 2.0, see APACHE-2.0.txt), filtered and compacted with the sherpa-onnx English lexicon. No eSpeak-ng code or data is included.
 Japanese voice clips synthesized at build time with Pizza TTS v37 (anchpop), Japanese weights under Apache 2.0. https://huggingface.co/anchpop/pizza-tts . See frontend-notices.txt for pronunciation dictionary notices.
 DM Sans by the DM Sans Project Authors, SIL Open Font License 1.1. See DM-Sans.txt.
 

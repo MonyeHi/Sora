@@ -11,6 +11,9 @@
   --ink: #202729;
   --muted: #62686a;
   --accent: #de502c;
+  --sora-orange: #e75734;
+  --camera: #ff7045;
+  --on-camera: #26160f;
   --rust: #a9381e;
   --edge: #e4e0d8;
   --danger: #ab372c;
@@ -39,7 +42,7 @@ header b {
   color: #19191b;
 }
 header b svg {
-  color: #e75734;
+  color: var(--sora-orange);
 }
 header button,
 .pageBar button,
@@ -90,7 +93,6 @@ dialog button {
   background: var(--wash);
   color: var(--ink);
 }
-#start,
 #known,
 #accept,
 :is(#photos, #tags, #remember):checked {
@@ -127,6 +129,11 @@ summary {
   transition: width var(--enter) var(--ease);
 }
 #install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
   font-size: 13px;
 }
@@ -516,6 +523,7 @@ dialog::backdrop {
   --wash: #292e30;
   --muted: #c0c9c9;
   --accent: #ff805f;
+  --camera: #f17a50;
   --rust: #ffa382;
   --danger: #ff9385;
 }
@@ -544,7 +552,7 @@ dialog::backdrop {
   ) {
   color: var(--ink);
 }
-[data-theme="dark"] :is(#start, #accept, #known, #sendImage) {
+[data-theme="dark"] :is(#accept, #known, #sendImage) {
   color: var(--paper);
 }
 [data-theme="dark"]
@@ -1054,13 +1062,13 @@ html[data-study="zh"] .scene {
 [data-theme="dark"] :focus-visible {
   outline-color: #c88168;
 }
-[data-theme="dark"] :is(#start, #accept, #known, #ocr #sendImage) {
+[data-theme="dark"] :is(#accept, #known, #ocr #sendImage) {
   background: #713e31;
   color: #ffede6;
   border-color: #92533f;
 }
 [data-theme="dark"]
-  :is(#start, #accept, #known, #ocr #sendImage):is(
+  :is(#accept, #known, #ocr #sendImage):is(
     :hover,
     :active,
     :focus-visible
@@ -1428,6 +1436,20 @@ html[data-study="zh"] .scene {
   max-width: 306px;
   gap: 10px;
 }
+/* Reserve the warm fill for the main action. */
+.launch #start {
+  color: var(--on-camera);
+  background: var(--camera);
+  border-color: transparent;
+}
+@media (hover: hover) {
+  .launch #start:enabled:hover {
+    background: color-mix(in srgb, var(--camera) 90%, white);
+  }
+}
+.launch #start:enabled:active {
+  background: color-mix(in srgb, var(--camera) 92%, black);
+}
 .launch :is(#start, #choose) {
   flex: 1 1 0;
   padding-inline: 9px;
@@ -1436,7 +1458,7 @@ html[data-study="zh"] .scene {
   border-radius: 14px;
 }
 #labels .tag button {
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   padding-inline: 11px;
 }

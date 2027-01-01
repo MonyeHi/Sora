@@ -1,12 +1,5 @@
-// English text to Piper phonemes without eSpeak.
-//
-// The bundled voice was trained on eSpeak-ng phonemes, but shipping the
-// eSpeak-ng WebAssembly phonemizer and its data would add about 19 MB and
-// GPL-licensed data. Instead this uses the sherpa-onnx English lexicon
-// (word -> space-separated IPA phones, generated from CMUDict and related
-// word lists; see scripts/NOTICE.txt), which covers about 168,000 words.
-// Out-of-vocabulary words fall back to suffix stripping, compound splitting
-// and finally letter spelling, so arbitrary OCR text still speaks.
+// Kitten US phonemes. See scripts/kitten-lexicon.py for the offline
+// Misaki and sherpa-onnx merge. Morphology and spelling cover free text.
 export type Lexicon = Map<string, string>;
 
 export function parseLexicon(text: string): Lexicon {
@@ -137,6 +130,8 @@ const OVERRIDES: Record<string, string> = {
   // Misaki-style forms for words Yobina speaks constantly; the sherpa
   // lexicon forms (welcome wˈɛlkʌm, your jʊɹ, world wˈɜːld) sound off
   // through Kokoro, which was trained on misaki phonemes.
+  rohzay: "ɹoʊzˈeɪ",
+  lamay: "læmˈeɪ",
   sora: "sˈɔɹə",
   yobina: "jˈoʊbinə",
   welcome: "wˈɛlkəm",
@@ -197,6 +192,49 @@ const OVERRIDES: Record<string, string> = {
   heddle: "ˈhɛdəl",
   quipu: "ˈkiːpuː",
   dugong: "ˈduːɡɑːŋ",
+  // Pack terms absent from the US dictionaries or mis-split as compounds.
+  kola: "kˈOlə",
+  gyaru: "ɡjˈɑɹu",
+  nigirizushi: "niˌɡiɹizˈuʃi",
+  haori: "hɑˈɔɹi",
+  jubako: "ʤubˈɑkO",
+  onnagata: "ˌɔnəɡˈɑtə",
+  jingisukan: "ˌʤɪŋɡisˈukɑn",
+  uchiwa: "uʧˈiwə",
+  chuhai: "ʧˈuhI",
+  gyudon: "ɡjˈudɑn",
+  kariyushi: "ˌkɑɹijˈuʃi",
+  shabu: "ʃˈɑbu",
+  tanzaku: "tɑnzˈɑku",
+  manzai: "mˈɑnzI",
+  yakimochi: "ˌjɑkimˈOʧi",
+  nankotsu: "nɑnkˈOtsu",
+  chirashi: "ʧiɹˈɑʃi",
+  tokoro: "tOkˈOɹO",
+  zhi: "ʤˈɜɹ",
+  patra: "pˈɑtɹə",
+  zoot: "zˈut",
+  heike: "hˈAkA",
+  menko: "mˈɛŋkO",
+  briquet: "bɹɪkˈɛt",
+  hoshina: "hOʃˈinə",
+  ghillie: "ɡˈɪli",
+  dragee: "dɹæʒˈA",
+  ukiyo: "ukˈijO",
+  obscura: "əbskjˈʊɹə",
+  ryotei: "ɹjˈOtA",
+  daimonji: "dImˈɔnʤi",
+  shibori: "ʃibˈɔɹi",
+  furoshiki: "ˌfuɹOʃˈiki",
+  maifan: "mˈIfɑn",
+  xiao: "ʃjˈW",
+  shaoxing: "ʃˌWʃˈɪŋ",
+  veloute: "vəlutˈA",
+  mahjong: "mɑʤˈɑŋ",
+  rickshaw: "ɹˈɪkʃɔ",
+  phorid: "fˈɔɹɪd",
+  dioscorea: "ˌdIəskɔɹˈiə",
+  vinegared: "vˈɪnɪɡəɹd",
 };
 
 // Unstressed forms of function words inside a sentence; the lexicon only
@@ -223,8 +261,8 @@ const REDUCED: Record<string, string> = {
   us: "əs",
 };
 
-const VOICELESS = "ptkfθsʃ";
-const SIBILANT = "szʃʒ";
+const VOICELESS = "ptkfθsʃʧ";
+const SIBILANT = "szʃʒʧʤ";
 
 // Phone string for a plural/possessive ending after `phones`.
 function sEnding(phones: string): string {
@@ -398,8 +436,14 @@ function spell(word: string, lexicon: Lexicon): string {
 
 // Convert English text to a Piper phoneme string: word phones separated by
 // spaces, punctuation kept attached to the preceding word.
-export function phonemize(text: string, lexicon: Lexicon): string {
+export function phonemize(text: string, lexicon: Lexicon, guessed?: Set<string>): string {
   const expanded = text
+    .normalize("NFC")
+    .replace(/\brosé(?!\p{L})/giu, "rohzay")
+    .replace(/\blamé(?!\p{L})/giu, "lamay")
+    .normalize("NFD").replace(/\p{M}/gu, "")
+    .replace(/\b3\/4\b/g, "three quarters")
+    .replace(/\b3d\b/gi, "three dee")
     .replace(/’/g, "'")
     .replace(/\be\.g\./gi, "for example")
     .replace(/\bi\.e\./gi, "that is")
@@ -425,6 +469,26 @@ export function phonemize(text: string, lexicon: Lexicon): string {
         parts.push(wordPhones(word, lexicon) ?? spell(word, lexicon));
       continue;
     }
+    const lower = token.toLowerCase();
+    const prior = tokens[i - 1]?.toLowerCase();
+    const after = tokens[i + 1]?.toLowerCase();
+    // Narrow sense cues from visual labels and examples.
+    if (lower === "lead" && ["plate", "pipe", "metal"].includes(after)) {
+      parts.push("lˈɛd");
+      continue;
+    }
+    if (lower === "produce" && prior === "farm") {
+      parts.push("pɹˈOdˌus");
+      continue;
+    }
+    if (lower === "close" && (prior === "please" || ["the", "a", "your", "it"].includes(after))) {
+      parts.push("klˈOz");
+      continue;
+    }
+    if (lower === "live" && ["i", "we", "they", "you", "to"].includes(prior)) {
+      parts.push("lˈɪv");
+      continue;
+    }
     // Multi-word lexicon entries such as place names win over single words.
     const next = tokens[i + 1];
     if (next && /^[A-Za-z]/.test(next)) {
@@ -438,21 +502,18 @@ export function phonemize(text: string, lexicon: Lexicon): string {
         continue;
       }
     }
-    const lower = token.toLowerCase();
     if (wordTokens > 1 && words < wordTokens && REDUCED[lower]) {
       parts.push(REDUCED[lower]);
       continue;
     }
-    if (wordTokens > 1 && words < wordTokens && lower === "to") {
+    if (wordTokens > 1 && words < wordTokens && (lower === "to" || lower === "the")) {
       const nextPhones = next ? wordPhones(next, lexicon) : undefined;
-      parts.push(
-        nextPhones && /^[aeiouæɑɔəɛɪʊʌ]/.test(nextPhones.replace(/^[ˈˌ]/, ""))
-          ? "tuː"
-          : "tə",
-      );
+      const vowel = nextPhones && /^[aeiouAIOWYæɑɔəɛɜɪʊʌ]/.test(nextPhones.replace(/^[ˈˌ]/, ""));
+      parts.push(lower === "the" ? (vowel ? "ði" : "ðə") : (vowel ? "tuː" : "tə"));
       continue;
     }
     const phones = wordPhones(token, lexicon);
+    if (!phones) guessed?.add(lower);
     if (phones) parts.push(phones);
     else if (token.length > 2 && token !== token.toUpperCase())
       parts.push(graphemes(token) || spell(token, lexicon));
@@ -506,18 +567,22 @@ export function splitChunks(text: string, limit = 180): string[] {
 
 // Map lexicon IPA to Kokoro's phoneme vocabulary (misaki conventions:
 // diphthongs become single symbols A/I/O/W/Y) and then to token ids.
-export function kokoroIds(phones: string, vocab: Record<string, number>): number[] {
+export function kokoroIds(phones: string, vocab: Record<string, number>, missing?: Set<string>): number[] {
   // Sherpa uses oːɹ in door, floor and more. Preserve the FORCE vowel
   // in Kitten's inventory before removing the lexicon's length marks.
   const mapped = phones
     .replaceAll("oːɹ", "ɔɹ")
+    .replace(/([lnm])̩/g, "ᵊ$1")
     .replaceAll("ɜː", "ɜɹ").replaceAll("ɐ", "ə").replaceAll("ɒ", "ɑ")
     .replaceAll("eɪ", "A").replaceAll("aɪ", "I").replaceAll("ɔɪ", "Y")
     .replaceAll("aʊ", "W").replaceAll("oʊ", "O").replaceAll("əʊ", "O")
     .replaceAll("tʃ", "ʧ").replaceAll("dʒ", "ʤ").replaceAll("ɹ", "ɹ")
     .replaceAll("ɡ", "ɡ").replaceAll("ː", "");
   const ids = [0];
-  for (const ch of mapped) if (vocab[ch] !== undefined) ids.push(vocab[ch]);
+  for (const ch of mapped) {
+    if (vocab[ch] !== undefined) ids.push(vocab[ch]);
+    else missing?.add(ch);
+  }
   ids.push(0);
   return ids;
 }

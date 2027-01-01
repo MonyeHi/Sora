@@ -75,6 +75,11 @@ try {
         : [lang === "ja" ? "やま" : lang === "zh" ? "山峰" : "mountain"],
     );
     await shot(lang + "-" + study);
+    if (lang === "zh" && study === "en") {
+      await page.emulateMedia({ colorScheme: "light" });
+      await shot("light");
+      await page.emulateMedia({ colorScheme: "dark" });
+    }
   }
   await page.click("#settings");
   await page.evaluate(() =>

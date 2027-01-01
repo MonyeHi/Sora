@@ -10,7 +10,11 @@ export const studyPack = {
   sentences: "sentences",
 };
 export function asset(path: string) {
-  return import.meta.env.BASE_URL + path;
+  const base = import.meta.env.BASE_URL;
+  // With a relative Vite base, workers resolve fetches from /assets/.
+  if (base === "./" && typeof document === "undefined")
+    return new URL("../" + path, self.location.href).href;
+  return base + path;
 }
 export type ExampleLine = [string, string, string, string[]];
 export type Usage = { examples: ExampleLine[]; zh: string };

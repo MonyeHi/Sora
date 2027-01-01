@@ -278,8 +278,7 @@ small {
   height: 7px;
   background: #239568;
   border-radius: 100%;
-  margin-right: 7px;
-  vertical-align: 2px;
+  flex: none;
 }
 progress {
   width: 100%;
@@ -739,9 +738,6 @@ h1 {
 }
 #install:before {
   display: none;
-}
-#bar[hidden] + #install:before {
-  display: inline-block;
 }
 @media (max-height: 550px) {
   .scene {
@@ -1570,17 +1566,26 @@ body:has(.page:not([hidden])) > :is(main, header, footer) {
 .bubbleOverlay::after {top:100%;width:2px;height:13px}
 .bubbleOverlay::before {
   top:calc(100% + 11px);width:10px;height:10px;
-  border-radius:50%;background:#e75734;border:2px solid white;
+  border-radius:50%;
+  background:var(--sora-orange);
+  border:2px solid white;
+  box-shadow:0 0 0 3px #16191b35, 0 1px 4px #0005;
+  visibility:visible;
+  z-index:1;
 }
 .bubbleOverlay.belowPin {transform:translate(var(--shift),16px)}
 .bubbleOverlay.belowPin::after {top:auto;bottom:100%}
 .bubbleOverlay.belowPin::before {top:auto;bottom:calc(100% + 11px)}
 .sample, #labels .tag button, .bubbleOverlay {
+  align-items: baseline;
   justify-content: center;
   text-align: center;
 }
 .hidePhotoLabels #cards .picture:has(img) .bubbleOverlay,
-#photoFrame.hideLabel .bubbleOverlay {display:none}
+#photoFrame.hideLabel .bubbleOverlay {
+  /* Keep the same pin geometry while the label and stem are hidden. */
+  visibility: hidden;
+}
 #cards .related { position: absolute; left: 8px; top: 8px; z-index: 2; }
 
 /* Sticky floating collection progress at atlas bottom */

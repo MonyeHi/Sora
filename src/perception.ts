@@ -17,11 +17,10 @@ async function loadImageModel(): Promise<Uint8Array> {
     return new Uint8Array(
       await (await fetch(import.meta.env.VITE_MODEL_URL)).arrayBuffer(),
     );
-  const base = import.meta.env.BASE_URL;
-  const manifest = await (await fetch(base + "image-model.json")).json();
+  const manifest = await (await fetch(asset("image-model.json"))).json();
   const parts = await Promise.all(
     manifest.chunks.map(async (name: string) => {
-      const res = await fetch(base + name);
+      const res = await fetch(asset(name));
       if (!res.ok) throw Error(name + " " + res.status);
       return new Uint8Array(await res.arrayBuffer());
     }),
@@ -83,7 +82,7 @@ async function init() {
     if (disabled) return;
     try {
       detector ??= await ort.InferenceSession.create(
-        import.meta.env.BASE_URL + "nanodet.onnx",
+        asset("nanodet.onnx"),
         { executionProviders: ["wasm"], logSeverityLevel: 3 },
       );
       const w = frame.width,

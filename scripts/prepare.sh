@@ -25,7 +25,8 @@ get "$kitten/kitten_tts_2_nano_en.onnx" public/kitten.onnx 3a63a18b3f5cb1dbd99d7
 curl -fLsS --retry 2 "$kitten/vocab.json" -o public/kitten-vocab.json
 get "$kitten/voices_en.npz" /tmp/kitten-voices_en.npz 8dd673489b0130f23dd32d8c8b7cd49cf454cad029eaa6f0cd8c0f386c374e3e
 python3 scripts/kitten-voice.py /tmp/kitten-voices_en.npz grace public/kitten-voice.bin
-get "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt" public/english-lexicon.txt 8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a
+get "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt" /tmp/sora-sherpa-us.txt 8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a
+get "https://files.pythonhosted.org/packages/82/ec/0ee4110ddb54278b8f21c40a140370ae8f687036c4edf578316602697c56/misaki-0.9.4-py3-none-any.whl" /tmp/sora-misaki-094.whl 90e2eeb169786c014c429e5058d2ea6bcd02d651f2a24450ba6c9ffc0f8da15a
 curl -fLsS https://www.apache.org/licenses/LICENSE-2.0.txt -o public/APACHE-2.0.txt
 curl -fLsS https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/LICENSE -o public/ORT-LICENSE.txt
 get "https://cdn.jsdelivr.net/npm/@fontsource-variable/dm-sans@5.2.8/files/dm-sans-latin-wght-normal.woff2" public/dm-sans.woff2 9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543
@@ -52,6 +53,7 @@ wait "$voice_pid"
 mkdir "$voice_dir/examples"
 cp "$voice_dir"/*.js "$voice_dir"/*.wasm "$voice_dir/jp.bin" "$voice_dir/examples/"
 node scripts/examples.mjs "$voice_dir/examples"
+python3 scripts/kitten-lexicon.py /tmp/sora-sherpa-us.txt /tmp/sora-misaki-094.whl
 python3 scripts/voice.py "$voice_dir/examples" sentences
 # Cloudflare Pages caps a single file at 25 MiB and image.onnx is ~92 MiB,
 # so ship it as 24 MiB chunks plus a manifest; the perception worker
@@ -73,4 +75,5 @@ print("image model chunks:", manifest)
 PY
 rm public/image.onnx
 npm run build
+node scripts/audit-voice.mjs
 npm test

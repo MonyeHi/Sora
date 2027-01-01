@@ -197,7 +197,21 @@ try {
     );
     if (width === 320) await shot("narrow");
   }
+  const pin = (selector) => loc(selector).evaluate((el) => {
+    const dot = getComputedStyle(el, "::before");
+    const stem = getComputedStyle(el, "::after");
+    const box = el.getBoundingClientRect();
+    return {
+      x: box.left + parseFloat(dot.left),
+      y: box.top + parseFloat(dot.top),
+      dot: dot.visibility,
+      stem: stem.visibility,
+    };
+  });
+  const originalPin = await pin("#cards .bubbleOverlay");
+  assert.equal(originalPin.dot, "visible");
   await tap("#toggleLabels");
+  assert.deepEqual(await pin("#cards .bubbleOverlay"), { ...originalPin, stem: "hidden" });
   assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
   await shot("hidden");
   const originalPhoto = await loc("#cards img").elementHandle();
@@ -205,7 +219,10 @@ try {
   await loc("#photoFrame .bubbleOverlay").waitFor();
   assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
   await shot("reveal");
+  const detailPin = await pin("#photoFrame .bubbleOverlay");
   await tap("#photoFrame .labelToggle");
+  assert.deepEqual(await pin("#photoFrame .bubbleOverlay"), { ...detailPin, stem: "hidden" });
+  await shot("detail-pin");
   await loc("#photoFrame img").waitFor();
   assert.equal(await loc("#photoFrame .bubbleOverlay").isVisible(), false);
   await tap("#photoFrame .labelToggle");

@@ -95,3 +95,15 @@ test("welcome sentence uses misaki-style forms for Kokoro", () => {
   const vocab = { w: 65, "ˈ": 156, "ɜ": 87, "ɹ": 123, l: 54, d: 46, " ": 16 };
   assert.deepEqual(kokoroIds("wˈɜːld", vocab), [0, 65, 156, 87, 123, 54, 46, 0]);
 });
+
+test("English sense cues, vowel links and accented words", () => {
+  const dict = parseLexicon("close||klˈOs\nlive||lˈIv\nlead||lˈid\napple||ˈæpᵊl\nshochu||ʃˈOʧu");
+  assert.match(phonemize("Please close the door.", dict), /klˈOz ðə/);
+  assert.match(phonemize("close to the apple", dict), /^klˈOs tə ði/);
+  assert.match(phonemize("I live here", dict), /lˈɪv/);
+  assert.match(phonemize("live music", dict), /^lˈIv/);
+  assert.match(phonemize("lead plate", dict), /^lˈɛd/);
+  assert.equal(phonemize("shōchū", dict), "ʃˈOʧu");
+  assert.equal(phonemize("rosé", dict), "ɹoʊzˈeɪ");
+  assert.deepEqual(kokoroIds("n̩", { "ᵊ": 42, n: 56 }), [0, 42, 56, 0]);
+});
