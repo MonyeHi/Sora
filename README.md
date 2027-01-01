@@ -8,8 +8,9 @@ ONNX, Apache-2.0); no account, backend, or runtime LLM. Camera frames stay on th
 
 **Cloud OCR** beside Retry on uncertain matches is optional. Review the frame, enter a DeepInfra key and choose Send frame to submit a JPEG to DeepInfra for DeepSeek OCR. This requires internet and may incur charges. The key stays in page memory until reload. Cancel before sending to keep the image local. Closing after sending stops waiting for the result. Text matches open study cards without becoming confirmed camera labels. This feature reads printed text, with no general object detection guarantee.
 
-Live web app: https://yobina.quest/ (custom domain; https://monyehi.github.io/Sora/ redirects there once DNS is live). GitHub Pages, built by
-`.github/workflows/pages.yml` on push to main). First load downloads the
+[Open Yobina](https://yobina.quest/) · [Interface principles](DESIGN.md)
+
+The Cloudflare Pages workflow in `.github/workflows/cloudflare-pages.yml` targets an existing project on pushes to main. Set `CLOUDFLARE_PAGES_ENABLED` to `true` and configure the account ID and API token as Actions secrets. The optional repository variable `CLOUDFLARE_PAGES_PROJECT` selects the exact project. Otherwise the workflow checks for the custom domain first and the existing project named `yobina` second. First load downloads the
 92 MB vision model. The installed PWA then works offline. The service worker
 keeps the model and WASM runtime in separate caches keyed by each file's SHA-256.
 It checks and reuses files in the previous offline installation. A changed file
@@ -72,11 +73,17 @@ are public and sha256-pinned in `scripts/prepare.sh`.
     pip install -r requirements.txt
     bash scripts/prepare.sh   # downloads inputs+model, builds dist/, runs tests
     python3 -m http.server 4181 --directory dist
-    # open http://localhost:4181/Sora/
+    # open http://localhost:4181/
 
 `VITE_BASE=/ npm run build` builds for origin-root serving instead.
 To change prompts, edit `scripts/concepts.tsv` and rerun prepare.sh.
 Term format: `term[:sense][@jmdict-id] gloss-hint prompt [| desc1 | desc2]`.
+
+### Build cache and pronunciation checks
+
+The Cloudflare workflow caches generated `public/` assets after a validated build. A matching build skips Python setup, model downloads, embeddings and speech generation. It always installs locked Node dependencies, rebuilds the app and service worker, runs the offline voice audit and runs tests. Asset inputs are hashed separately from UI code. Include new generator inputs in the key. Delete the matching Actions cache or bump its version to force regeneration.
+
+The offline Kitten voice uses a compact US pronunciation dictionary compiled from Misaki and sherpa-onnx. Rebuild it with `scripts/prepare.sh`. Run `node scripts/audit-voice.mjs` to check all labels and examples for unsupported symbols, silent lines and spelling fallback. The audit cannot judge synthesized sound or disambiguate every sense. Device voices use their own dictionaries.
 
 ## Licences
 
@@ -124,7 +131,7 @@ Home artwork and the main bubble label follow the study language. Japanese uses 
 
 Gallery and Settings use full pages. Use the back arrow, browser Back or a left swipe to return. Switch between Grid and Word list, search by Japanese, kana or meaning, and select Recent, Reading, Favorites or Most seen. The view preference stays on this device.
 
-The Gallery eye remembers whether to show grid labels on this device. Opening a saved tagged photo reveals its label. The photo’s own eye changes only that view until you close it. Text-only tiles keep their word. Labels baked into older images cannot be hidden.
+The Gallery eye remembers whether to show grid labels on this device. Hiding a label leaves its target dot visible. Opening a saved tagged photo reveals its label. The photo’s own eye changes only that view until you close it. Text-only tiles keep their word. Labels baked into older images cannot be hidden.
 
 Use **Hide photo** or **Show photo** on the card to change the saved display preference. The bin icon on the photo opens a confirmation for removing just the photo and visual memory. The header × closes the card. Learning controls and dates are under **Scan details & options**.
 

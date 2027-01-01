@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFileSync, createReadStream, existsSync } from "node:fs";
 const worker = readFileSync("dist/sw.js", "utf8");
-const assets = Object.keys(JSON.parse(worker.match(/const assets=(.*)/)[1]));
+const hashes = JSON.parse(worker.match(/const assets=(.*)/)[1]);
+const assets = Object.keys(hashes);
 let version = 0,
   blocked = 0;
 const server = createServer(({ url }, res) => {
@@ -86,13 +87,21 @@ try {
     console.log("Version", version, "installed without model or WASM requests");
   }
   await page.context().setOffline(true);
-  await page.evaluate(async (paths) => {
-    for (const path of paths) {
+  await page.evaluate(async (expected) => {
+    for (const [path, hash] of Object.entries(expected)) {
       const response = await fetch(path);
-      if (!response.ok || (await response.blob()).size < 1000000)
-        throw Error("Missing " + path);
+      if (!response.ok) throw Error("Missing " + path);
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        await response.arrayBuffer(),
+      );
+      const actual = Array.from(new Uint8Array(digest), (n) =>
+        n.toString(16).padStart(2, "0"),
+      ).join("");
+      if (actual !== hash)
+        throw Error("Incorrect offline contents for " + path);
     }
-  }, assets);
+  }, hashes);
   console.log("Offline assets verified");
 } finally {
   await browser.close();
