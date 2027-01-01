@@ -1,20 +1,22 @@
 /* Use the same reading order on both layouts. Section rules span both
    columns on wide screens, including the three separate backup disclosures. */
 #prefs.page {
-  --measure: 880px;
-  --gutter: var(--space);
+  --measure: 912px;
+  --gutter: var(--rail);
   --rule: 1px solid var(--edge);
-  --section-gap: 22px;
+  --section-gap: calc(4 * var(--unit));
+  --row-height: calc(var(--tap) + var(--unit));
 }
 
 #prefs .pageBody {
   padding-top: var(--section-gap);
+  padding-bottom: calc(2 * var(--section-gap) + env(safe-area-inset-bottom));
 }
 #prefs .pageBody > * {
   min-width: 0;
 }
 #prefs .pageBody h3 {
-  margin: 0 0 6px;
+  margin: 0 0 var(--unit);
   font-size: clamp(18px, 2.3vw, 20px);
   line-height: 1.35;
   font-weight: 740;
@@ -22,7 +24,7 @@
   text-wrap: balance;
 }
 #prefs h3:not(:first-child) {
-  margin-top: var(--section-gap);
+  margin-top: calc(3 * var(--unit));
   padding-top: var(--section-gap);
   border-top: var(--rule);
 }
@@ -35,14 +37,13 @@
   box-shadow: none;
 }
 
-@media (min-width: 800px) {
+@media (min-width: 720px) {
   #prefs.page {
-    --section-gap: 26px;
+    --heading-inset: calc((var(--row-height) - 6 * var(--unit)) / 2);
   }
   #prefs .pageBody {
     display: grid;
-    grid-template-columns: 29% minmax(0, 1fr);
-    column-gap: 7%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: start;
   }
   #prefs .pageBody > :not(h3) {
@@ -50,7 +51,9 @@
   }
   #prefs .pageBody h3 {
     grid-column: 1;
-    padding-top: 12px;
+    padding-inline-end: var(--rail);
+    line-height: calc(6 * var(--unit));
+    padding-top: var(--heading-inset);
   }
   #prefs h3:not(:first-child),
   #prefs .pageBody > h3:not(:first-child) + :is(.group, details) {
@@ -59,9 +62,14 @@
     border-top: var(--rule);
   }
   #prefs .pageBody h3:not(:first-child) {
-    margin-right: calc(-7 / 29 * 100%);
-    padding-right: calc(7 / 29 * 100%);
-    padding-top: calc(var(--section-gap) + 12px);
+    padding-top: calc(var(--section-gap) + var(--heading-inset));
+  }
+}
+
+@media (max-height: 740px) {
+  #prefs.page {
+    --row-height: var(--tap);
+    --section-gap: calc(3 * var(--unit));
   }
 }
 
@@ -72,9 +80,9 @@
   flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px 10px;
-  padding: 4px 0;
-  min-height: 52px;
+  gap: 0 calc(2 * var(--unit));
+  padding: 0;
+  min-height: var(--row-height);
   border: none;
   font-size: 16px;
   line-height: 1.4;
@@ -85,17 +93,11 @@
   flex-direction: row-reverse;
   flex-wrap: nowrap;
 }
-#prefs
-  .pageBody
-  .group
-  > label:has(:is(#photos, #remember)):has(+ p:not([hidden])) {
-  padding-bottom: 0;
-}
 #prefs .group select {
   width: auto;
   min-width: 84px;
   max-width: 100%;
-  min-height: 44px;
+  min-height: var(--row-height);
   margin-inline-start: auto;
   padding: 8px 24px 8px 6px;
   appearance: none;
@@ -123,8 +125,11 @@
   text-wrap: pretty;
 }
 #prefs .pageBody .group > p {
-  margin: 0 0 10px;
-  padding-inline-end: min(12%, 54px);
+  margin: 0 0 calc(2 * var(--unit));
+  padding-inline-end: 0;
+}
+#prefs .pageBody .group > p:last-child {
+  margin-bottom: 0;
 }
 #prefs .pageBody p:empty {
   display: none;
@@ -183,8 +188,8 @@
   box-shadow: none;
 }
 #prefs .speechGroup #previewVoice {
-  margin: 6px 0 8px;
-  min-height: 50px;
+  margin: var(--unit) 0 calc(2 * var(--unit));
+  min-height: var(--row-height);
   gap: 12px;
 }
 #prefs #previewVoice svg {
@@ -202,8 +207,8 @@
   margin: 0;
 }
 #prefs #cloudSettings .accountRow {
-  min-height: 52px;
-  padding: 4px 0;
+  min-height: var(--row-height);
+  padding: 0;
 }
 #prefs #cloudSettings .accountRow button {
   max-width: 52%;
@@ -240,8 +245,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 0;
+  min-height: var(--row-height);
+  padding: calc(2 * var(--unit)) 0;
   font-size: 16px;
   line-height: 1.4;
   font-weight: 560;

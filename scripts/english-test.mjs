@@ -211,6 +211,7 @@ try {
   await loc("#photoFrame .bubbleOverlay").waitFor();
   assert.equal(await loc("#cards .bubbleOverlay").isVisible(), false);
   await shot("reveal");
+  await loc("#wordCard").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   const detailPin = await pin("#photoFrame .bubbleOverlay");
   await tap("#photoFrame .labelToggle");
   assert.deepEqual(await pin("#photoFrame .bubbleOverlay"), {

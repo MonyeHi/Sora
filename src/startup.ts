@@ -88,7 +88,11 @@ export function startup(ready: () => void) {
       finishUpdate();
     });
     try {
-      const reg = await sw.register(import.meta.env.BASE_URL + "sw.js");
+      // An offline launch already has a controller. Avoid waiting for
+      // a network update check before loading local recognition assets.
+      const reg = existing && !navigator.onLine
+        ? await sw.ready
+        : await sw.register(import.meta.env.BASE_URL + "sw.js");
       let checked = Date.now();
       document.addEventListener("visibilitychange", () => {
         if (

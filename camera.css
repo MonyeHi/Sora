@@ -2,17 +2,28 @@
 .scanning {
   --hud: #111618ce;
   --hud-line: #ffffff45;
-  --hud-inset: clamp(14px, 4vw, 24px);
+  /* Equal safe insets keep the actions on the viewfinder's center line. */
+  --hud-inset: max(
+    var(--rail),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
+  --hud-top: max(calc(4 * var(--unit)), env(safe-area-inset-top));
+  --hud-control: calc(12 * var(--unit));
+  --hud-gap: calc(2 * var(--unit));
+  --hud-action: calc(34 * var(--unit));
   background: #101314;
 }
 .scanning #addRecord {
-  left: max(var(--hud-inset), env(safe-area-inset-left));
+  left: var(--hud-inset);
 }
 .scanning #exit {
-  right: max(var(--hud-inset), env(safe-area-inset-right));
+  right: var(--hud-inset);
 }
 .scanning :is(#exit, #addRecord) {
-  top: max(14px, env(safe-area-inset-top));
+  top: var(--hud-top);
+  width: var(--hud-control);
+  height: var(--hud-control);
   background: var(--hud);
   border: 1px solid var(--hud-line);
   box-shadow: none;
@@ -48,8 +59,8 @@
   animation: cameraFocus 2s ease-in-out infinite;
 }
 #aim::after {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   background: var(--camera);
 }
 @keyframes cameraFocus {
@@ -74,7 +85,7 @@
 #labels .tag button {
   min-height: 44px;
   padding: 8px 12px;
-  gap: 7px;
+  gap: var(--hud-gap);
   flex-wrap: wrap;
   row-gap: 2px;
   backdrop-filter: none;
@@ -100,7 +111,7 @@
   box-shadow: 0 1px 3px #0004;
 }
 #labels .tag.lost {
-  top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+  top: calc(var(--hud-top) + var(--hud-control) + var(--hud-gap));
 }
 .scanning:not(.frozen) #labels .tag button {
   animation: cameraReveal var(--enter) var(--ease);
@@ -115,15 +126,14 @@
 /* Reserve one line for status so updates don't move the action row. */
 .scanning footer,
 .scanning footer:has(#next:not([hidden])) {
-  gap: 10px;
-  padding: 52px max(12px, env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: var(--hud-gap);
+  padding: 52px var(--hud-inset) max(16px, env(safe-area-inset-bottom));
   background: linear-gradient(transparent, #090c0de6 52px, #090c0df7);
 }
 .scanning output {
-  min-height: 1.45em;
+  min-height: 20px;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
   text-wrap: balance;
   text-shadow: 0 1px 3px #0008;
 }
@@ -131,11 +141,11 @@
 .scanning footer:has(#next:not([hidden])) > button {
   flex: 1 1 0;
   min-width: 0;
-  max-width: 136px;
-  padding: 8px;
-  gap: 6px;
+  max-width: var(--hud-action);
+  padding: 8px 4px;
+  gap: var(--unit);
   height: auto;
-  min-height: 48px;
+  min-height: var(--hud-control);
   font-size: 15px;
   font-weight: 620;
   box-shadow: none;
@@ -152,7 +162,7 @@
 .scanning footer:has(#next[hidden]) #stop {
   background: var(--camera);
   color: var(--on-camera);
-  border: 0;
+  border: 1px solid transparent;
 }
 
 /* Extend the same dark footer behind the candidates. */
@@ -168,21 +178,25 @@
 }
 #choices > div:first-child {
   justify-content: center;
-  padding: 0 0 10px;
+  padding: 0 0 var(--hud-gap);
+  line-height: 20px;
   font-weight: 600;
 }
 #choices #candidates {
   margin: auto;
-  max-width: 480px;
+  max-width: calc(3 * var(--hud-action) + 2 * var(--hud-gap));
   max-height: 30dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  gap: 0;
+  gap: var(--hud-gap);
+}
+#choices #candidates:has(> button:nth-child(2):last-child) {
+  max-width: calc(2 * var(--hud-action) + var(--hud-gap));
 }
 #choices #candidates button {
   max-width: none;
   min-height: 56px;
-  padding: 4px 7px;
+  padding: 4px;
   border: 0;
   border-radius: 0;
   color: white;
@@ -191,7 +205,15 @@
   justify-content: flex-start;
 }
 #choices #candidates button + button {
-  border-inline-start: 1px solid var(--hud-line);
+  position: relative;
+}
+#choices #candidates button + button::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--unit));
+  width: 1px;
+  background: var(--hud-line);
 }
 #choices #candidates small {
   color: #d5d9da;
@@ -205,10 +227,11 @@
 
 /* Add a word uses one scrolling sheet and an unobstructed preview. */
 #manual {
+  --pad: var(--rail);
   width: min(460px, 100vw);
   max-width: 100%;
   max-height: calc(100dvh - max(20px, env(safe-area-inset-top)));
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
   scroll-padding-block: 68px 76px;
 }
 #manual::backdrop {
@@ -220,7 +243,7 @@
   border: 0;
 }
 #manual .sheetHead button {
-  margin-right: -8px;
+  margin-right: 0;
   background: transparent;
 }
 #manualCanvas {
@@ -229,16 +252,17 @@
 #manual > small,
 #manualStatus {
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 20px;
   overflow-wrap: anywhere;
 }
 #manualForm {
-  margin-top: 6px;
+  margin-top: 8px;
   gap: 0;
 }
 #manualForm input {
   min-height: 48px;
-  padding: 10px 2px;
+  padding: 8px 0;
+  line-height: 24px;
   font-size: 16px;
   border: 0;
   border-bottom: 1px solid var(--edge);
@@ -256,14 +280,14 @@
   box-shadow: 0 1px var(--rust);
 }
 #manualMatches:not(:empty) {
-  padding-block: 6px;
+  padding-block: 8px;
   gap: 4px 8px;
 }
 #manualMatches button {
   max-width: 100%;
   min-height: 44px;
   overflow-wrap: anywhere;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-radius: 10px;
   font-size: 14px;
 }
@@ -299,7 +323,6 @@
   .scanning footer,
   .scanning footer:has(#next:not([hidden])) {
     padding-bottom: max(8px, env(safe-area-inset-bottom));
-    gap: 6px;
   }
   #manual .sheetHead {
     padding-block: 4px;
@@ -325,11 +348,12 @@
 @media (max-height: 480px) {
   .scanning footer,
   .scanning footer:has(#next:not([hidden])) {
-    padding-top: 14px;
-    max-height: calc(100dvh - 74px - env(safe-area-inset-top));
+    padding-top: 12px;
+    max-height: calc(
+      100dvh - var(--hud-top) - var(--hud-control) - var(--hud-gap)
+    );
     overflow-y: auto;
     background: var(--hud);
-    gap: 6px;
   }
   .scanning #choices {
     max-height: 34dvh;

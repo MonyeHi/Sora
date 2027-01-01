@@ -1,19 +1,42 @@
-/* Gallery controls */
+/* Header, collection and fixed controls use the same content bounds. */
+#album {
+  --gutter: var(--rail, clamp(16px, 5vw, 32px));
+  --gallery-gap: calc(2 * var(--unit, 4px));
+  --gallery-inset: calc(4 * var(--unit, 4px));
+}
+#album .pageBody {
+  width: 100%;
+  padding: var(--gallery-inset) var(--gutter)
+    calc(80px + env(safe-area-inset-bottom));
+}
+#album .pageBar {
+  gap: var(--gallery-gap);
+}
+#album .pageBar form:first-child {
+  margin-left: -12px;
+}
 #album .toolbar {
-  margin: 0 0 14px;
+  margin: 0 0 var(--gallery-inset);
 }
 #album .viewRow {
-  gap: 8px;
-  justify-content: end;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--gallery-inset);
 }
 #album .views {
-  margin-right: auto;
+  justify-self: start;
+  gap: 0;
+  padding: var(--unit, 4px);
+  border-radius: 12px;
   background: var(--wash);
 }
 #album .views button {
   min-width: 44px;
+  min-height: 40px;
+  border-radius: 8px;
   padding-inline: 12px;
-  gap: 6px;
+  gap: var(--gallery-gap);
   color: var(--muted);
 }
 #album .views button[aria-pressed="true"] {
@@ -21,9 +44,20 @@
   background: var(--surface);
   box-shadow: 0 1px 4px #151b1d1a;
 }
+#album #selectMode {
+  min-width: 44px;
+  padding-inline: 0;
+}
 #album #order {
+  grid-column: 3;
+  padding-inline: 0 24px;
+  text-align-last: right;
+  background-position: right -4px center;
   color: var(--ink);
-  flex-shrink: 0;
+}
+#album #galleryStatus {
+  line-height: 20px;
+  margin-bottom: var(--gallery-gap);
 }
 #album #search {
   height: 44px;
@@ -43,27 +77,34 @@
 }
 #album #toggleSearch {
   flex-shrink: 0;
+  margin-right: -12px;
 }
-@media (max-width: 470px) {
+@media (max-width: 499px) {
   #album .views button {
     font-size: 0;
     gap: 0;
-    padding-inline: 10px;
+    padding-inline: 12px;
   }
   #album .views svg {
     display: block;
-    width: 19px;
-    height: 19px;
+    width: 20px;
+    height: 20px;
   }
+}
+@media (max-width: 360px) {
   #album .viewRow {
-    gap: 4px;
+    gap: var(--gallery-gap);
+  }
+  #album .pageBody {
+    /* Leave space for two lines of progress on small screens. */
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
 }
 
 /* The virtual window uses the same column count, gap and row height. */
 #album #cards {
   grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--gap, var(--gallery-gap));
   margin: 0;
 }
 #album #cards article {
@@ -78,7 +119,7 @@
 }
 #album #cards:not(.wordList) article > button:first-child,
 #album #cards .picture {
-  border-radius: 14px;
+  border-radius: 12px;
   aspect-ratio: 1;
 }
 #album #cards .picture {
@@ -92,8 +133,8 @@
   background: var(--surface);
   color: var(--ink);
   margin: 0;
-  padding: 3px 7px;
-  border-radius: 7px;
+  padding: 4px 8px;
+  border-radius: 8px;
   font-weight: 600;
 }
 #album #cards .picture .galleryPin {
@@ -172,10 +213,11 @@
 #album #cards.wordList article > button:first-child {
   align-content: center;
   padding: 0;
-  gap: 2px 8px;
+  gap: var(--unit, 4px) var(--gallery-gap);
 }
 #album #cards.wordList article > button:first-child > * {
   margin: 0;
+  padding: 0;
 }
 #album #cards.wordList article > button:first-child > strong:has(+ span:empty) {
   grid-column: 1 / -1;
@@ -203,11 +245,15 @@
 }
 #album #cards .selectCheck {
   color: white;
-  width: 26px;
-  height: 26px;
+  right: var(--gallery-gap);
+  width: 28px;
+  height: 28px;
+}
+#album #cards:not(.wordList) .selectCheck {
+  top: var(--gallery-gap);
 }
 #album #cards.wordList .selectCheck {
-  right: 9px;
+  right: var(--gallery-gap);
   border-color: var(--muted);
   background: transparent;
   box-shadow: none;
@@ -225,26 +271,32 @@
   left: 0;
   right: 0;
   max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
   border: 0;
   border-top: 1px solid var(--edge);
   box-shadow: none;
   border-radius: 0;
-  padding: 12px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  padding: var(--gallery-inset) var(--gutter)
+    calc(var(--gallery-inset) + env(safe-area-inset-bottom));
   background: var(--paper);
   backdrop-filter: none;
 }
 #album #progressDock {
   grid-template-columns: auto auto;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--gallery-gap);
   transition:
     transform var(--enter) var(--ease),
     opacity var(--quick);
+}
+#album :is(#progress, #stats) {
+  line-height: 20px;
 }
 #album #progress {
   letter-spacing: normal;
 }
 #album #meter {
+  height: var(--unit, 4px);
   background: var(--edge);
 }
 #album #meter::-webkit-progress-bar {
@@ -257,39 +309,47 @@
   background: var(--ink);
 }
 #album #selectionBar {
-  gap: 6px;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: var(--gallery-inset);
+  padding-block: var(--gallery-gap)
+    calc(var(--gallery-gap) + env(safe-area-inset-bottom));
 }
 #album #selectionBar button {
-  padding-inline: 6px;
+  min-width: 44px;
+  padding-inline: 0;
   border: none;
   background: none;
   white-space: nowrap;
 }
+#album #selectionCancel {
+  justify-content: start;
+}
 #album #selectionBar #selectionDelete {
   color: var(--danger);
+  background: var(--wash);
+  padding-inline: var(--gallery-inset);
 }
 #album #selectionCount {
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 590px) {
   #album #selectionBar {
-    display: grid;
     grid-template-columns: 1fr auto 1fr;
-    gap: 0;
-    padding-top: 6px;
+    gap: var(--gallery-gap);
   }
   #album #selectionCancel {
     justify-self: start;
   }
   #album #selectionAll {
     justify-self: end;
+    justify-content: end;
   }
   #album #selectionBar #selectionDelete {
     grid-column: 1/-1;
-    background: var(--wash);
   }
   #album:has(.selecting) .pageBody {
-    padding-bottom: calc(128px + env(safe-area-inset-bottom));
+    padding-bottom: calc(132px + env(safe-area-inset-bottom));
   }
 }
 
@@ -298,7 +358,7 @@
   display: none;
 }
 #album.emptyGallery .pageBody {
-  padding-bottom: calc(var(--space) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--gallery-inset) + env(safe-area-inset-bottom));
 }
 #album.emptyGallery #cards {
   display: flex;
@@ -306,7 +366,7 @@
   align-items: center;
   margin-block: auto;
   gap: 24px;
-  padding: 24px 0 12dvh;
+  padding: 24px 0 clamp(24px, 10dvh, 88px);
 }
 #album.emptyGallery #cards p {
   max-width: 29ch;
@@ -318,21 +378,24 @@
   text-wrap: balance;
 }
 #album .galleryActions {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 320px);
+  gap: var(--gallery-gap);
 }
 #album #cards .galleryActions button {
   flex-direction: row;
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  min-width: 118px;
-  gap: 8px;
+  min-width: 0;
+  padding: 0 var(--gallery-gap);
+  gap: var(--gallery-gap);
   border: 0;
   background: var(--wash);
   color: var(--ink);
   box-shadow: none;
-  border-radius: 14px;
+  border-radius: 12px;
   font-size: 15px;
   font-weight: 650;
 }

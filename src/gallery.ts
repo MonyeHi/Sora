@@ -891,9 +891,21 @@ export function gallery(
         fold.textContent = t(value ? "Show photo" : "Hide photo");
       }
       collapse(localStorage["sora.collapse"] === "yes");
+      let transition: Animation | undefined;
       fold.onclick = () => {
+        const before = preview.getBoundingClientRect().height;
+        transition?.cancel();
         localStorage["sora.collapse"] = frame.hidden ? "no" : "yes";
         collapse(!frame.hidden);
+        if (preview.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const after = preview.getBoundingClientRect().height;
+          preview.style.overflow = "clip";
+          transition = preview.animate(
+            [{ height: before + "px" }, { height: after + "px" }],
+            { duration: 190, easing: "cubic-bezier(.2,.7,.2,1)" },
+          );
+          transition.onfinish = () => preview.style.removeProperty("overflow");
+        }
       };
       preview.append(fold, frame);
       const caption = document.createElement("small");

@@ -1,5 +1,7 @@
 /* Shared interaction states. The surface moves, the learner's target stays put. */
 :root {
+  --rail: clamp(16px, 5vw, 32px);
+  --unit: 4px;
   --line: var(--edge);
   --mark: #f0522b;
   --sora-orange: var(--mark);
@@ -88,24 +90,6 @@ body:not(.scanning) > main:not([hidden]) {
   max-width: 490px;
   gap: clamp(16px, 3svh, 24px);
   align-items: center;
-}
-#daylight {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  width: max(150vw, 820px);
-  height: clamp(430px, 75svh, 750px);
-  left: 50%;
-  top: 12%;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  transition: opacity 700ms var(--ease);
-}
-#daylight[data-lit] {
-  opacity: 0.43;
-}
-[data-theme="dark"] #daylight[data-lit] {
-  opacity: 0.38;
 }
 .welcome .scene {
   box-shadow:
@@ -209,20 +193,6 @@ body:not(.scanning) > main:not([hidden]) {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #daylight[data-lit] {
-    animation: drift 18s ease-in-out infinite alternate;
-  }
-  @keyframes drift {
-    from {
-      translate: -4% 0;
-    }
-    to {
-      translate: 4% 3%;
-    }
-  }
-  .welcome:has(.launch button:active) #daylight[data-lit] {
-    opacity: 0.48;
-  }
   dialog[open]:not(#wordCard) {
     animation: appear var(--enter) var(--ease);
   }
@@ -231,5 +201,104 @@ body:not(.scanning) > main:not([hidden]) {
       opacity: 0;
       transform: translateY(10px);
     }
+  }
+}
+
+/* A shared optical frame for the masthead, painting and action row. */
+body > header {
+  max-width: calc(520px + 2 * var(--rail));
+  margin-inline: auto;
+  padding: calc(12px + env(safe-area-inset-top)) var(--rail) 12px;
+  gap: 4px;
+}
+body:not(.scanning) > main:not([hidden]) {
+  min-height: calc(100svh - 68px - env(safe-area-inset-top));
+  padding: 12px var(--rail) calc(20px + env(safe-area-inset-bottom));
+}
+main .welcome {
+  display: grid;
+  max-width: 520px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  grid-template-rows: auto auto auto auto;
+}
+.welcome .intro {
+  position: relative;
+  isolation: isolate;
+  margin-block: 12px clamp(16px, 3svh, 28px);
+}
+.welcome h1 {
+  text-align: start;
+  font-size: clamp(27px, 8.1vw, 42px);
+  line-height: 1.16;
+  letter-spacing: -0.047em;
+  margin: 0;
+}
+#daylight {
+  position: absolute;
+  width: 78%;
+  height: clamp(80px, 15svh, 130px);
+  right: -8%;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  mask-image: linear-gradient(90deg, transparent, #0005 42%, black 78%);
+}
+#daylight[data-lit] {
+  opacity: 0.65;
+}
+.welcome .scene {
+  aspect-ratio: 4 / 3;
+  max-height: 45svh;
+  border-radius: 24px;
+}
+.welcome .launch {
+  max-width: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: clamp(16px, 3svh, 28px) 0 0;
+}
+.welcome .launch button {
+  min-height: 56px;
+}
+.welcome #download {
+  margin: 12px 0 0;
+  min-height: 48px;
+  justify-content: center;
+}
+@media (min-width: 840px), (max-height: 540px) and (min-width: 620px) {
+  body > header,
+  main .welcome {
+    --frame: min(1080px, 100%);
+    max-width: var(--frame);
+  }
+  body > header {
+    max-width: calc(1080px + 2 * var(--rail));
+  }
+  main .welcome {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: clamp(24px, 5vw, 72px);
+  }
+  .welcome .scene {
+    grid-column: 1;
+    grid-row: 1/4;
+    max-height: 64svh;
+  }
+  .welcome .intro {
+    align-self: end;
+    margin: 0 0 24px;
+  }
+  .welcome h1 {
+    font-size: clamp(24px, 3.6vw, 44px);
+  }
+  .welcome .launch {
+    margin: 0;
+  }
+  .welcome #download {
+    align-self: start;
   }
 }

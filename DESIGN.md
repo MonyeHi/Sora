@@ -10,8 +10,12 @@ These defaults come from the camera, Gallery and offline status screens. Apply t
 - **One surface per task.** Use a heading, space and a divider to group related settings. Keep the common choice visible. Disclose advanced actions in place and keep the way back reachable.
 - **Protect the viewfinder.** Put controls around the subject. Hold a recognition result until the user acts. Separate photo visibility, label visibility and deletion with individual touch targets.
 - **Make changes reversible.** Back leaves the innermost mode first. Keep focus visible with the keyboard. Reverse interrupted disclosure animations from their current height and allow native behavior with reduced motion.
-- **Keep atmosphere behind the artwork.** The home light is a transparent field computed once during idle time. Eight waves displace sample positions along a curl field. Only the resulting layer moves. Keep this effect away from the camera, saved images and reading surfaces.
+- **Align to a shared grid.** Set the side inset to 5% of viewport width, clamped to 16–32px. Use 4px spacing increments and 44px touch targets. Fit equal camera actions to the painting width. At 840px or in short landscape layouts, put the painting and text in adjacent columns with a 1.35 to 1 ratio.
+- **Keep reading stable.** Give phone details the entire viewport. Center the headword between two 44px controls, with Back and Favorite pinned. Long titles scroll below the controls. Put the fold action above the image so it stays under the thumb.
+- **Keep light transparent.** The home title has a transparent canvas with 42 moving filaments interpolated from a 73 by 8 lattice. Draw at most 20 times a second and suspend while covered. Render one still state for reduced motion. Use fluidLight(canvas) for a reusable time-based drawing function. Keep it away from recognition and reading.
 
-## Review
+## Review in motion
 
-Run scripts/design-test.mjs against a built site with SORA_URL set to its local URL. Check long labels, focus, narrow and wide Settings, empty Gallery, search and selection. Also review both themes with the English, Japanese and Chinese interfaces and test interrupted actions on a phone.
+Serve the production build and set SORA_URL to its local URL. Install Playwright’s FFmpeg and Chromium at /usr/bin/chromium. Run node scripts/motion-test.mjs to record opening the camera using an imported photo, adding a pin, opening Gallery, folding a photo, scrolling and going back. MOVIE specifies the WebM output. W, H and THEME control the viewport and theme. With RECOGNIZE=1 and PHOTO set to a recognizable local photo the test uses English recognition instead of manual entry.
+
+Watch the transitions at normal speed and inspect the frames around state changes. Check the title, touch positions, and Gallery on return. Run node scripts/design-test.mjs for long labels, keyboard focus, narrow and wide Settings, empty Gallery, search and selection.
