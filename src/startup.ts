@@ -20,11 +20,12 @@ export function startup(ready: () => void) {
     splash.inert = true;
     document.body.classList.remove("booting");
     const finish = () => {
-      document
-        .getElementById("start")!
-        .prepend(document.getElementById("daylight")!);
+      window.dispatchEvent(new Event("yobina-enter"));
       splash.hidden = true;
-      home.forEach((el) => (el.inert = false));
+      home.forEach((el) => {
+        el.inert = false;
+        el.style?.removeProperty("clip-path");
+      });
     };
     if (
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -32,35 +33,56 @@ export function startup(ready: () => void) {
     )
       return finish();
 
-    // Pull focus, then open the lens from the counter of the 'o' in Yobina.
+    // The lens, the artwork and the cutout travel on the same optical axis.
     const mark = splash.querySelector<HTMLElement>(".signature")!;
-    const rect = mark.getBoundingClientRect();
-    const x = rect.left + rect.width * 0.265,
-      y = rect.top + rect.height * 0.61;
+    const lens = mark.querySelector(".lens")!.getBoundingClientRect();
+    const scene = document.querySelector<HTMLElement>(".welcome .scene")!;
+    const frame = scene.getBoundingClientRect();
+    const x = lens.left + lens.width / 2,
+      y = lens.top + lens.height / 2;
+    const cx = frame.left + frame.width / 2,
+      cy = frame.top + frame.height / 2;
+    const bounds = mark.getBoundingClientRect();
+    mark.style.transformOrigin = `${x - bounds.left}px ${y - bounds.top}px`;
     const edge = Math.hypot(
-      Math.max(x, innerWidth - x),
-      Math.max(y, innerHeight - y),
+      Math.max(cx, innerWidth - cx),
+      Math.max(cy, innerHeight - cy),
     );
+    const smooth = (v: number) => v * v * (3 - 2 * v);
+    // Keep the glass, aperture and painting on one clock. A slow first
+    // composite should never skip the entire passage through the lens.
+    const planes = Array.from(home, (el) => ({
+      el,
+      bounds: el.getBoundingClientRect(),
+    }));
     const began = performance.now();
     let previous = began,
       elapsed = 0;
-    const zoom = (now: number) => {
+    const tick = (now: number) => {
       elapsed += Math.max(0, Math.min(64, now - previous));
       previous = now;
-      const t = elapsed / 630;
-      if (t >= 1 || now - began > 1150) return finish();
-      const push = Math.max(0, (t - 0.19) / 0.81);
-      const scale =
-        1 - 0.046 * Math.sin(Math.PI * Math.min(1, t / 0.38)) + 4 * push * push;
-      mark.style.transform = `scale(${scale})`;
-      const open = Math.max(0, (t - 0.34) / 0.66);
-      if (open) {
-        const radius = edge * open * open * (2 - open);
-        splash.style.maskImage = `radial-gradient(circle at ${x}px ${y}px, transparent ${radius}px, black ${radius + 1}px)`;
+      const t = elapsed / 770;
+      if (t >= 1 || now - began > 2800 || document.hidden) {
+        scene.style.removeProperty("transform");
+        return finish();
       }
-      requestAnimationFrame(zoom);
+      const move = smooth(Math.min(1, t / 0.73));
+      const dx = (cx - x) * move,
+        dy = (cy - y) * move;
+      const push = Math.max(0, (t - 0.13) / 0.87);
+      const open = Math.max(0, (t - 0.16) / 0.84);
+      const radius = edge * smooth(Math.pow(open, 1.52));
+      // Keep a narrow band of cloud around the painting before Home overtakes it.
+      const focus = 1 - 0.04 * Math.sin(Math.PI * Math.min(1, t / 0.26));
+      const scale = focus + Math.min(10, 2 * radius / lens.width);
+      mark.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+      scene.style.transform = `translate(${x + dx - cx}px,${y + dy - cy}px) scale(${1 + 0.16 * (1 - smooth(push))})`;
+      for (const { el, bounds } of planes) {
+        el.style.clipPath = `circle(${radius}px at ${x + dx - bounds.left}px ${y + dy - bounds.top}px)`;
+      }
+      requestAnimationFrame(tick);
     };
-    requestAnimationFrame(zoom);
+    tick(began);
   }
 
   let installed = false,

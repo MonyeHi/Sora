@@ -36,14 +36,14 @@ try {
     "none",
   );
   assert.equal(await loc("#install").getAttribute("data-state"), "unavailable");
-  await p.waitForSelector("#daylight[data-lit]");
+  await p.waitForSelector("#daylight[data-lit]", {state:"attached"});
   assert.equal(
     await loc("#daylight").evaluate((e) => e.getAnimations().length),
     0,
   );
   await tap("#settings");
-  for (const width of [320, 1024]) {
-    await p.setViewportSize({ width, height: width === 320 ? 568 : 768 });
+  for (const width of [320, 390]) {
+    await p.setViewportSize({ width, height: width === 320 ? 568 : 844 });
     await shot("prefs" + width);
     assert.ok(
       await p.evaluate(

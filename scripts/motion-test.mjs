@@ -38,9 +38,12 @@ try {
   await p.goto(process.env.SORA_URL);
   await p.waitForSelector("#start:enabled", { timeout: 90000 });
   const signature = () => p.evaluate(() => window.framesDrawn);
+  await p.waitForSelector("#splash", {state:"hidden"});
   const wave = await signature();
+  assert.ok(wave > 0);
   await wait(2400);
-  await p.waitForFunction((before) => window.framesDrawn > before, wave, {timeout:5000});
+  assert.equal(await signature(), wave);
+  assert.equal(await p.locator("#start canvas").count(), 0);
   await p.evaluate(() => {
     const rect = (s) => document.querySelector(s).getBoundingClientRect();
     const scene = rect(".scene"),

@@ -14,7 +14,7 @@ These defaults come from the camera, Gallery and offline status screens. Apply t
 - **Balance by visual weight.** The 5% side inset stops growing at 32px. A small optical offset brings the first visible stroke of the title onto the painting edge. The camera action gets three parts of the available width to Import’s two, subject to label width. On wide screens the painting gets about 59% of the space between the margins and column gap. These are adjustable composition choices, tested against content and reach.
 - **Make each section direct.** General contains language and speech. Camera contains capture, label and privacy controls. Account & data contains sign-in, sync and backup actions. Back returns to Home in one step. Tabs can be traversed using arrows, Home and End.
 - **Keep reading stable.** Give phone details the entire viewport. Center the headword between two 44px controls, with Back and Favorite pinned. Long titles scroll below the controls. Put the fold action above the image so it stays under the thumb.
-- **Keep light transparent.** Use Sunset cloud with seed 79. Preserve the peach and slate palette throughout the day while varying illumination slightly by local time. Mask highlights beneath text, especially on dark surfaces. The Home canvas has a 64,000-pixel budget. Pause when covered and draw a static state for reduced motion or unavailable WebGL. Keep the shader away from camera and reading surfaces.
+- **Open through the lens.** Keep the time-of-day cloud inside the lowercase “o” in Yobina. Its center moves to the center of the painting as the aperture opens. Keep Camera solid orange. Limit the launch shader to 24,000 pixels, dispose of it when Home opens and skip the zoom for reduced motion.
 
 ## Review in motion
 
