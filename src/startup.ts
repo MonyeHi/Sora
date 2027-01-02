@@ -6,83 +6,20 @@ export function startup(ready: () => void) {
   const label = document.getElementById("install")!;
   const bar = document.querySelector<HTMLProgressElement>("#bar")!;
   const refresh = document.querySelector<HTMLButtonElement>("#refresh")!;
-  const splash = document.getElementById("splash")!;
-  const progress = splash.querySelector("progress")!;
-  const status = document.getElementById("bootStatus")!;
-  const home = document.querySelectorAll<HTMLElement>(
-    "body > header, body > main",
-  );
-  home.forEach((el) => (el.inert = true));
   refresh.onclick = () => location.reload();
-
-  function reveal() {
-    if (splash.inert) return;
-    splash.inert = true;
+  // Home is visible immediately. Never let a fast update interrupt a tap.
+  let active = false;
+  const interact = () => {
+    active = true;
+  };
+  window.addEventListener("pointerdown", interact, {
+    once: true,
+    capture: true,
+  });
+  window.addEventListener("keydown", interact, { once: true, capture: true });
+  function complete() {
+    active = true;
     document.body.classList.remove("booting");
-    const finish = () => {
-      window.dispatchEvent(new Event("yobina-enter"));
-      splash.hidden = true;
-      home.forEach((el) => {
-        el.inert = false;
-        el.style?.removeProperty("clip-path");
-      });
-    };
-    if (
-      matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      document.hidden
-    )
-      return finish();
-
-    // The lens, the artwork and the cutout travel on the same optical axis.
-    const mark = splash.querySelector<HTMLElement>(".signature")!;
-    const lens = mark.querySelector(".lens")!.getBoundingClientRect();
-    const scene = document.querySelector<HTMLElement>(".welcome .scene")!;
-    const frame = scene.getBoundingClientRect();
-    const x = lens.left + lens.width / 2,
-      y = lens.top + lens.height / 2;
-    const cx = frame.left + frame.width / 2,
-      cy = frame.top + frame.height / 2;
-    const bounds = mark.getBoundingClientRect();
-    mark.style.transformOrigin = `${x - bounds.left}px ${y - bounds.top}px`;
-    const edge = Math.hypot(
-      Math.max(cx, innerWidth - cx),
-      Math.max(cy, innerHeight - cy),
-    );
-    const smooth = (v: number) => v * v * (3 - 2 * v);
-    // Keep the glass, aperture and painting on one clock. A slow first
-    // composite should never skip the entire passage through the lens.
-    const planes = Array.from(home, (el) => ({
-      el,
-      bounds: el.getBoundingClientRect(),
-    }));
-    const began = performance.now();
-    let previous = began,
-      elapsed = 0;
-    const tick = (now: number) => {
-      elapsed += Math.max(0, Math.min(64, now - previous));
-      previous = now;
-      const t = elapsed / 770;
-      if (t >= 1 || now - began > 2800 || document.hidden) {
-        scene.style.removeProperty("transform");
-        return finish();
-      }
-      const move = smooth(Math.min(1, t / 0.73));
-      const dx = (cx - x) * move,
-        dy = (cy - y) * move;
-      const push = Math.max(0, (t - 0.13) / 0.87);
-      const open = Math.max(0, (t - 0.16) / 0.84);
-      const radius = edge * smooth(Math.pow(open, 1.52));
-      // Keep a narrow band of cloud around the painting before Home overtakes it.
-      const focus = 1 - 0.04 * Math.sin(Math.PI * Math.min(1, t / 0.26));
-      const scale = focus + Math.min(10, 2 * radius / lens.width);
-      mark.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
-      scene.style.transform = `translate(${x + dx - cx}px,${y + dy - cy}px) scale(${1 + 0.16 * (1 - smooth(push))})`;
-      for (const { el, bounds } of planes) {
-        el.style.clipPath = `circle(${radius}px at ${x + dx - bounds.left}px ${y + dy - bounds.top}px)`;
-      }
-      requestAnimationFrame(tick);
-    };
-    tick(began);
   }
 
   let installed = false,
@@ -104,11 +41,6 @@ export function startup(ready: () => void) {
           : "unavailable";
     label.textContent =
       t(message) + (value !== undefined ? " · " + value + "%" : "");
-    if (!splash.inert) {
-      status.textContent = label.textContent;
-      if (value === undefined) progress.removeAttribute("value");
-      else progress.value = value;
-    }
     bar.hidden = value === undefined;
     if (value !== undefined) bar.value = value;
   };
@@ -117,12 +49,12 @@ export function startup(ready: () => void) {
     if (recognitionFailed) {
       refresh.hidden = false;
       paint("Recognition failed · Reload to retry");
-      reveal();
+      complete();
       return;
     }
     if (stage < 100) return paint("Starting recognition", stage);
     if (checking) return paint("Checking for updates");
-    reveal();
+    complete();
     if (failedSetup) paint("Offline setup unavailable");
     else if (extras !== undefined) paint("Saving offline voices", extras);
     else if (installed) paint("Available offline");
@@ -153,7 +85,7 @@ export function startup(ready: () => void) {
       const activated = () => {
         if (
           !checking ||
-          splash.inert ||
+          active ||
           performance.now() >= deadline ||
           sw.controller === original ||
           !sw.controller

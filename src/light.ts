@@ -15,8 +15,13 @@ export function homeLight() {
       const daylight = Atmosphere.cycle(now);
       paint.colors = daylight.colors;
       const mid = paint.colors[1] as number[];
+      const light = paint.colors[2] as number[];
       layer!.parentElement!.style.backgroundColor =
-        "rgb(" + mid.map((c) => Math.round(c * 255)).join(" ") + ")";
+        "rgb(" +
+        mid
+          .map((c, i) => Math.round((c * 0.38 + light[i] * 0.62) * 255))
+          .join(" ") +
+        ")";
       paint.angle = sunset.angle + (daylight.angle - 27) * 0.3;
       paint.glow = sunset.glow + (daylight.glow - 0.99) * 0.5;
       paint.warmth = daylight.warmth;
@@ -36,7 +41,11 @@ export function homeLight() {
   const effect = Atmosphere.mount(layer, {
     read,
     origin,
-    pixels: 24000,
+    pixels: 36000,
+    visible: () =>
+      !document.querySelector(
+        "body.scanning, main[hidden], .page:not([hidden]), dialog[open]",
+      ),
   });
   window.addEventListener("yobina-upgrade", () => {
     try {
@@ -47,7 +56,12 @@ export function homeLight() {
     } catch {}
   });
   layer.dataset.lit = "true";
-  window.addEventListener("yobina-enter", () => effect.dispose(), {
-    once: true,
-  });
+  const observer = new MutationObserver(effect.sync);
+  for (const node of Array.from(
+    document.querySelectorAll("body,main,.page,dialog"),
+  ))
+    observer.observe(node, {
+      attributes: true,
+      attributeFilter: ["hidden", "class", "open"],
+    });
 }

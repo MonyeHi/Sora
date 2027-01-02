@@ -38,20 +38,21 @@ try {
   await p.goto(process.env.SORA_URL);
   await p.waitForSelector("#start:enabled", { timeout: 90000 });
   const signature = () => p.evaluate(() => window.framesDrawn);
-  await p.waitForSelector("#splash", {state:"hidden"});
+  assert.equal(await p.locator("#splash").count(), 0);
   const wave = await signature();
   assert.ok(wave > 0);
   await wait(2400);
-  assert.equal(await signature(), wave);
-  assert.equal(await p.locator("#start canvas").count(), 0);
+  assert.ok(await signature() > wave);
+  assert.equal(await p.locator("#start canvas").count(), 1);
   await p.evaluate(() => {
     const rect = (s) => document.querySelector(s).getBoundingClientRect();
     const scene = rect(".scene"),
       launch = rect(".launch"),
       title = rect("h1");
     if (
-      Math.abs(title.left - launch.left) > 4 ||
-      Math.abs(rect("#choose").right - launch.right) > 1
+      Math.abs(rect("#start").width - rect("#choose").width) > 1 ||
+      Math.abs(rect("#start").right - launch.right) > 1 ||
+      Math.abs(rect("#choose").left - launch.left) > 1
     )
       throw Error("Inconsistent action rails");
     if (innerWidth < 620 && Math.abs(scene.left - title.left) > 4)

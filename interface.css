@@ -116,12 +116,13 @@ main .welcome {
   display: flex;
   gap: 0;
   align-items: stretch;
-  justify-content: safe center;
+  justify-content: flex-start;
   text-align: start;
 }
 .welcome .intro {
   position: relative;
   isolation: isolate;
+  margin-top: clamp(8px, 4.2dvh, 42px);
   margin-bottom: var(--space-home);
 }
 .welcome h1 {
@@ -135,73 +136,21 @@ main .welcome {
 .welcome :is(:lang(zh), :lang(ja)) h1 {
   letter-spacing: -0.025em;
 }
-#splash {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  background: var(--paper);
-  color: var(--ink);
+/* Keep the moving color away from the camera icon and label. */
+.launch #start {
+  position: relative;
   overflow: hidden;
-}
-body:not(.booting) #splash { pointer-events: none; }
-body:not(.booting):has(#splash:not([hidden])) > :is(header,main) {
-  position: relative;
-  z-index: 11;
-  background: var(--paper);
-  will-change: clip-path;
-}
-#splash .signature {
-  left: min(3vw, 14px);
-  white-space: nowrap;
-  position: relative;
   isolation: isolate;
-  margin-bottom: clamp(28px, 6dvh, 56px);
-  text-align: center;
-  font: 800 min(21vw, 98px, 24dvh)/1 var(--ui);
-  letter-spacing: -.06em;
 }
-/* The counter of the o doubles as the aperture. */
-.signature .lens {
-  display: inline-block;
-  position: relative;
-  vertical-align: -.012em;
-  width: .55em;
-  aspect-ratio: 1;
-  margin-inline: -.034em .02em;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--mark);
-  mask-image: radial-gradient(circle closest-side, transparent 47%, black 50%);
-}
-.signature #daylight {
+#start #daylight {
   position: absolute;
-  inset: -30% -68%;
-  width: 236%;
-  height: 160%;
   pointer-events: none;
-}
-body:not(.booting) #splash > :not(.signature) {
-  visibility: hidden;
-}
-#splash progress {
-  width: min(56vw, 240px);
-  height: 4px;
-  border-radius: 8px;
-  overflow: hidden;
-  accent-color: var(--mark);
-  background: var(--edge);
-}
-#splash progress::-webkit-progress-bar { background: var(--edge); }
-#splash progress::-webkit-progress-value { background: var(--mark); }
-#bootStatus {
-  color: var(--muted);
-  font-size: var(--type-label);
-  margin-top: 14px;
-  font-variant-numeric: tabular-nums;
+  z-index: -1;
+  width: 130%;
+  height: 175%;
+  left: -15%;
+  top: -37.5%;
+  mask-image: linear-gradient(90deg, black, #0005 36%, #0005 64%, black);
 }
 .welcome .scene {
   --curve: clamp(18px, 5.6vw, 30px);
@@ -231,6 +180,9 @@ html:not([data-study="zh"], [data-study="en"]) .welcome .scene::before {
   filter: drop-shadow(0 1px 2px #14233350);
 }
 .scene .sample {
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
   padding: 10px 14px;
   gap: 8px;
   background: var(--surface);
@@ -244,13 +196,16 @@ html:not([data-study="zh"], [data-study="en"]) .welcome .scene::before {
 }
 .welcome .launch {
   display: grid;
-  grid-template-columns: minmax(min-content, 1.5fr) minmax(min-content, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: center;
+  width: min(90%, 346px);
   max-width: none;
   margin: var(--space-home) 0 0;
   gap: clamp(8px, 3vw, 14px);
 }
 .welcome .launch :is(#start, #choose) {
-  min-height: clamp(48px, 7.6dvh, 64px);
+  min-width: 0;
+  min-height: clamp(48px, 7dvh, 56px);
   border-radius: clamp(14px, 2dvh, 18px);
   font-size: clamp(16px, 2.1dvh, 18px);
   box-shadow: none;
@@ -279,7 +234,8 @@ body > header #settings:hover {
   align-items: center;
   min-height: 48px;
   max-width: none;
-  margin: calc(var(--space-home) / 2) 0 0;
+  margin: auto 0 0;
+  padding-top: 6px;
   text-align: center;
 }
 #download .availability {
@@ -327,6 +283,7 @@ body > header #settings:hover {
   }
   .welcome .intro {
     grid-row: 2;
+    margin-top: 0;
     align-self: end;
     margin-bottom: clamp(12px, 5dvh, 54px);
   }
@@ -337,11 +294,12 @@ body > header #settings:hover {
   }
   .welcome .launch {
     grid-row: 3;
+    width: 100%;
     margin: 0;
   }
   .welcome #download {
-    grid-row: 4;
-    align-self: start;
+    grid-row: 4 / -1;
+    align-self: end;
   }
 }
 @media (max-height: 550px) {
@@ -359,7 +317,6 @@ body > header #settings:hover {
     gap: 8px;
   }
   .welcome #download {
-    margin-top: 4px;
     min-height: 40px;
   }
 }
@@ -371,7 +328,7 @@ body > header #settings:hover {
     gap: 5px;
   }
   .welcome .launch {
-    grid-template-columns: minmax(min-content, 1.2fr) minmax(min-content, 1fr);
+    width: 96%;
   }
 }
 @media (max-height: 260px) and (min-width: 530px) {
