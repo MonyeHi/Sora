@@ -136,9 +136,10 @@ main .welcome {
   letter-spacing: -0.025em;
 }
 /* A single material moves from the launch signature to the shutter. */
-html:not(.resuming) .booting > :is(header, main) {
-  visibility: hidden;
-}
+/* Composite the artwork and masked letters while the model loads. Avoid
+   paying for the first blended frame halfway through the reveal. */
+#splash { will-change: opacity; }
+#splash .signature { will-change: transform; }
 #splash {
   position: fixed;
   inset: 0;
@@ -150,13 +151,9 @@ html:not(.resuming) .booting > :is(header, main) {
   background: var(--paper);
   color: var(--ink);
   overflow: hidden;
-  transition: opacity 300ms ease 90ms, visibility 390ms;
+  opacity: .998;
 }
-body:not(.booting) #splash {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
+body:not(.booting) #splash { pointer-events: none; }
 html.resuming #splash { display: none; }
 #splash .signature {
   width: min(74vw, 348px, 82dvh);
@@ -173,10 +170,7 @@ html.resuming #splash { display: none; }
   mask: var(--wordmark) center / contain no-repeat;
 }
 .signature[data-mask] span { display: none; }
-body:not(.booting) .signature {
-  transform: scale(3.8);
-  transition: transform 450ms cubic-bezier(.55,0,.45,1);
-}
+
 body:not(.booting) #splash > :not(.signature) {
   opacity: 0;
   transition: opacity 110ms ease;

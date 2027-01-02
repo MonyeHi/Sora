@@ -8,19 +8,46 @@ export function startup(ready: () => void) {
   const progress = splash.querySelector("progress")!;
   const status = document.getElementById("bootStatus")!;
   const skip = document.getElementById("skipBoot")!;
+  const home = document.querySelectorAll<HTMLElement>(
+    "body > header, body > main",
+  );
+  if (!document.documentElement.classList.contains("resuming"))
+    home.forEach((el) => (el.inert = true));
   function reveal() {
     if (!document.body.classList.contains("booting")) return;
-    const moveCloud = () =>
+    const mark = splash.querySelector<HTMLElement>(".signature")!;
+    const finish = () => {
       document
         .getElementById("start")!
         .prepend(document.getElementById("daylight")!);
-    if (!document.documentElement.classList.contains("resuming")) {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) moveCloud();
-      else setTimeout(moveCloud, 400);
+      splash.hidden = true;
+    };
+    if (
+      document.documentElement.classList.contains("resuming") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.hidden
+    ) {
+      finish();
+    } else {
+      // Limit the jump on a slow first composite without holding up Home.
+      const began = performance.now();
+      let previous = began,
+        elapsed = 0;
+      const zoom = (now: number) => {
+        elapsed += Math.max(0, Math.min(65, now - previous));
+        previous = now;
+        const t = elapsed / 440;
+        if (t >= 1 || now - began > 900) return finish();
+        mark.style.transform = `scale(${1 + 1.55 * t * t})`;
+        splash.style.opacity = String(1 - t * t * (3 - 2 * t));
+        requestAnimationFrame(zoom);
+      };
+      requestAnimationFrame(zoom);
     }
     document.documentElement.classList.remove("resuming");
     document.body.classList.remove("booting");
     splash.inert = true;
+    home.forEach((el) => (el.inert = false));
   }
   skip.onclick = reveal;
   function reload() {
