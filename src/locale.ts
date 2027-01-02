@@ -5,7 +5,8 @@ General|通用|一般
 Account & data|账户与数据|アカウント・データ
 Account|账户|アカウント
 If no code arrives, sign out first, then choose Email code.|如果未收到验证码，请先退出登录，再选择邮箱验证码。|コードが届かない場合はログアウトしてからメール認証を選んでください。
-Email code|邮箱验证码|メール認証
+Continue with email|使用邮箱验证码|メール認証で続ける
+Sync learning history and use DeepSeek. Photos stay on this device.|登录后可同步学习记录并使用 DeepSeek。照片仅保存在本机。|ログインすると学習履歴の同期とDeepSeekが使えます。写真は端末にのみ保存されます。
 Use an email code to join, sign in or reset your password.|通过邮箱验证码注册、登录或重设密码。|メール認証で登録・ログイン・パスワードの再設定ができます。
 Sign in with password|使用密码登录|パスワードでログイン
 Email|邮箱|メールアドレス
@@ -108,7 +109,7 @@ Preparing…|准备中…|準備中…
 Close camera|关闭相机|カメラを閉じる
 Saving offline voices|正在保存离线语音|オフライン音声を保存中
 Preparing offline files|正在准备离线文件|オフラインデータを準備中
-Continue to Home|进入首页|ホームへ進む
+Checking for updates|正在检查更新|更新を確認中
 Starting recognition|正在启动识别|認識を起動中
 Updating Yobina|正在更新 Yobina|Yobina を更新中
 Update ready|更新就绪|更新準備完了

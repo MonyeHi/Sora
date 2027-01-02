@@ -210,14 +210,14 @@ function actions() {
 
 function paint() {
   drawAccount();
-  node("accountButton").textContent = t(email ? "Sign out" : "Email code");
+  node("accountButton").textContent = t(email ? "Sign out" : "Continue with email");
   (node("accountButton") as HTMLButtonElement).disabled = !navigator.onLine;
   node("apiStatus").textContent = email || t("Guest");
   node("accountHint").textContent = t(
     !navigator.onLine
       ? "Offline · Local tools still work."
       : !email
-        ? "Sign in to use DeepSeek for translations and pronunciation. Photos stay on this device."
+        ? "Sync learning history and use DeepSeek. Photos stay on this device."
         : available
           ? "Hold a translation to try DeepSeek. Photos stay on this device."
           : "Cloud tools are currently unavailable.",

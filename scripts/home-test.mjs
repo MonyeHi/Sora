@@ -15,7 +15,70 @@ try {
     null,
     { timeout: 120000 },
   );
-  await page.waitForSelector('#install[data-state="ready"]', {timeout:120000});
+  await page.waitForSelector('#install[data-state="ready"]', {
+    timeout: 120000,
+  });
+  // Hold only the browser update check. Cached recognition must run while
+  // the check is unresolved, and late activation cannot reload Home.
+  await page.addInitScript(() => {
+    if (!navigator.onLine) return;
+    ServiceWorkerRegistration.prototype.update = function () {
+      window.checkStarted = performance.now();
+      return new Promise((resolve) => {
+        window.finishCheck = () => {
+          const sw = navigator.serviceWorker;
+          Object.defineProperty(sw, "controller", {
+            value: {},
+            configurable: true,
+          });
+          sw.dispatchEvent(new Event("controllerchange"));
+          resolve(this);
+        };
+      });
+    };
+    const original = window.Worker;
+    window.Worker = class extends original {
+      constructor(...args) {
+        super(...args);
+        if (String(args[0]).includes("perception"))
+          window.modelStarted = performance.now();
+      }
+    };
+    new MutationObserver(() => {
+      if (
+        window.checkStarted &&
+        document.body &&
+        !document.body.classList.contains("booting")
+      )
+        window.released ??= performance.now();
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  });
+  await page.reload();
+  await page.waitForFunction(
+    () => window.released && window.modelStarted && window.checkStarted,
+    null,
+    { timeout: 60000 },
+  );
+  const timing = await page.evaluate(() => {
+    window.finishCheck();
+    return [
+      window.checkStarted,
+      window.modelStarted,
+      window.released,
+      performance.timeOrigin,
+    ];
+  });
+  assert.ok(timing[2] - timing[0] >= 1900, JSON.stringify(timing));
+  await page.waitForTimeout(1200);
+  assert.equal(await page.evaluate(() => performance.timeOrigin), timing[3]);
+  console.log(
+    "Delayed update, concurrent model and launch times (ms)",
+    timing.slice(0, 3),
+  );
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForFunction(() => !document.querySelector("#start").disabled);
@@ -47,7 +110,10 @@ try {
     const [x, y, url] = await page.evaluate(async () => {
       const scene = document.querySelector(".scene"),
         bubble = document.querySelector(".sample").getBoundingClientRect();
-      const url = getComputedStyle(scene, document.documentElement.dataset.study === "ja" ? "::before" : null).backgroundImage.slice(5, -2);
+      const url = getComputedStyle(
+        scene,
+        document.documentElement.dataset.study === "ja" ? "::before" : null,
+      ).backgroundImage.slice(5, -2);
       const img = new Image();
       img.src = url;
       await img.decode();
@@ -89,13 +155,14 @@ try {
   );
   await page.waitForTimeout(2700);
   assert.ok(await page.locator("#prefs").isVisible());
-  const refreshed = page.waitForEvent("load", { timeout: 9000 });
+  const before = await page.evaluate(() => performance.timeOrigin);
   await page.click("#prefs .pageBar button");
-  await refreshed;
+
   await page.waitForTimeout(2600);
+  assert.equal(await page.evaluate(() => performance.timeOrigin), before);
   assert.equal(await page.locator("#study").inputValue(), "en");
   console.log(
-    "Offline paintings, fixed bubble and simulated controller change deferred until Home passed",
+    "Offline paintings, fixed bubble and simulated controller change without a mid-session reload passed",
   );
 } finally {
   await browser.close();

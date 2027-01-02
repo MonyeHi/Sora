@@ -24,8 +24,8 @@ async function maskBrand() {
   mark.dataset.mask = "";
 }
 
-// Keep the selected pigment and seed. Local time changes illumination slowly,
-// without changing the silhouette or restarting the phase of the flow.
+// Keep the silhouette and seed. Local time blends the studio palettes,
+// without restarting the phase of the flow.
 export function homeLight() {
   const layer = document.querySelector<HTMLCanvasElement>("#daylight");
   if (!layer) return;
@@ -37,9 +37,25 @@ export function homeLight() {
     if (Math.floor(now * 60) !== minute) {
       minute = Math.floor(now * 60);
       const daylight = Atmosphere.cycle(now);
+      paint.colors = daylight.colors;
+      // Tint the underpainting too, keeping a bright base under camera ink.
+      const rgb = (i: number) =>
+        "rgb(" +
+        (paint.colors[i] as number[])
+          .map((c) => Math.round(c * 255))
+          .join(" ") +
+        ")";
+      document
+        .getElementById("start")!
+        .style.setProperty(
+          "--camera",
+          `color-mix(in srgb, ${rgb(1)} 42%, ${rgb(2)})`,
+        );
+      document.querySelector<HTMLElement>(".signature")!.style.backgroundColor =
+        rgb(1);
       paint.angle = sunset.angle + (daylight.angle - 27) * 0.3;
       paint.glow = sunset.glow + (daylight.glow - 0.99) * 0.5;
-      paint.warmth = sunset.warmth + (daylight.warmth - 0.86) * 0.25;
+      paint.warmth = daylight.warmth;
     }
     return paint;
   }
@@ -57,9 +73,7 @@ export function homeLight() {
         origin = { x, y, phase };
     }
   } catch {}
-  if (document.documentElement.classList.contains("resuming"))
-    document.getElementById("start")!.prepend(layer);
-  else void maskBrand();
+  void maskBrand();
   const effect = Atmosphere.mount(layer, {
     read,
     visible,

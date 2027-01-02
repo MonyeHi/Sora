@@ -136,10 +136,7 @@ main .welcome {
   letter-spacing: -0.025em;
 }
 /* A single material moves from the launch signature to the shutter. */
-/* Composite the artwork and masked letters while the model loads. Avoid
-   paying for the first blended frame halfway through the reveal. */
-#splash { will-change: opacity; }
-#splash .signature { will-change: transform; }
+#splash .signature { will-change: transform; transform-origin: 26.5% 61%; }
 #splash {
   position: fixed;
   inset: 0;
@@ -151,10 +148,8 @@ main .welcome {
   background: var(--paper);
   color: var(--ink);
   overflow: hidden;
-  opacity: .998;
 }
 body:not(.booting) #splash { pointer-events: none; }
-html.resuming #splash { display: none; }
 #splash .signature {
   width: min(74vw, 348px, 82dvh);
   aspect-ratio: 3.55;
@@ -172,8 +167,7 @@ html.resuming #splash { display: none; }
 .signature[data-mask] span { display: none; }
 
 body:not(.booting) #splash > :not(.signature) {
-  opacity: 0;
-  transition: opacity 110ms ease;
+  visibility: hidden;
 }
 #splash progress {
   width: min(56vw, 240px);
@@ -191,15 +185,6 @@ body:not(.booting) #splash > :not(.signature) {
   margin-top: 14px;
   font-variant-numeric: tabular-nums;
 }
-#skipBoot {
-  position: absolute;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  min-height: var(--tap);
-  background: transparent;
-  color: var(--rust);
-  box-shadow: none;
-  border: none;
-}
 #daylight {
   position: absolute;
   pointer-events: none;
@@ -211,9 +196,8 @@ body:not(.booting) #splash > :not(.signature) {
 .signature #daylight {
   width: 116%;
   height: 180%;
-  opacity: .92;
 }
-html.resuming .launch button:disabled { opacity: 1; }
+
 .launch #start {
   position: relative;
   isolation: isolate;
@@ -223,7 +207,7 @@ html.resuming .launch button:disabled { opacity: 1; }
   width: 128%;
   height: 185%;
   opacity: .94;
-  mask-image: linear-gradient(90deg, black, #0008 43%, #0009 60%, black);
+  mask-image: linear-gradient(90deg, black, #0005 43%, #0005 60%, black);
 }
 @media (prefers-reduced-motion: reduce) {
   #splash, #splash > * { transition: none !important; }

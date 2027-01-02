@@ -8,13 +8,6 @@
     />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Apply before first paint so an idle upgrade never flashes the splash.
-      try {
-        const stamp = Number(sessionStorage.getItem("yobina.upgrade"));
-        sessionStorage.removeItem("yobina.upgrade");
-        if (Date.now() - stamp < 30000 && Date.now() >= stamp)
-          document.documentElement.classList.add("resuming");
-      } catch {}
       const preference = localStorage["sora.theme"];
       document.documentElement.dataset.theme =
         !preference || preference === "system"
@@ -45,7 +38,6 @@
       </div>
       <progress max="100" aria-labelledby="bootStatus"></progress>
       <div id="bootStatus" role="status">Preparing…</div>
-      <button id="skipBoot" hidden>Continue to Home</button>
     </div>
     <video playsinline muted autoplay></video>
     <canvas id="still" hidden></canvas>
@@ -376,7 +368,6 @@
           <button id="accountButton" type="button"></button></div>
           <p id="accountHint"></p>
           <div id="guestAuth">
-            <p>Use an email code to join, sign in or reset your password.</p>
             <details>
               <summary>Sign in with password</summary>
               <form id="passwordLogin" method="post">

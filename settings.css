@@ -479,3 +479,80 @@
     grid-column: 2;
   }
 }
+
+/* Guest and member forms share the same content edges as the tab bar. */
+#prefs #cloudSettings:has(#guestAuth:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+#prefs #cloudSettings:has(#guestAuth:not([hidden])) #accountHint {
+  order: -1;
+  margin: 2px 0 16px;
+  color: var(--muted);
+  font-size: var(--type-body);
+}
+#prefs #cloudSettings:has(#guestAuth:not([hidden])) #apiStatus {
+  display: none;
+}
+#prefs #cloudSettings:has(#guestAuth:not([hidden])) #accountButton,
+#prefs #cloudSettings form button[type]:not(#forgot),
+#prefs #cloudSettings form button:not([type]) {
+  width: 100%;
+  max-width: none;
+  min-height: 48px;
+  background: var(--camera);
+  color: var(--on-camera);
+  border-radius: var(--control-radius);
+}
+#prefs #cloudSettings:has(#memberAuth:not([hidden])) #accountButton {
+  background: var(--wash);
+  color: var(--ink);
+}
+#prefs #cloudSettings #guestAuth details {
+  border-top: 0;
+}
+#prefs #cloudSettings #guestAuth summary {
+  font-weight: 560;
+  font-size: var(--type-body);
+}
+#prefs #cloudSettings form:not([hidden]),
+#prefs #cloudSettings form label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  width: 100%;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+#prefs #cloudSettings form label {
+  color: var(--muted);
+  gap: 6px;
+  font-weight: 550;
+}
+#prefs #cloudSettings form input {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  width: 100%;
+  max-width: none;
+  background: var(--surface);
+  color: var(--ink);
+  min-height: 48px;
+  margin: 0;
+  box-sizing: border-box;
+}
+#prefs #cloudSettings form input:focus {
+  border-color: var(--rust);
+}
+#prefs #cloudSettings #forgot {
+  margin-top: -10px;
+  background: transparent;
+  color: var(--rust);
+  font-size: var(--type-label);
+  justify-self: center;
+  width: auto;
+}
+#prefs #cloudSettings:has(#guestAuth details[open]) #accountButton {
+  color: var(--ink);
+  background: var(--wash);
+}
